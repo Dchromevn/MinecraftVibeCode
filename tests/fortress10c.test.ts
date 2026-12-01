@@ -42,7 +42,7 @@ const SEED = seedFromString("kiemtra-10c"), NS = netherSeed(SEED), loc = new For
 
 // ---------- pháo đài: dựng vào chunk ----------
 const gen = new NetherGenerator(SEED), near = loc.nearest(0, 0)!, fort = loc.near(near.x, near.z, near.x, near.z)[0]!;
-const chunks = new Map<string, Uint8Array[]>();
+const chunks = new Map<string, [Uint16Array, Uint8Array]>();
 const cellAt = (x: number, y: number, z: number): [number, number] => {
   const cx = Math.floor(x / 16), cz = Math.floor(z / 16), k = `${cx},${cz}`;
   let c = chunks.get(k);
@@ -203,7 +203,7 @@ check("/locate fortress: ở thế giới chính báo tọa độ Vực Lửa (k
   for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) if (i === 0 || i === 3 || j === 0 || j === 4) w.setCell(PX + i, Y + j, PZ, B.OBSIDIAN, 0);
   p.inv.main[p.inv.selected] = stack("fire_charge", 2);
   r1.actions.use(p, { x: PX + 1, y: Y, z: PZ, nx: 0, ny: 1, nz: 0 }, null, false, 0);
-  check("cầu lửa nhỏ châm khung đá vỏ chai thành cổng, mất 1 viên", (w.getCell(PX + 1, Y + 1, PZ) & 255) === B.NETHER_PORTAL && p.inv.held?.count === 1);
+  check("cầu lửa nhỏ châm khung đá vỏ chai thành cổng, mất 1 viên", (w.getCell(PX + 1, Y + 1, PZ) & 0xffff) === B.NETHER_PORTAL && p.inv.held?.count === 1);
 }
 {
   // quái tự sinh trong pháo đài: đứng giữa ngã tư đầu tiên của pháo đài gần nhất

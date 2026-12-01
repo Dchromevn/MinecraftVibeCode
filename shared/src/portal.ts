@@ -3,8 +3,8 @@
 import { B } from "./blocks.js";
 import { PORTAL } from "./netherConstants.js";
 
-type Get = (x: number, y: number, z: number) => number; // cell (id | meta << 8); âm = chưa tải
-const idOf = (c: number): number => (c < 0 ? -1 : c & 255);
+type Get = (x: number, y: number, z: number) => number; // cell (id | meta << 16); âm = chưa tải
+const idOf = (c: number): number => (c < 0 ? -1 : c & 0xffff);
 const open = (id: number): boolean => id === B.AIR || id === B.FIRE || id === B.NETHER_PORTAL;
 
 export interface PortalShape { axis: 0 | 1; cells: [number, number, number][] }

@@ -4,7 +4,8 @@
 export const NET = {
   DEFAULT_PORT: 8080,
   SERVER_TICK_RATE: 20,
-  PROTOCOL_VERSION: 20, // client và server phải cùng số này (20: /admin 9a; 2: mật khẩu 5b; 3: server tính di chuyển, gói nhị phân 5c; 4–5: đánh nhau, chat, khiên 6a; 6: cung tên 6b; 7: sinh vật, ngày đêm 7a; 8: byte riêng loài 7c; 9: cưỡi thú 7d; 10: làng 8a; 11: kẻ cướp 8b; 12: phù phép 8b2; 13: đe 8b3; 14: tim vàng; 15: dinh thự 8c — đao phủ, pháp sư, tiểu quỷ, nanh, vật tổ; 16: Vực Lửa 10a — cõi, cổng; 17: 10b — sinh vật Vực Lửa, cầu lửa; 18: 10c — quỷ lửa, bộ xương héo, cầu lửa nhỏ, bóng tuyết, giáp ngựa; 19: 10d1 — người lợn, Phát sáng, Tốc độ linh hồn)
+  PROTOCOL_VERSION: 33, // 33: Phễu, máy phân phát / thả, rương bẫy (12d); 32: Hoạt ảnh pít-tông và đẩy người chơi (12c); 31: Bộ lặp và bộ so sánh.
+  // client và server phải cùng số này (21: id block 2 byte, ô = id | dữ liệu phụ << 16 — 2026-11-24; 20: /admin 9a; 2: mật khẩu 5b; 3: server tính di chuyển, gói nhị phân 5c; 4–5: đánh nhau, chat, khiên 6a; 6: cung tên 6b; 7: sinh vật, ngày đêm 7a; 8: byte riêng loài 7c; 9: cưỡi thú 7d; 10: làng 8a; 11: kẻ cướp 8b; 12: phù phép 8b2; 13: đe 8b3; 14: tim vàng; 15: dinh thự 8c — đao phủ, pháp sư, tiểu quỷ, nanh, vật tổ; 16: Vực Lửa 10a — cõi, cổng; 17: 10b — sinh vật Vực Lửa, cầu lửa; 18: 10c — quỷ lửa, bộ xương héo, cầu lửa nhỏ, bóng tuyết, giáp ngựa; 19: 10d1 — người lợn, Phát sáng, Tốc độ linh hồn)
   WS_PATH: "/ws",
   STATUS_PATH: "/status", // (9a) JSON { version, players } cho danh sách server ở menu chính
   SERVERS_MAX: 20, // (9a) số server tối đa trong danh sách tự thêm
@@ -43,7 +44,7 @@ export const CHAT = {
 
 // Lưu thế giới, tài khoản (Giai đoạn 5b)
 export const SAVE = {
-  FORMAT_VERSION: 1, // định dạng file lưu (đổi thì phải viết bước chuyển đổi dữ liệu cũ)
+  FORMAT_VERSION: 2, // định dạng file lưu (đổi thì phải viết bước chuyển đổi dữ liệu cũ); 2: id block 2 byte (file vùng "VXR2", nhà tự lưu "cells: 2") — dữ liệu bản 1 tự đổi khi đọc
   AUTOSAVE_S: 60,
   REGION_CHUNKS: 32, // mỗi file vùng chứa 32x32 chunk
   PASSWORD_MIN: 3,

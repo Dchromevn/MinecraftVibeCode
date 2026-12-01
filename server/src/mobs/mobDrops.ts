@@ -1,9 +1,10 @@
 // Đồ rơi khi sinh vật chết (tách từ mobs.ts ở Giai đoạn 7d): theo bảng của loài (đồ nấu chín nếu đang cháy, cung mòn), cáo rơi
 // món đang ngậm, kẻ hư không rơi khối đang cầm, cừu chưa tỉa rơi len, khối nhầy tách nhỏ; (7d) thú cưỡi rơi yên, rương + đồ trong rương.
-import { BLOCKS, COLORS, HORSE_ARMOR_KEYS, PIGLIN, XP, itemDef, maxDurability, randInt, stack, type ItemStack, type MobKey, type Rng } from "../../../shared/src/index.js";
+import { BLOCKS, COLORS, HORSE_ARMOR_KEYS, PIGLIN, WARDEN, XP, itemDef, maxDurability, randInt, stack, type ItemStack, type MobKey, type Rng } from "../../../shared/src/index.js";
 import type { Mob } from "./mob.js";
 
 export function dropLoot(m: Mob, rng: Rng, pop: (s: ItemStack) => void, spawn: (key: MobKey, x: number, y: number, z: number, variant: number) => void): void {
+  if (m.warden) return pop(stack("sculk_catalyst"));
   if (m.held) pop(m.held); // cáo: đồ đang ngậm; (8b) tiểu linh: món được đưa
   if (m.bag) pop(m.bag);
   for (const s of m.pocket) pop(s); // (10d1) túi người lợn
@@ -25,7 +26,7 @@ export function dropLoot(m: Mob, rng: Rng, pop: (s: ItemStack) => void, spawn: (
   const byPlayer = performance.now() - m.playerHitAt < 5000; // (10c) người chơi đánh trong 5 giây trước khi chết (như kinh nghiệm)
   for (const d of m.def.drops) {
     if (d.player && !byPlayer) continue; // que quỷ lửa, sọ bộ xương héo: chỉ khi người chơi giết
-    if (d.chance !== undefined && rng() >= d.chance + 0.01 * m.looting) continue; // (8b2) Cướp bóc: đồ hiếm +1% mỗi cấp
+    if (d.chance !== undefined && rng() >= d.chance + (m.def.key === "shulker" ? 0.0625 : 0.01) * m.looting) continue; // (8b2) Cướp bóc: đồ hiếm +1% mỗi cấp
     const n = randInt(rng, d.min, d.max + (d.chance === undefined ? m.looting : 0)); // đồ thường: tối đa + cấp
     if (n <= 0) continue;
     // đồ đã mòn (cung bộ xương): độ bền còn lại ngẫu nhiên, thường thấp — công thức của Minecraft
@@ -38,6 +39,7 @@ export function dropLoot(m: Mob, rng: Rng, pop: (s: ItemStack) => void, spawn: (
 
 /** (8b2) Kinh nghiệm khi chết: quái 5, động vật trưởng thành 1–3, con non 0; vài loài riêng (XP.MOB_XP). */
 export function mobXp(m: Mob, rng: Rng): number {
+  if (m.warden) return WARDEN.XP;
   if (m.baby) return 0;
   const own = XP.MOB_XP[m.def.key];
   if (own !== undefined) return own;

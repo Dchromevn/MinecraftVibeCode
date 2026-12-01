@@ -70,7 +70,7 @@ const f = fakeConn();
 game.message(f.conn, JSON.stringify({ t: "hello", name: "An", password: "matkhau", version: NET.PROTOCOL_VERSION }));
 const p = game.online()[0]!;
 const ticks = (n: number): void => { for (let i = 0; i < n; i++) game.tick(); };
-check("server chạy song song hai cõi (thế giới chính + Vực Lửa), người chơi mới ở thế giới chính", game.realms.length === 2 &&
+check("server chạy song song các cõi (thế giới chính + Vực Lửa; (11b) + Cõi Hư Không), người chơi mới ở thế giới chính", game.realms.length === 3 &&
   game.realms[1]!.dim === DIM.NETHER && p.dim === DIM.OVERWORLD && f.msgs.some((m) => m.t === "welcome" && m.dim === 0));
 const X = Math.floor(p.x) + 200, Z = Math.floor(p.z) + 40, Y = 100;
 standAt(p, X + 0.5, Y, Z + 0.5);
@@ -84,7 +84,7 @@ for (let dx = -6; dx <= 6; dx++) for (let dz = -6; dz <= 6; dz++) {
 const PX = X + 2, PZ = Z + 3;
 for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) if (i === 0 || i === 3 || j === 0 || j === 4) w0.setCell(PX + i, Y + j, PZ, B.OBSIDIAN, 0);
 check("châm lửa trong khung: thành 6 khối cổng (sáng 11)", lightPortal(w0, PX + 1, Y + 1, PZ) &&
-  [1, 2].every((i) => [1, 2, 3].every((j) => (w0.getCell(PX + i, Y + j, PZ) & 255) === B.NETHER_PORTAL)));
+  [1, 2].every((i) => [1, 2, 3].every((j) => (w0.getCell(PX + i, Y + j, PZ) & 0xffff) === B.NETHER_PORTAL)));
 {
   // dùng bật lửa thật (gói "use") vào khung thứ hai
   const QX = X - 4;
@@ -92,11 +92,11 @@ check("châm lửa trong khung: thành 6 khối cổng (sáng 11)", lightPortal(
   p.inv.main[p.inv.selected] = stack("flint_and_steel");
   standAt(p, QX + 1.5, Y, Z - 1.5);
   game.message(f.conn, JSON.stringify({ t: "use", hit: { x: QX + 1, y: Y, z: Z - 3, nx: 0, ny: 1, nz: 0 }, src: { x: QX + 1.5, y: Y + 1.6, z: Z - 1.5 }, sneaking: false, yaw: 0 }));
-  check("bật lửa bấm vào đáy khung: cổng sáng lên", (w0.getCell(QX + 1, Y + 1, Z - 3) & 255) === B.NETHER_PORTAL);
+  check("bật lửa bấm vào đáy khung: cổng sáng lên", (w0.getCell(QX + 1, Y + 1, Z - 3) & 0xffff) === B.NETHER_PORTAL);
   breakAt(game.ticker.acc, QX, Y + 2, Z - 3, game.ticker.startFalling);
-  check("phá một khối khung: cả cổng tắt", [1, 2].every((i) => [1, 2, 3].every((j) => (w0.getCell(QX + i, Y + j, Z - 3) & 255) !== B.NETHER_PORTAL)));
+  check("phá một khối khung: cả cổng tắt", [1, 2].every((i) => [1, 2, 3].every((j) => (w0.getCell(QX + i, Y + j, Z - 3) & 0xffff) !== B.NETHER_PORTAL)));
   // bật lửa bấm vào mặt ngoài của khung đủ (mặt trước cột bên, đỉnh khối góc): vẫn thành cổng
-  const RX = X - 4, RZ = Z + 3, lit = (): boolean => [1, 2].every((i) => [1, 2, 3].every((j) => (w0.getCell(RX + i, Y + j, RZ) & 255) === B.NETHER_PORTAL));
+  const RX = X - 4, RZ = Z + 3, lit = (): boolean => [1, 2].every((i) => [1, 2, 3].every((j) => (w0.getCell(RX + i, Y + j, RZ) & 0xffff) === B.NETHER_PORTAL));
   for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) if (i === 0 || i === 3 || j === 0 || j === 4) w0.setCell(RX + i, Y + j, RZ, B.OBSIDIAN, 0);
   const use = (x: number, y: number, z: number, n: [number, number, number]): void => {
     p.inv.main[p.inv.selected] = stack("flint_and_steel");
@@ -113,7 +113,7 @@ check("châm lửa trong khung: thành 6 khối cổng (sáng 11)", lightPortal(
   breakAt(game.ticker.acc, RX, Y + 2, RZ, game.ticker.startFalling);
   w0.setCell(RX + 1, Y + 2, RZ - 2, B.OBSIDIAN, 0);
   use(RX + 1, Y + 2, RZ - 2, [0, 0, 1]);
-  check("bấm đá vỏ chai lẻ / khung thiếu cạnh: không thành cổng", !lit() && (w0.getCell(RX + 1, Y + 2, RZ) & 255) !== B.NETHER_PORTAL);
+  check("bấm đá vỏ chai lẻ / khung thiếu cạnh: không thành cổng", !lit() && (w0.getCell(RX + 1, Y + 2, RZ) & 0xffff) !== B.NETHER_PORTAL);
   w0.setCell(RX + 1, Y + 2, RZ - 2, 0, 0);
 }
 standAt(p, PX + 1.5, Y + 1, PZ + 0.5);
@@ -126,8 +126,8 @@ check("đủ 4 giây: sang Vực Lửa ở tọa độ ÷ 8, client nhận gói 
   Math.abs(p.z - (PZ + 0.5) / 8) < 18, `ở ${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.z.toFixed(1)}`);
 const w1 = game.realms[1]!.w;
 const at = { x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) };
-check("bên Vực Lửa có cổng mới (khung đá vỏ chai) ngay chỗ đứng", (w1.cellLoading(at.x, at.y, at.z) & 255) === B.NETHER_PORTAL &&
-  (w1.cellLoading(at.x, at.y - 1, at.z) & 255) === B.OBSIDIAN);
+check("bên Vực Lửa có cổng mới (khung đá vỏ chai) ngay chỗ đứng", (w1.cellLoading(at.x, at.y, at.z) & 0xffff) === B.NETHER_PORTAL &&
+  (w1.cellLoading(at.x, at.y - 1, at.z) & 0xffff) === B.OBSIDIAN);
 ticks(Math.round((PORTAL.WAIT_S + 2) * NET.SERVER_TICK_RATE));
 check("đứng yên trong cổng vừa tới: không bị đưa về", p.dim === DIM.NETHER);
 {
@@ -146,11 +146,11 @@ check("đứng yên trong cổng vừa tới: không bị đưa về", p.dim ===
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { w1.setCell(nx + dx, ny - 1, nz + dz, B.NETHERRACK, 0); w1.setCell(nx + dx, ny, nz + dz, 0, 0); }
   p.inv.main[p.inv.selected] = stack("water_bucket");
   r1.actions.use(p, { x: nx, y: ny - 1, z: nz, nx: 0, ny: 1, nz: 0 }, { x: p.x, y: p.y + 1.6, z: p.z }, false, 0);
-  check("đổ nước ở Vực Lửa: nước bốc hơi, còn lại xô rỗng", (w1.getCell(nx, ny, nz) & 255) !== B.WATER && p.inv.held?.item === "bucket");
+  check("đổ nước ở Vực Lửa: nước bốc hơi, còn lại xô rỗng", (w1.getCell(nx, ny, nz) & 0xffff) !== B.WATER && p.inv.held?.item === "bucket");
   p.inv.main[p.inv.selected] = stack("flint_and_steel");
   r1.actions.use(p, { x: nx, y: ny - 1, z: nz, nx: 0, ny: 1, nz: 0 }, { x: p.x, y: p.y + 1.6, z: p.z }, false, 0);
   ticks(200);
-  check("lửa trên đá lửa ngục cháy mãi (không tắt sau 10 giây)", (w1.getCell(nx, ny, nz) & 255) === B.FIRE);
+  check("lửa trên đá lửa ngục cháy mãi (không tắt sau 10 giây)", (w1.getCell(nx, ny, nz) & 0xffff) === B.FIRE);
   check("người chơi lưu kèm cõi đang ở", p.toSave().dim === DIM.NETHER);
   Object.assign(p.state, { health: 0, dead: true });
   p.deathHandled = true;

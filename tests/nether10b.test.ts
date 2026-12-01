@@ -95,7 +95,7 @@ function mkWorld() {
     setCell: (x, y, z, id, meta) => { if (id === 0) m.delete(`${x},${y},${z}`); else m.set(`${x},${y},${z}`, makeCell(id, meta)); },
     light: () => 0, drop: () => undefined,
   };
-  return { w, id: (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 255, meta: (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) >> 8 };
+  return { w, id: (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 0xffff, meta: (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) >> 16 };
 }
 {
   const { w, id } = mkWorld();
@@ -201,7 +201,7 @@ ticks(40);
   r1.archery.ghastFireball(gh2, p);
   for (let i = 0; i < 40; i++) ticks(1);
   check("cầu lửa trúng người: mất máu, nổ có lửa quanh đó", p.state.health < 20 && [...Array(9)].some((_, k) =>
-    [...Array(9)].some((__, j) => (w.getCell(X - 4 + k, Y, Z - 4 + j) & 255) === B.FIRE)), `máu ${p.state.health.toFixed(1)}`);
+    [...Array(9)].some((__, j) => (w.getCell(X - 4 + k, Y, Z - 4 + j) & 0xffff) === B.FIRE)), `máu ${p.state.health.toFixed(1)}`);
 }
 {
   arena();

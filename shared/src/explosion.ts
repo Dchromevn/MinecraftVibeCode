@@ -15,6 +15,7 @@ export function blastResistance(id: number): number {
   if (!Number.isFinite(b.hardness) || isLiquidId(id) || id === B.BEDROCK) return Infinity;
   if (id === B.OBSIDIAN || id === B.CRYING_OBSIDIAN || id === B.ANCIENT_DEBRIS || id === B.NETHERITE_BLOCK || id === B.RESPAWN_ANCHOR) return 1200; // (10d2)
   if (id === B.TNT) return 0;
+  if (id === B.END_STONE || id === B.END_STONE_BRICKS) return 9; // (11b)
   // khối "đá" đào bằng cuốc (đá, đá cuội, gạch, đá sâu, sa thạch dày…): 6; còn lại ≈ độ cứng (đất 0.5, gỗ 2–3, quặng 3, kính 0.3)
   if (b.tool === "pickaxe" && b.hardness >= 1.5 && b.hardness < 3) return 6;
   if (b.tool === "pickaxe" && b.hardness >= 5) return 6;
@@ -39,7 +40,7 @@ export function explosionBlocks(cell: CellGet, x: number, y: number, z: number, 
       const bx = Math.floor(px), by = Math.floor(py), bz = Math.floor(pz);
       const c = by < 0 || by > 127 ? 0 : cell(bx, by, bz);
       if (c < 0) break; // chunk chưa tải
-      const id = c & 255;
+      const id = c & 0xffff;
       if (id !== B.AIR) {
         f -= (blastResistance(id) + 0.3) * 0.3;
         if (f > 0 && Number.isFinite(blastResistance(id))) out.set(`${bx},${by},${bz}`, { x: bx, y: by, z: bz });
@@ -56,7 +57,7 @@ export function explosionBlocks(cell: CellGet, x: number, y: number, z: number, 
 /** Có block va chạm trên đoạn từ a tới b không (bước 0.25 block). */
 function blocked(cell: CellGet, ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean {
   const len = Math.hypot(bx - ax, by - ay, bz - az), n = Math.ceil(len / 0.25);
-  const idAt = (x: number, y: number, z: number): number => Math.max(0, cell(x, y, z)) & 255;
+  const idAt = (x: number, y: number, z: number): number => Math.max(0, cell(x, y, z)) & 0xffff;
   for (let i = 1; i < n; i++) {
     const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
     const fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z), c = cell(fx, fy, fz);

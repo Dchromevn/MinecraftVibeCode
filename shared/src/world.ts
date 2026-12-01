@@ -43,7 +43,7 @@ export class World {
     return c ? c.getMeta(x & 15, y, z & 15) : 0;
   }
 
-  /** id | dữ liệu phụ << 8 (cellId / cellMeta để tách). Chunk chưa tải: -1. */
+  /** id | dữ liệu phụ << 16 (cellId / cellMeta để tách). Chunk chưa tải: -1. */
   getCell(x: number, y: number, z: number): number {
     if (y < 0 || y >= CHUNK_HEIGHT) return B.AIR;
     const c = this.chunks.get(chunkKey(x >> 4, z >> 4));

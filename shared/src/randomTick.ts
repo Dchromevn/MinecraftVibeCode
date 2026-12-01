@@ -11,20 +11,24 @@ import { randInt, type Rng } from "./rng.js";
 import { isFlower, isLeaves, isLog, isSapling, wood, woodOf, type WoodKind } from "./woods.js";
 import { planTree, trunkLength } from "./worldgen/treeShapes.js";
 import { netherBoneMeal, netherRandomTick } from "./netherPlants.js";
+import { DIM } from "./netherConstants.js";
+import { chorusFlowerTick } from "./chorus.js";
 
 export interface TickWorld {
-  /** id | dữ liệu phụ << 8; âm = chunk chưa tải. */
+  /** id | dữ liệu phụ << 16; âm = chunk chưa tải. */
   getCell(x: number, y: number, z: number): number;
   setCell(x: number, y: number, z: number, id: number, meta: number): void;
   /** Ánh sáng 0..15 tại ô (max trời, block); âm = chưa biết. */
   light(x: number, y: number, z: number): number;
   /** Block bật ra / rụng (tạo vật phẩm rơi như block mất chỗ bám). */
   drop(id: number, meta: number, x: number, y: number, z: number): void;
+  /** (11b) Cõi của thế giới này (lửa trên đá nền ở Cõi Hư Không cháy mãi). */
+  dim?: number;
 }
 
 const idOf = (w: TickWorld, x: number, y: number, z: number): number => {
   const c = w.getCell(x, y, z);
-  return c < 0 ? -1 : c & 255;
+  return c < 0 ? -1 : c & 0xffff;
 };
 
 /** Cây trồng / thân: tối quá thì bật ra, đủ sáng thì lớn. */
@@ -51,8 +55,8 @@ function farmland(w: TickWorld, x: number, y: number, z: number, meta: number): 
   if (!wet && !isFarmPlant(idOf(w, x, y + 1, z))) w.setCell(x, y, z, B.DIRT, 0);
 }
 
-/** (10a) Lửa trên khối này không tự tắt (như Minecraft: đá lửa ngục, magma). */
-export const eternalFire = (below: number): boolean => below === B.NETHERRACK || below === B.MAGMA_BLOCK;
+/** (10a) Lửa trên khối này không tự tắt (như Minecraft: đá lửa ngục, magma; (11b) đá nền ở Cõi Hư Không — infiniburn_end). */
+export const eternalFire = (below: number, dim = 0): boolean => below === B.NETHERRACK || below === B.MAGMA_BLOCK || (dim === DIM.END && below === B.BEDROCK);
 
 /** Ô cây mọc đè lên được (không khí, cỏ cao, hoa, tuyết phủ). */
 const growsInto = (id: number): boolean => id === B.AIR || id === B.TALLGRASS || id === B.SNOW_LAYER || isFlower(id);
@@ -154,7 +158,7 @@ function grass(w: TickWorld, x: number, y: number, z: number, rng: Rng): void {
 export function randomTick(w: TickWorld, x: number, y: number, z: number, rng: Rng): void {
   const c = w.getCell(x, y, z);
   if (c <= 0) return;
-  const id = c & 255, meta = c >> 8;
+  const id = c & 0xffff, meta = c >> 16;
   if (isSapling(id)) {
     if (w.light(x, y, z) < CROPS.GROW_LIGHT || rng() >= CROPS.SAPLING_STAGE_CHANCE) return;
     if ((meta & 1) + 1 < CROPS.SAPLING_STAGES) return w.setCell(x, y, z, id, 1);
@@ -185,7 +189,9 @@ export function randomTick(w: TickWorld, x: number, y: number, z: number, rng: R
     case B.SUGAR_CANE:
       return sugarCane(w, x, y, z, meta);
     case B.FIRE: // lửa sót lại (vd. chunk vừa tải lại): tắt; bình thường server tắt sau 2–6 giây. (10a) Trên đá lửa ngục / magma: cháy mãi
-      return eternalFire(idOf(w, x, y - 1, z)) ? undefined : w.setCell(x, y, z, B.AIR, 0);
+      return eternalFire(idOf(w, x, y - 1, z), w.dim) ? undefined : w.setCell(x, y, z, B.AIR, 0);
+    case B.CHORUS_FLOWER: // (11b) hoa chorus mọc / tỏa / tàn
+      return chorusFlowerTick({ idAt: (a, b, c) => idOf(w, a, b, c), set: (a, b, c, i, m) => w.setCell(a, b, c, i, m), maxY: WORLD.CHUNK_HEIGHT }, x, y, z, meta, rng);
   }
 }
 
@@ -196,7 +202,7 @@ export function randomTick(w: TickWorld, x: number, y: number, z: number, rng: R
 export function applyBoneMeal(w: TickWorld, x: number, y: number, z: number, rng: Rng): boolean {
   const c = w.getCell(x, y, z);
   if (c <= 0) return false;
-  const id = c & 255, meta = c >> 8;
+  const id = c & 0xffff, meta = c >> 16;
   const nether = netherBoneMeal(w, x, y, z, rng); // (10b) nấm, nylium, dây leo Vực Lửa
   if (nether !== null) return nether;
   if (isCrop(id)) {

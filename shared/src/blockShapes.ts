@@ -3,8 +3,11 @@
 // (hàng rào va chạm cao 1.5).
 import { B, BLOCKS, type BlockBox } from "./blocks.js";
 import { HDX, HDZ, cellId, cellMeta, doorSide, facingDir, rotXZ, torchWall } from "./blockMeta.js";
+import { pistonBoxes } from "./redstone/piston.js";
 import { isFence, slabBox, stairBoxes, wallBoxes } from "./building.js";
 import { buttonBoxes, lanternBoxes, leverBoxes, paneBoxes, plateBox } from "./decor.js";
+import { chorusBoxes } from "./chorus.js";
+import { DRAGON_HEAD_BOXES } from "./dragonHead.js";
 
 export type Box = BlockBox;
 /** Đọc id block tại tọa độ thế giới (dùng cho hàng rào nối nhau). */
@@ -25,8 +28,32 @@ function sidePanel(d: number, t: number, h = 1): Box {
   return rotBox([0, 0, 1 - t, 1, h, 1], d);
 }
 
+const ROD_PARTS: readonly Box[] = [
+  [px(7), 0, px(7), px(9), 1, px(9)],
+  [px(6), 0, px(6), px(10), px(1), px(10)],
+];
+const END_ROD_BOXES = [
+  ROD_PARTS,
+  ...[0, 1, 2, 3].map((d) => ROD_PARTS.map((b) => rotBox([b[0], b[2], b[1], b[3], b[5], b[4]], d))),
+  ROD_PARTS.map((b): Box => [b[0], 1 - b[4], b[2], b[3], 1 - b[1], b[5]]),
+];
+export const endRodBoxes = (meta: number): readonly Box[] => END_ROD_BOXES[meta] ?? ROD_PARTS;
+export const cityFixtureBox = (id: number, meta: number): Box =>
+  rotBox(BLOCKS[id]!.box!, id === B.ENDER_CHEST ? 0 : meta & 3);
+const DRAGON_HEAD_ROTATIONS = [0, 1, 2, 3].map(d => DRAGON_HEAD_BOXES.map(b => rotBox(b, d)));
+const COMPOSTER_BOXES: readonly Box[] = [
+  [0, 0, 0, 1, px(2), 1],
+  [0, px(2), 0, px(2), 1, 1], [px(14), px(2), 0, 1, 1, 1],
+  [px(2), px(2), 0, px(14), 1, px(2)], [px(2), px(2), px(14), px(14), 1, 1],
+];
+
+export const VEIN_PLANES: readonly Box[] = [
+  [0, 0, 0, 1, px(1), 1], [0, 1 - px(1), 0, 1, 1, 1],
+  ...[0, 1, 2, 3].map(d => sidePanel(d, px(1))),
+];
+
 function fenceJoins(id: number): boolean {
-  return isFence(id) || (BLOCKS[id]?.opaque ?? false); // rào mọi loài gỗ nối với nhau
+  return isFence(id) || id === B.OAK_FENCE_GATE || (BLOCKS[id]?.opaque ?? false);
 }
 
 /** Cột rào + thanh nối tới rào / khối đặc kề, cao h. */
@@ -49,9 +76,18 @@ export const anvilAlongX = (meta: number): boolean => (facingDir(meta) & 1) === 
 /** 4 hộp của đe (hộp cuối là mặt đe). */
 export const anvilBoxes = (meta: number): readonly Box[] => (anvilAlongX(meta) ? ANVIL_X : ANVIL_Z);
 
+// Hộp từ template_fence_gate và template_fence_gate_open của client.jar.
+const GATE_POSTS = [[0, 5, 7, 2, 16, 9], [14, 5, 7, 16, 16, 9]];
+const GATE_CLOSED = [[6, 6, 7, 8, 15, 9], [8, 6, 7, 10, 15, 9], [2, 6, 7, 6, 9, 9],
+  [2, 12, 7, 6, 15, 9], [10, 6, 7, 14, 9, 9], [10, 12, 7, 14, 15, 9]];
+const GATE_OPEN = [[0, 6, 13, 2, 15, 15], [14, 6, 13, 16, 15, 15], [0, 6, 9, 2, 9, 13],
+  [0, 12, 9, 2, 15, 13], [14, 6, 9, 16, 9, 13], [14, 12, 9, 16, 15, 13]];
+export const gateBoxes = (meta: number): Box[] => [...GATE_POSTS, ...(meta & 4 ? GATE_OPEN : GATE_CLOSED)]
+  .map(b => rotBox(b.map(px) as unknown as Box, meta & 3));
+
 const COLLISION_CACHE = new Map<number, Box[]>();
 
-/** Hộp va chạm của ô (x, y, z) có giá trị cell (id | meta << 8). Rỗng = đi xuyên được. */
+/** Hộp va chạm của ô (x, y, z) có giá trị cell (id | meta << 16). Rỗng = đi xuyên được. */
 export function collisionBoxes(cell: number, x: number, y: number, z: number, idAt: IdAt): readonly Box[] {
   const id = cellId(cell);
   const def = BLOCKS[id];
@@ -60,7 +96,14 @@ export function collisionBoxes(cell: number, x: number, y: number, z: number, id
   if (def.render === "wall") return wallBoxes(x, y, z, idAt, 1.5, 1.5);
   if (def.render === "pane") return paneBoxes(x, y, z, idAt);
   if (def.render === "lantern") return lanternBoxes(cellMeta(cell));
+  if (def.render === "trapdoor") return [trapdoorBox(cellMeta(cell))];
+  if (def.render === "gate") return cellMeta(cell) & 4 ? [] : [rotBox([0, 0, px(6), 1, 1.5, px(10)], cellMeta(cell) & 3)];
   if (def.render === "anvil") return anvilBoxes(cellMeta(cell));
+  if (def.render === "composter") return COMPOSTER_BOXES;
+  if (def.render === "mechanical") return pistonBoxes(id, cellMeta(cell));
+  if (def.render === "chorus") return chorusBoxes(x, y, z, idAt, px(3)); // (11b) lõi + tay nối
+  if (id === B.DRAGON_MASK) return DRAGON_HEAD_ROTATIONS[cellMeta(cell) & 3]!;
+  if (id >= B.WING_DISPLAY && id <= B.ITEM_FRAME) return [cityFixtureBox(id, cellMeta(cell))];
   if (def.render === "stairs" || def.render === "slab") {
     let hit = COLLISION_CACHE.get(cell);
     if (!hit) COLLISION_CACHE.set(cell, (hit = def.render === "stairs" ? stairBoxes(cellMeta(cell)) : [slabBox(cellMeta(cell))]));
@@ -81,7 +124,13 @@ export function selectionBoxes(cell: number, x: number, y: number, z: number, id
   const meta = cellMeta(cell);
   const def = BLOCKS[id];
   if (!def || def.render === "none" || def.liquid) return [];
+  if (id === B.END_ROD) return [...endRodBoxes(meta)];
+  if (id === B.SCULK_VEIN) return VEIN_PLANES.filter((_, i) => (meta & (1 << i)) !== 0);
+  if (id === B.DRAGON_MASK) return DRAGON_HEAD_ROTATIONS[meta & 3]!;
+  if (id >= B.WING_DISPLAY && id <= B.ITEM_FRAME) return [cityFixtureBox(id, meta)];
   switch (def.render) {
+    case "mechanical":
+      return [...pistonBoxes(id, meta)];
     case "fence":
       return fenceBoxes(x, y, z, idAt, 1);
     case "wall":
@@ -92,10 +141,12 @@ export function selectionBoxes(cell: number, x: number, y: number, z: number, id
       return lanternBoxes(meta);
     case "anvil":
       return [...anvilBoxes(meta)];
+    case "chorus":
+      return chorusBoxes(x, y, z, idAt, px(3));
     case "button":
       return buttonBoxes(meta);
     case "plate":
-      return [plateBox(meta)];
+      return [plateBox(def.meta === "weighted_plate" ? (meta ? 8 : 0) : meta)];
     case "lever": {
       const l = leverBoxes(meta);
       return [l.base, l.handle];
@@ -108,6 +159,10 @@ export function selectionBoxes(cell: number, x: number, y: number, z: number, id
       return [slabBox(meta)];
     case "door":
       return [sidePanel(doorSide(meta), px(3))];
+    case "trapdoor":
+      return [trapdoorBox(meta)];
+    case "gate":
+      return gateBoxes(meta);
     case "torch": {
       const wall = torchWall(meta);
       if (wall === null) return [[px(6), 0, px(6), px(10), px(10), px(10)]];
@@ -124,4 +179,9 @@ export function selectionBoxes(cell: number, x: number, y: number, z: number, id
     default:
       return [def.box ?? FULL];
   }
+}
+
+export function trapdoorBox(meta: number): BlockBox {
+  if (meta & 4) return sidePanel(meta & 3, px(3));
+  return meta & 8 ? [0, px(13), 0, 1, 1, 1] : [0, 0, 0, 1, px(3), 1];
 }

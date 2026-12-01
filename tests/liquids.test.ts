@@ -17,8 +17,8 @@ function mk() {
     drop: (id) => void dropped.push(id),
   };
   const sim = new LiquidSim(w);
-  const id = (x: number, y: number, z: number): number => (m.get(`${x},${y},${z}`) ?? 0) & 255;
-  const level = (x: number, y: number, z: number): number => ((m.get(`${x},${y},${z}`) ?? 0) >> 8) & 7;
+  const id = (x: number, y: number, z: number): number => (m.get(`${x},${y},${z}`) ?? 0) & 0xffff;
+  const level = (x: number, y: number, z: number): number => ((m.get(`${x},${y},${z}`) ?? 0) >> 16) & 7;
   const floor = (y: number, r = 12): void => {
     for (let x = -r; x <= r; x++) for (let z = -r; z <= r; z++) w.setCell(x, y, z, B.STONE, 0);
   };
@@ -75,7 +75,7 @@ function mk() {
   s.put(0, 10, 0, B.AIR);
   s.run(300);
   let left = 0;
-  for (const [k, v] of s.m) if ((v & 255) === B.WATER) left += k ? 1 : 0;
+  for (const [k, v] of s.m) if ((v & 0xffff) === B.WATER) left += k ? 1 : 0;
   check("múc mất nguồn → toàn bộ nước chảy rút hết", left === 0, `còn ${left} ô`);
 }
 { // 5. chảy xuống không giới hạn, cột rơi luôn đầy
@@ -110,7 +110,7 @@ function mk() {
   t.put(3, 10, 0, B.LAVA);
   t.run(400);
   let cobble = 0;
-  for (const v of t.m.values()) if ((v & 255) === B.COBBLE) cobble++;
+  for (const v of t.m.values()) if ((v & 0xffff) === B.COBBLE) cobble++;
   check("nước chảy vào nguồn dung nham → đá vỏ chai", obs);
   check("dung nham đang chảy chạm nước → đá cuội", cobble > 0, `${cobble} đá cuội`);
 }
@@ -144,7 +144,7 @@ function mk() {
   const e = createItemEntity(stack("dirt"), 3.5, 10.05, 0.5);
   for (let k = 0; k < 60; k++) stepItem(e, 1 / 20, get, null);
   check("dòng chảy hướng ra xa nguồn (+X ở ô x = 3)", fx > 0.9 && Math.abs(fz) < 0.1, `(${fx.toFixed(2)}, ${fz.toFixed(2)})`);
-  check("raycast thường xuyên qua nước, chế độ xô trúng nguồn", pass?.y === 9 && hit?.y === 10 && (hit.cell & 255) === B.WATER);
+  check("raycast thường xuyên qua nước, chế độ xô trúng nguồn", pass?.y === 9 && hit?.y === 10 && (hit.cell & 0xffff) === B.WATER);
   check("vật phẩm trong dòng nước trôi theo dòng", e.x > 4.2, `x = ${e.x.toFixed(2)}`);
 }
 { // 11. vật phẩm chạm dung nham thì cháy mất

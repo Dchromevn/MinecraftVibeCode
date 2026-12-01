@@ -2,7 +2,7 @@
 // PvP bật / vùng an toàn, tính hệ số hồi đòn theo đồng hồ server, chí mạng, giáp, miễn sát thương, đẩy lùi,
 // mòn vũ khí, khiên đỡ đòn (rìu khóa khiên), quét kiếm. Bù trễ: nhớ vị trí mọi người 1 giây, tua lại mục tiêu theo độ trễ người đánh đang thấy (≤ 250 ms).
 import {
-  COMBAT, HUNGER, NET, SHIELD, addExhaustion, weakPenalty, attackStrength, hurt, inSafeZone, inSweep, isCrit, itemDef, knockback, lineBlocked,
+  COMBAT, HUNGER, NET, SHIELD, addExhaustion, weakPenalty, strengthBonus, attackStrength, hurt, inSafeZone, inSweep, isCrit, itemDef, knockback, lineBlocked,
   meleeBonus, playerHitBox, rayBox, shieldFaces, shieldHand, weaponStats, type DamageSource, type ServerMsg,
 } from "../../shared/src/index.js";
 import type { ServerPlayer } from "./player.js";
@@ -23,6 +23,9 @@ export class Combat {
     public pvp: boolean,
     private readonly onDeath: (p: ServerPlayer) => void,
   ) {}
+
+  /** (11p) Người chơi vừa trúng đòn: hiệu ứng Nhiễm mọt (realm gắn). */
+  onHurtFx: (p: ServerPlayer, by: string) => void = () => undefined;
 
   /** Mỗi tick: ghi vị trí mọi người (bỏ phần cũ hơn POSITION_HISTORY_S). */
   record(all: ServerPlayer[]): void {
@@ -64,7 +67,7 @@ export class Combat {
     const crit = isCrit(p.state, strength, p.sprinting);
     const strong = strength >= COMBAT.CRIT_MIN_STRENGTH;
     const ench = p.inv.held?.ench; // (8b2) Sắc bén, Đẩy lùi, Gai của người bị đánh
-    const damage = (Math.max(0, stats.damage - weakPenalty(p.state)) * (crit ? COMBAT.CRIT_MULTIPLIER : 1) + meleeBonus(ench, null)) * strength; // (7b) yếu: −4
+    const damage = (Math.max(0, stats.damage + strengthBonus(p.state) - weakPenalty(p.state)) * (crit ? COMBAT.CRIT_MULTIPLIER : 1) + meleeBonus(ench, null)) * strength; // (7b) yếu: −4
     if (this.shieldBlocks(v, p.x, p.z, damage, now, p)) return;
     const kb = (p.sprinting && strong ? COMBAT.SPRINT_KNOCKBACK_MULT : 1) + (ench?.knockback ?? 0);
     if (!this.strike(p.name, v, damage, crit, v.x - p.x, v.z - p.z, kb, now, "player")) return; // đang miễn sát thương
@@ -110,6 +113,14 @@ export class Combat {
     return this.strike(by, v, damage, false, v.x - fx, v.z - fz, kb, now, src);
   }
 
+  wardenHit(v: ServerPlayer, damage: number, x: number, z: number, sonic: boolean): void {
+    if (v.dead || v.admin || v.flying) return;
+    if (sonic) { this.mobHit(v, damage, x, z, "mob:warden", "sonic", false, 0); return; }
+    const now = this.clock();
+    if (this.shieldBlocks(v, x, z, damage, now, null)) this.disableShield(v, now);
+    else this.strike("mob:warden", v, damage, false, v.x - x, v.z - z, 1, now, "mob");
+  }
+
   /**
    * (7b) Vụ nổ ở (cx, cy, cz) trúng v: khiên giơ về phía vụ nổ thì chặn sát thương; đẩy văng theo hướng từ tâm, mạnh theo
    * tác động (block/tick × 20). by = ai gây nổ ("mob:creeper", tên người châm TNT, hoặc "").
@@ -148,14 +159,16 @@ export class Combat {
       v.invDirty = true;
     }
     if (!melee) return true;
-    if (itemDef(melee.inv.held?.item ?? "")?.tool?.kind === "axe") {
-      v.shieldOffUntil = now + SHIELD.DISABLE_S * 1000;
-      v.blocking = false;
-      v.send({ t: "shieldOff", s: SHIELD.DISABLE_S });
-    }
+    if (itemDef(melee.inv.held?.item ?? "")?.tool?.kind === "axe") this.disableShield(v, now);
     knockback(melee.state, melee.x - v.x, melee.z - v.z, SHIELD.ATTACKER_KNOCKBACK / COMBAT.KNOCKBACK_H);
     melee.stateDirty = true;
     return true;
+  }
+
+  private disableShield(v: ServerPlayer, now: number): void {
+    v.shieldOffUntil = now + SHIELD.DISABLE_S * 1000;
+    v.blocking = false;
+    v.send({ t: "shieldOff", s: SHIELD.DISABLE_S });
   }
 
   /** Gây sát thương cho v (giáp, miễn sát thương), đẩy lùi theo (dx, dz), báo người xung quanh, xử lý chết. */
@@ -168,6 +181,7 @@ export class Combat {
     if (kb > 0 && res < 1) knockback(v.state, dx, dz, kb * (1 - res));
     v.stateDirty = true;
     v.lastAttacker = { name: by, at: now };
+    this.onHurtFx(v, by); // (11p) Nhiễm mọt
     const msg: ServerMsg = { t: "hurt", id: v.id, crit };
     for (const o of this.online()) if (Math.hypot(o.x - v.x, o.z - v.z) <= NET.PLAYER_VIEW) o.send(msg);
     if (v.state.dead && !v.deathHandled) {
@@ -182,7 +196,7 @@ export class Combat {
     const eye = p.eye(), d = p.lookDir(), dir = [d.x, d.y, d.z];
     let best = Infinity;
     for (const c of [this.posAt(v, at), v]) {
-      const t = rayBox(eye, dir, playerHitBox(c.x, c.y, c.z, c.sneaking, COMBAT.HIT_BOX_PAD));
+      const t = rayBox(eye, dir, playerHitBox(c.x, c.y, c.z, c.sneaking, COMBAT.HIT_BOX_PAD, v.state.gliding));
       if (t !== null && t <= COMBAT.MELEE_RANGE_SERVER) best = Math.min(best, t);
     }
     return best < Infinity && !lineBlocked((x, y, z) => this.w.getCell(x, y, z), eye, dir, best);

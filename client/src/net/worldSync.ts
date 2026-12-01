@@ -20,7 +20,9 @@ export class WorldSync {
     private readonly world: World,
     private readonly conn: Connection,
     /** light = thay đổi có thể làm đổi ánh sáng xung quanh. */
-    private readonly onChange: (x: number, y: number, z: number, light: boolean) => void,
+    private readonly onChange: (x: number, y: number, z: number, light: boolean, before: number, after: number) => void,
+    private readonly onSnapshot: (c: Chunk) => void = () => undefined,
+    private readonly onConfirmed: (x: number, y: number, z: number) => void = () => undefined,
   ) {}
 
   /** (10a) Đổi cõi: quên mọi chunk (server đã hủy đăng ký). */
@@ -53,8 +55,8 @@ export class WorldSync {
     if (!p) return;
     this.pending.delete(k);
     for (let i = 0; i < p.length; i += 2) {
-      c.data[p[i]!] = p[i + 1]! & 255;
-      c.meta[p[i]!] = p[i + 1]! >> 8;
+      c.data[p[i]!] = p[i + 1]! & 0xffff;
+      c.meta[p[i]!] = p[i + 1]! >> 16;
     }
     c.modified = true;
   }
@@ -63,8 +65,8 @@ export class WorldSync {
     const x = cx * 16 + (index & 15), z = cz * 16 + ((index >> 4) & 15), y = index >> 8;
     if (this.world.getChunk(cx, cz)) {
       const old = this.world.getCell(x, y, z);
-      if (old === cell) return; // không đổi (thường là server xác nhận điều client đã đoán trước)
-      if (this.world.setBlock(x, y, z, (cell & 255) as BlockId, cell >> 8)) this.onChange(x, y, z, lightChanges(old, cell));
+      if (old === cell) return this.onConfirmed(x, y, z);
+      if (this.world.setBlock(x, y, z, (cell & 0xffff) as BlockId, cell >> 16)) this.onChange(x, y, z, lightChanges(old, cell), old, cell);
       return;
     }
     const k = chunkKey(cx, cz);
@@ -86,10 +88,10 @@ export class WorldSync {
     if (c && !this.synced.has(k)) {
       // chưa có mesh nào dùng chunk này (chờ ready): ghi thẳng, không cần dựng lại
       for (let i = 0; i + 1 < cells.length; i += 2) {
-        c.data[cells[i]!] = cells[i + 1]! & 255;
-        c.meta[cells[i]!] = cells[i + 1]! >> 8;
+        c.data[cells[i]!] = cells[i + 1]! & 0xffff;
+        c.meta[cells[i]!] = cells[i + 1]! >> 16;
       }
-      if (cells.length) c.modified = true;
+      if (cells.length) { c.modified = true; this.onSnapshot(c); }
     } else for (let i = 0; i + 1 < cells.length; i += 2) this.set(cx, cz, cells[i]!, cells[i + 1]!);
     if (c || this.generating.has(k)) this.synced.add(k);
   }

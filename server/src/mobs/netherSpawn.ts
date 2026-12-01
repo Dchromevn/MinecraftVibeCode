@@ -1,6 +1,7 @@
 // Sinh sinh vật ở Vực Lửa (Giai đoạn 10b; Minecraft Java): quái sinh quanh người chơi (24–128 block, giới hạn chung 30) theo bảng biome
 // NETHER_SPAWNS — chỗ đứng: ô dưới chân đặc, không phải khối mụn; ma bay cần chỗ trống 4 × 4 × 4 và chỉ 1/20 lần thử thành công; bộ
 // xương / kẻ hư không cần ánh sáng block ≤ 7; người lợn xác sống / ma bay / khối nhầy dung nham / lợn rừng lửa không xét ánh sáng.
+// (11b) Cõi Hư Không dùng chung lớp này với bảng END_SPAWNS (chỉ kẻ hư không, mọi độ sáng).
 // Kẻ lội dung nham: chunk mới có mặt dung nham lộ thiên thì một đàn 1–2 con (như động vật, lưu lại).
 import {
   B, FORTRESS_SPAWNS, NETHER_SPAWNS, PIGLIN, SPAWN_RULES, STRIDER, ZPIGLIN, chunkKey, mobDef, mobFits, randInt, type CellReader, type MobKey, type NetherBiome, type Rng,
@@ -42,11 +43,13 @@ export class NetherSpawner {
     private readonly inFortress: (x: number, y: number, z: number) => boolean = () => false,
     /** (10d2) Sinh vật đặt sẵn của tàn tích chạm chunk có góc (x0, z0): [x, y, z, "piglin:1|2" / "piglin_brute" / "hoglin"]. */
     private readonly bastionMobs: (x0: number, z0: number) => [number, number, number, string][] = () => [],
+    /** (11b) Cõi Hư Không: một bảng cho mọi biome (chỉ kẻ hư không), sinh ở mọi độ sáng, không có kẻ lội dung nham. */
+    private readonly only: readonly { key: string; w: number; min: number; max: number }[] | null = null,
   ) {}
 
   private id(x: number, y: number, z: number): number {
     const c = this.cell(x, y, z);
-    return c < 0 ? -1 : c & 255;
+    return c < 0 ? -1 : c & 0xffff;
   }
 
   /** Ô đứng được: chân + đầu trống, dưới đặc (không phải chất lỏng). */
@@ -67,9 +70,9 @@ export class NetherSpawner {
 
   private tryMonster(p: ServerPlayer, live: readonly ServerPlayer[]): void {
     const rng = this.rng, a = rng() * Math.PI * 2, d = SPAWN_RULES.MIN_DIST + rng() * (SPAWN_RULES.MAX_DIST - SPAWN_RULES.MIN_DIST);
-    const x0 = Math.floor(p.x + Math.cos(a) * d), z0 = Math.floor(p.z + Math.sin(a) * d), y0 = randInt(rng, 6, 120);
+    const x0 = Math.floor(p.x + Math.cos(a) * d), z0 = Math.floor(p.z + Math.sin(a) * d), y0 = randInt(rng, 6, this.only ? 64 : 120); // (11b) Cõi Hư Không: mặt đảo ≤ y ~50
     if (this.id(x0, y0, z0) < 0) return; // chunk chưa tải
-    const table = this.inFortress(x0, y0, z0) ? FORTRESS_SPAWNS : NETHER_SPAWNS[this.biome(x0, z0)]!;
+    const table = this.only ?? (this.inFortress(x0, y0, z0) ? FORTRESS_SPAWNS : NETHER_SPAWNS[this.biome(x0, z0)]!);
     let r = rng() * table.reduce((s, e) => s + e.w, 0);
     const e = table.find((v) => (r -= v.w) < 0) ?? table[0]!;
     const key = e.key as MobKey, def = mobDef(key);
@@ -91,7 +94,7 @@ export class NetherSpawner {
       if (live.some((o) => Math.hypot(o.x - (x + 0.5), o.y - yy, o.z - (z + 0.5)) < SPAWN_RULES.MIN_DIST)) continue;
       const size = key === "magma_cube" ? SPAWN_RULES.SLIME_SIZES[randInt(rng, 0, 2)]! : 1;
       if (!mobFits(this.cell, def.width * size, def.height * size, x + 0.5, yy, z + 0.5)) continue;
-      if (DARK_KEYS.has(key) && (this.rawLight(x, yy, z) & 15) > 7) continue;
+      if (!this.only && DARK_KEYS.has(key) && (this.rawLight(x, yy, z) & 15) > 7) continue;
       const baby = (key === "zombified_piglin" && rng() < ZPIGLIN.BABY_CHANCE) || (key === "piglin" && rng() < PIGLIN.BABY_CHANCE); // (10d1)
       this.mobs.spawn(key, x + 0.5, yy, z + 0.5, { baby, variant: key === "magma_cube" ? size : undefined });
       made++;
@@ -109,7 +112,7 @@ export class NetherSpawner {
       const [key, v] = s.split(":"), m = this.mobs.spawn(key as MobKey, x + 0.5, y, z + 0.5, { variant: v ? Number(v) : 0 });
       Object.assign(m, { persistent: true, huntCdS: 30 + rng() * 90 });
     }
-    if (rng() >= STRIDER.CHUNK_CHANCE) return;
+    if (this.only || rng() >= STRIDER.CHUNK_CHANCE) return;
     for (let t = 0; t < 8; t++) {
       const x = cx * 16 + randInt(rng, 0, 15), z = cz * 16 + randInt(rng, 0, 15);
       for (let y = 40; y > 20; y--) {

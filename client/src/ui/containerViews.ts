@@ -18,7 +18,7 @@ const div = (cls: string, text = ""): HTMLDivElement => {
 /** Rương: size ô (27 hoặc 54), mỗi hàng 9. */
 export function chestView(title: string, size: number, slot: (i: number) => HTMLDivElement): ContainerView {
   const el = div("container");
-  const grid = div("grid g9");
+  const grid = div(size === 5 ? "grid g5 mid" : size === 9 ? "grid g3 mid" : "grid g9"); // (12d) phễu 5 ô, máy phân phát / thả 3 × 3
   for (let i = 0; i < size; i++) grid.appendChild(slot(i));
   el.append(div("label", title), grid);
   return { el, update: () => undefined };

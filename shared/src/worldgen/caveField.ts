@@ -4,6 +4,7 @@
 import { CAVES } from "../constants.js";
 import { SimplexNoise3D } from "../noise3d.js";
 import { hashInts, mulberry32 } from "../rng.js";
+import { DEEP_DARK } from "../deepDarkConstants.js";
 
 const G = CAVES.NOISE_GRID;
 const GY = 128 / G + 1;
@@ -83,14 +84,14 @@ export class CaveField {
   }
 
   /** Ô có bị đục bởi hang noise không. top = mặt đất của cột − SURFACE_MARGIN. */
-  static carves(s: CaveSample, y: number, top: number): boolean {
+  static carves(s: CaveSample, y: number, top: number, deepDark = false): boolean {
     if (y < 1 || y > top) return false;
     const k = Math.min(1, (top - y) / CAVES.FADE_BAND); // thu hẹp dần gần mặt đất
     const r = CAVES.NOODLE_RADIUS * k;
     if (s.a * s.a + s.b * s.b < r * r) return true;
     if (y > CAVES.CHEESE_MAX_Y) return false;
     const kc = Math.min(k, (CAVES.CHEESE_MAX_Y - y) / CAVES.FADE_BAND, 1);
-    const t0 = CAVES.CHEESE_THRESHOLD;
+    const t0 = deepDark ? DEEP_DARK.CHEESE_THRESHOLD : CAVES.CHEESE_THRESHOLD;
     return s.c > t0 + (1 - kc) * (1 - t0);
   }
 }

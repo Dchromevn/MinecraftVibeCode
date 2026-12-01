@@ -9,22 +9,22 @@ const DANGER = new Set<number>([B.LAVA, B.FIRE, B.CACTUS, B.SOUL_FIRE]);
 /** Ô đi xuyên qua được: không có hộp va chạm (hoặc chỉ thấp như thảm), không nguy hiểm. */
 function passable(cell: CellReader, x: number, y: number, z: number): boolean {
   const c = cell(x, y, z);
-  if (c < 0 || DANGER.has(c & 255)) return false;
+  if (c < 0 || DANGER.has(c & 0xffff)) return false;
   if (c === 0) return true;
-  const idAt = (a: number, b: number, d: number): number => Math.max(0, cell(a, b, d)) & 255;
+  const idAt = (a: number, b: number, d: number): number => Math.max(0, cell(a, b, d)) & 0xffff;
   return collisionBoxes(c, x, y, z, idAt).every((b) => b[4]! <= 0.2); // thảm, tuyết mỏng
 }
 
 /** Có thể đứng ở ô (x, y, z): bên dưới có chỗ đặt chân (không phải rào / tường cao 1.5) hoặc là nước. */
 function floor(cell: CellReader, x: number, y: number, z: number): boolean {
   const here = cell(x, y, z);
-  if (here >= 0 && (here & 255) === B.WATER) return true;
+  if (here >= 0 && (here & 0xffff) === B.WATER) return true;
   const c = cell(x, y - 1, z);
   if (c <= 0) return false;
-  const id = c & 255;
+  const id = c & 0xffff;
   if (id === B.WATER) return true;
   if (DANGER.has(id)) return false;
-  const idAt = (a: number, b: number, d: number): number => Math.max(0, cell(a, b, d)) & 255;
+  const idAt = (a: number, b: number, d: number): number => Math.max(0, cell(a, b, d)) & 0xffff;
   const boxes = collisionBoxes(c, x, y - 1, z, idAt);
   return boxes.length > 0 && boxes.every((b) => b[4]! <= 1);
 }
@@ -139,7 +139,7 @@ export class PathFinder {
 
   private neighbors(p: PathNode, cells: number): (PathNode & { cost: number })[] {
     const out: (PathNode & { cost: number })[] = [];
-    const water = (x: number, y: number, z: number): boolean => (this.cell(x, y, z) & 255) === B.WATER;
+    const water = (x: number, y: number, z: number): boolean => (this.cell(x, y, z) & 0xffff) === B.WATER;
     const straight: boolean[] = [];
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
     dirs.forEach(([dx, dz], i) => {

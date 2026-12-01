@@ -4,7 +4,7 @@ import { WORLD } from "../constants.js";
 import { B, type BlockId } from "../blocks.js";
 import { CHUNK_HEIGHT, blockIndex } from "../chunk.js";
 import { hashInts, mulberry32, randInt } from "../rng.js";
-import { LAPIS } from "../tickConstants.js";
+import { LAPIS, REDSTONE } from "../tickConstants.js";
 import { BIOME, type TerrainSampler } from "./terrainSampler.js";
 
 interface OreSpec {
@@ -17,13 +17,14 @@ interface OreSpec {
 
 const O = WORLD.ORE;
 const SPECS: readonly OreSpec[] = [
-  { id: B.ORE_COAL, deepId: null, ...O.coal },
-  { id: B.ORE_IRON, deepId: null, ...O.iron },
+  { id: B.ORE_COAL, deepId: B.ORE_COAL_DEEP, ...O.coal },
+  { id: B.ORE_IRON, deepId: B.ORE_IRON_DEEP, ...O.iron },
   { id: B.ORE_GOLD, deepId: B.ORE_GOLD_DEEP, ...O.gold },
-  { id: B.ORE_DIAMOND, deepId: null, ...O.diamond },
+  { id: B.ORE_DIAMOND, deepId: B.ORE_DIAMOND_DEEP, ...O.diamond },
+  { id: B.ORE_REDSTONE, deepId: B.ORE_REDSTONE_DEEP, maxY: REDSTONE.MAX_Y, cluster: REDSTONE.CLUSTER, attempts: REDSTONE.ATTEMPTS }, // (11p)
 ];
 
-export function placeOres(seed: number, data: Uint8Array, cx: number, cz: number): void {
+export function placeOres(seed: number, data: Uint16Array, cx: number, cz: number): void {
   const x0 = cx * 16, z0 = cz * 16;
   const put = (x: number, y: number, z: number, id: BlockId, deepId: BlockId | null): void => {
     const lx = x - x0, lz = z - z0;
@@ -67,7 +68,7 @@ export function placeOres(seed: number, data: Uint8Array, cx: number, cz: number
 }
 
 /** (8b2) Lưu ly: chuỗi số riêng (muối 13) để quặng cũ không đổi chỗ; trong đá sâu thì thành bản đá sâu. */
-export function placeLapis(seed: number, data: Uint8Array, cx: number, cz: number): void {
+export function placeLapis(seed: number, data: Uint16Array, cx: number, cz: number): void {
   for (let ncz = cz - 1; ncz <= cz + 1; ncz++)
     for (let ncx = cx - 1; ncx <= cx + 1; ncx++) {
       const rng = mulberry32(hashInts(seed, ncx, ncz, 13));
@@ -93,7 +94,7 @@ export function placeLapis(seed: number, data: Uint8Array, cx: number, cz: numbe
  * Đá nhiễm (7b): cụm trong ô đá thường ở cột biome núi, y < 64. Chuỗi số ngẫu nhiên riêng (muối 9) nên quặng / sỏi đã có
  * không đổi chỗ; xét cả 8 chunk kề như quặng để cụm vắt qua ranh giới vẫn liền.
  */
-export function placeInfested(sampler: TerrainSampler, data: Uint8Array, cx: number, cz: number): void {
+export function placeInfested(sampler: TerrainSampler, data: Uint16Array, cx: number, cz: number): void {
   const s = WORLD.INFESTED, x0 = cx * 16, z0 = cz * 16;
   for (let ncz = cz - 1; ncz <= cz + 1; ncz++)
     for (let ncx = cx - 1; ncx <= cx + 1; ncx++) {
@@ -117,7 +118,7 @@ export function placeInfested(sampler: TerrainSampler, data: Uint8Array, cx: num
 }
 
 /** Ngọc lục bảo: khối lẻ nên chỉ cần xét chunk của chính nó. */
-export function placeEmeralds(sampler: TerrainSampler, data: Uint8Array, cx: number, cz: number): void {
+export function placeEmeralds(sampler: TerrainSampler, data: Uint16Array, cx: number, cz: number): void {
   const e = WORLD.EMERALD;
   const rng = mulberry32(hashInts(sampler.seed, cx, cz, 8));
   const n = randInt(rng, e.attemptsMin, e.attemptsMax);
@@ -127,5 +128,6 @@ export function placeEmeralds(sampler: TerrainSampler, data: Uint8Array, cx: num
     if (sampler.column(cx * 16 + lx, cz * 16 + lz).biome !== BIOME.MOUNTAINS) continue;
     const i = blockIndex(lx, y, lz);
     if (data[i] === B.STONE) data[i] = B.ORE_EMERALD;
+    else if (data[i] === B.DEEPSLATE) data[i] = B.ORE_EMERALD_DEEP;
   }
 }

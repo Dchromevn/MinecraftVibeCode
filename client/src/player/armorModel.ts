@@ -49,7 +49,8 @@ export class ArmorLayer {
   /** Món giáp đang mặc theo thứ tự mũ, áo, quần, giày (khóa vật phẩm hoặc null). */
   set(items: readonly (string | null)[]): void {
     PIECES.forEach((_, k) => {
-      const key = items[k] ?? null;
+      const equipped = items[k] ?? null;
+      const key = equipped === "elytra" || equipped === "dragon_head" ? null : equipped;
       if (key === this.worn[k]) return;
       this.worn[k] = key;
       const m = this.mats[k]!;

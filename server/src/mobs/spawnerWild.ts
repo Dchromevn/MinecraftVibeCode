@@ -14,6 +14,7 @@ export interface WildHost {
   rng: Rng;
   rawLight(x: number, y: number, z: number): number;
   column(x: number, z: number): Column;
+  deepDark?(x: number, y: number, z: number): boolean;
   /** Ô trống đầu tiên trên mặt đất (null nếu mặt không đặt chân được / chưa tải). */
   surface(x: number, z: number): number | null;
   woolColor(): number;
@@ -90,7 +91,7 @@ export function populateChunk(h: WildHost, cx: number, cz: number): void {
     const x = bx + randInt(rng, -3, 3), z = bz + randInt(rng, -3, 3);
     if (x >> 4 !== cx || z >> 4 !== cz) continue;
     const y = h.surface(x, z);
-    if (y === null || !groundOk(key, h.cell(x, y - 1, z) & 255)) continue;
+    if (y === null || !groundOk(key, h.cell(x, y - 1, z) & 0xffff)) continue;
     if (!mobFits(h.cell, def.width, def.height, x + 0.5, y, z + 0.5)) continue;
     const baby = key === "polar_bear" && made > 0 && rng() < SPAWN_RULES.POLAR_CUB_CHANCE; // gấu thứ hai thường là gấu con
     h.mobs.spawn(key, x + 0.5, y, z + 0.5, { variant: key === "sheep" || key === "rabbit" || key === "horse" ? wildVariant(h, key, biome, x, z) : variant, baby });
@@ -121,9 +122,10 @@ export function spawnAmbient(h: WildHost, players: readonly ServerPlayer[]): voi
     for (let t = 0; t < R.AMBIENT_TRIES; t++) {
       const a = rng() * Math.PI * 2, d = R.AMBIENT_MIN_DIST + rng() * (R.AMBIENT_MAX_DIST - R.AMBIENT_MIN_DIST);
       const x = Math.floor(p.x + Math.cos(a) * d), z = Math.floor(p.z + Math.sin(a) * d), y = randInt(rng, 2, 70);
+      if (h.deepDark?.(x, y, z)) continue;
       const c = h.cell(x, y, z);
       if (c < 0) continue; // chưa tải
-      if ((c & 255) === B.WATER) waterSpot(h, x, y, z, count);
+      if ((c & 0xffff) === B.WATER) waterSpot(h, x, y, z, count);
       else if (c === 0 && y < R.BAT_MAX_Y && (count.bat ?? 0) < R.AMBIENT_CAPS.bat!) {
         const v = h.rawLight(x, y, z);
         if (v < 0 || v >> 4 > R.BAT_MAX_LIGHT || (v & 15) > R.BAT_MAX_LIGHT || h.cell(x, y + 1, z) !== 0) continue;
@@ -137,11 +139,11 @@ export function spawnAmbient(h: WildHost, players: readonly ServerPlayer[]): voi
 /** Ô nước (x, y, z): mực phát sáng (sâu, tối), mực / cá heo / đàn cá theo nhiệt độ đại dương; sông / hồ: cá hồi, mực. */
 function waterSpot(h: WildHost, x: number, y: number, z: number, count: Record<string, number>): void {
   const R = SPAWN_RULES, rng = h.rng, v = h.rawLight(x, y, z), caps = R.AMBIENT_CAPS;
-  if ((h.cell(x, y + 1, z) & 255) !== B.WATER && (h.cell(x, y - 1, z) & 255) !== B.WATER) return; // vũng 1 ô: bỏ
+  if ((h.cell(x, y + 1, z) & 0xffff) !== B.WATER && (h.cell(x, y - 1, z) & 0xffff) !== B.WATER) return; // vũng 1 ô: bỏ
   const add = (key: MobKey, n: number, group: string): void => {
     for (let i = 0; i < n && (count[group] ?? 0) < caps[group]!; i++) { // cả đàn cũng không vượt giới hạn nhóm
       const dx = i ? randInt(rng, -2, 2) : 0, dz = i ? randInt(rng, -2, 2) : 0;
-      if ((h.cell(x + dx, y, z + dz) & 255) !== B.WATER) continue;
+      if ((h.cell(x + dx, y, z + dz) & 0xffff) !== B.WATER) continue;
       h.mobs.spawn(key, x + dx + 0.5, y + 0.1, z + dz + 0.5);
       count[group] = (count[group] ?? 0) + 1;
     }

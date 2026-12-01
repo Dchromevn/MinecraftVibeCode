@@ -5,10 +5,15 @@ import { SHAPE_MATERIALS, WALL_MATERIALS } from "./blockTable.js";
 import { ARMOR_PIECES, TOOL_KINDS } from "./items.js";
 import { LOG_ITEMS, PLANK_ITEMS, WOODS } from "./woods.js";
 import { COLORS } from "./colors.js";
+import { FIREWORK_ITEMS } from "./endCityItems.js";
+import { addPotionRecipes } from "./recipes11p.js";
+import { addAncientCityRecipes } from "./recipes8h.js";
+import { addDiodeRecipes, addMachineRecipes, addPistonRecipes, addRedstoneRecipes } from "./recipes12a.js";
 
 /** Nhóm nguyên liệu (Giai đoạn 4d): ô lưới nhận bất kỳ vật phẩm nào trong nhóm, có thể trộn loài. */
 export const ITEM_TAGS: Readonly<Record<string, readonly string[]>> = {
   "#planks": [...PLANK_ITEMS, "crimson_planks", "warped_planks"], "#log": LOG_ITEMS, // (10b) ván nấm làm đồ gỗ được (không đốt được)
+  "#woodSlabs": [...WOODS.map(w => w.kind + "_slab"), "crimson_slab", "warped_slab"],
   "#wool": COLORS.map((c) => `${c}_wool`), "#bed": COLORS.map((c) => `${c}_bed`), // Giai đoạn 4f
 };
 
@@ -50,6 +55,19 @@ function shapeless(out: string, n: number, items: string[], station: Recipe["sta
   R.push({ id: `${out}#${R.length}`, out: { item: out, count: n }, station, shape: null, key: {}, shapeless: items, inputs: totals(items) });
 }
 
+shaped("purpur_block", 4, ["CC", "CC"], { C: "popped_chorus_fruit" }, "hand");
+shaped("purpur_pillar", 1, ["S", "S"], { S: "purpur_slab" }, "hand");
+shaped("purpur_stairs", 4, ["P  ", "PP ", "PPP"], { P: "purpur_block" });
+shaped("purpur_slab", 6, ["PPP"], { P: "purpur_block" });
+shaped("end_rod", 4, ["B", "C"], { B: "blaze_rod", C: "popped_chorus_fruit" }, "hand");
+shaped("ender_chest", 1, ["OOO", "OEO", "OOO"], { O: "obsidian", E: "ender_eye" });
+shaped("item_frame", 1, ["SSS", "SLS", "SSS"], { S: "stick", L: "leather" });
+shaped("shulker_box", 1, ["S", "C", "S"], { S: "shulker_shell", C: "chest" });
+for (const color of COLORS) for (const source of ["shulker_box", ...COLORS.map(c => c + "_shulker_box")]) {
+  if (source !== color + "_shulker_box") shapeless(color + "_shulker_box", 1, [source, color + "_dye"]);
+}
+FIREWORK_ITEMS.forEach((key, i) => shapeless(key, 3, ["paper", ...new Array<string>(i + 1).fill("gunpowder")]));
+addPotionRecipes(shaped, shapeless); // (11p) giá ủ, vạc, nguyên liệu thuốc
 // làm mọi lúc (vừa lưới 2x2)
 for (const w of WOODS) shapeless(BLOCKS[w.planks]!.key, 4, [BLOCKS[w.log]!.key]); // thân → 4 ván cùng loài
 shaped("stick", 4, ["P", "P"], { P: "#planks" }, "hand");
@@ -82,7 +100,7 @@ for (const w of WOODS) {
   shaped(`${pre}fence`, 3, ["P|P", "P|P"], { P: planks, "|": "stick" });
 }
 // gạch đá; bậc (6 → 4), tấm (3 → 6), tường (6 → 6) theo vật liệu (DESIGN.md 2.13)
-shaped("stone_bricks", 4, ["SS", "SS"], { S: "stone" }, "hand");
+for (const [o, m] of [["stone_bricks", "stone"], ["end_stone_bricks", "end_stone"]]) shaped(o!, 4, ["SS", "SS"], { S: m! }, "hand"); // (11b) gạch đá End
 for (const [m, src] of SHAPE_MATERIALS) {
   const mat = BLOCKS[src]!.key;
   shaped(`${m}_stairs`, 4, ["X  ", "XX ", "XXX"], { X: mat });
@@ -127,7 +145,8 @@ for (const [m, src] of [["nether_brick", "nether_bricks"], ["red_nether_brick", 
 shaped("chiseled_nether_bricks", 1, ["S", "S"], { S: "nether_brick_slab" }, "hand");
 shaped("nether_brick_fence", 6, ["BNB", "BNB"], { B: "nether_bricks", N: "nether_brick" });
 shapeless("blaze_powder", 2, ["blaze_rod"]);
-shapeless("fire_charge", 3, ["blaze_powder", "coal", "gunpowder"]);
+shapeless("ender_eye", 1, ["ender_pearl", "blaze_powder"]); shapeless("fire_charge", 3, ["blaze_powder", "coal", "gunpowder"]); // (11a) mắt ender
+shaped("end_crystal", 1, ["GGG", "GEG", "GTG"], { G: "glass", E: "ender_eye", T: "ghast_tear" }); // (11c1) tinh thể ender
 shaped("glass_bottle", 3, ["G G", " G "], { G: "glass" }); // (10d1)
 shaped("spectral_arrow", 2, [" D ", "DAD", " D "], { D: "glowstone_dust", A: "arrow" });
 // (10d2) netherite, đá đen, xích, đá nam châm, mỏ neo hồi sinh, la bàn (chưa có bụi đá đỏ: giữa là mảnh sắt), nhân bản khuôn nâng cấp
@@ -220,6 +239,11 @@ shapeless("oak_button", 1, ["#planks"]);
 shaped("lever", 1, ["S", "C"], { S: "stick", C: "cobble" }, "hand");
 shaped("stone_pressure_plate", 1, ["SS"], { S: "stone" }, "hand");
 shaped("oak_pressure_plate", 1, ["PP"], { P: "#planks" }, "hand");
+addAncientCityRecipes(shaped, shapeless);
+addRedstoneRecipes(shaped, shapeless);
+addDiodeRecipes(shaped);
+addPistonRecipes(shaped);
+addMachineRecipes(shaped, shapeless);
 
 export const RECIPES: readonly Recipe[] = R;
 

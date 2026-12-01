@@ -1,8 +1,6 @@
-// Gom hệ thống sinh vật (Giai đoạn 7a–7b): danh sách + AI (mobs.ts), sinh / gỡ (spawner.ts), người chơi tương tác
-// (mobInteract.ts), lồng sinh quái + đá nhiễm (cages.ts); nối với chiến đấu (sinh vật đánh người chơi, hiệu ứng khi trúng),
-// cung tên (bộ xương bắn, tên trúng sinh vật, đạn ném vỡ: trứng / ngọc hư không / bình), vụ nổ (quái nổ), chunk tải, lưu / nạp.
+// Nối hệ thống sinh vật với sinh quái, tương tác, chiến đấu, đạn, vụ nổ và nạp chunk.
 import {
-  B, BLAZE, DAY, DIM, GHAST, GOLEM, MAGMA, MOB_AI, PIGLIN_GOLD_BLOCKS, POTION, type EffectKey, NetherBiomes, FortressLocator, BastionLocator, isFullSolid, TerrainSampler, MOB_KEYS, applyEffect, inSafeZone, netherSeed, skyDarken, type MobKey, type Rng,
+  B, BLAZE, DAY, DIM, END, END_SPAWNS, GHAST, GOLEM, MAGMA, MOB_AI, PIGLIN_GOLD_BLOCKS, WARDEN, NetherBiomes, FortressLocator, BastionLocator, isFullSolid, TerrainSampler, MOB_KEYS, applyEffect, inSafeZone, netherSeed, skyDarken, type MobKey, type Rng, VIBRATION as V, type VibrationFrequency,
 } from "../../../shared/src/index.js";
 import type { Archery, Arrow } from "../archery.js";
 import type { Combat } from "../combat.js";
@@ -12,7 +10,8 @@ import type { ServerPlayer } from "../player.js";
 import type { ServerItems } from "../serverItems.js";
 import type { ServerWorld } from "../serverWorld.js";
 import type { SavedEntities } from "../storage.js";
-import type { PotionKind } from "./brainSpecial.js";
+import { fxDeath, fxHurt, fxMelee, type FxSpawn } from "./mobEffects.js";
+import { splash } from "../splash.js";
 import { Cages } from "./cages.js";
 import type { Mob } from "./mob.js";
 import { MobInteract } from "./mobInteract.js";
@@ -45,16 +44,6 @@ export interface MobSystemDeps {
   containers: Containers; // (7d) rương trên lưng thú
 }
 
-/** Bình của phù thủy (MECHANICS.md 15): hiệu ứng, thời gian, màu hạt khi vỡ. */
-const POTIONS: Record<PotionKind, { fx?: EffectKey; s: number; color: number }> = {
-  harm: { s: 0, color: 0x430a09 },
-  poison: { fx: "poison", s: 45, color: 0x4e9331 },
-  slowness: { fx: "slowness", s: 90, color: 0x5a6c81 },
-  weakness: { fx: "weakness", s: 90, color: 0x484d48 },
-  fire_resistance: { fx: "fire_resistance", s: POTION.SPLASH_FIRE_RES_S, color: POTION.FIRE_RES_COLOR }, // (10d1) người chơi ném
-};
-const SPLASH_R = 4;
-const HARM_DAMAGE = 6;
 const ENDERMITE_CHANCE = 0.05;
 
 export class MobSystem {
@@ -70,19 +59,33 @@ export class MobSystem {
   readonly nether: NetherSpawner | null = null; // (10b) chỉ ở Vực Lửa
   /** Tắt sinh quái (bài kiểm tra). */
   spawning = true;
+  /** (11p) Sinh khối nhầy / mọt đá / mạng nhện cho hiệu ứng Nhầy / Nhiễm mọt / Dệt (cả người chơi — realm gọi). */
+  readonly fxSpawn: FxSpawn;
+  onVibration: (m: Mob, f: VibrationFrequency, by?: ServerPlayer | null) => void = () => undefined;
+  onMobXp: (m: Mob, xp: number) => boolean = () => false;
+  onTeleport: (p: ServerPlayer) => void = () => undefined;
 
   constructor(private readonly d: MobSystemDeps) {
+    this.fxSpawn = {
+      spawn: (k, x, y, z, variant) => void this.mobs.spawn(k, x, y, z, variant ? { variant } : {}),
+      web: (x, y, z) => void ((d.w.getCell(x, y, z) & 0xffff) === B.AIR && d.w.setCell(x, y, z, B.COBWEB, 0)),
+      rng: d.rng,
+    };
     const canGrief = (x: number, z: number): boolean => d.explosions.mobGriefing && !inSafeZone(x + 0.5, z + 0.5, d.safe);
     this.mobs = new Mobs({
       w: d.w, items: d.items, rng: d.rng, online: d.online, time: d.time, canGrief,
       meleeHit: (m, p) => this.meleeHit(m, p),
+      wardenHit: (m, p, sonic) => d.combat.wardenHit(p, sonic ? WARDEN.SONIC_DAMAGE : WARDEN.MELEE_DAMAGE, m.x, m.z, sonic),
       shoot: (m, p) => d.archery.shootFrom(m, p),
       potion: (m, p, k) => d.archery.throwPotion(m, p, k),
       explode: (m) => {
         this.mobs.remove(m); // quái nổ biến mất, không rơi đồ
         d.explosions.explode(m.x, m.y + 0.5, m.z, CREEPER_POWER, { by: `mob:${m.def.key}`, grief: canGrief(Math.floor(m.x), Math.floor(m.z)), source: m });
       },
-      silverfishHurt: (m) => this.cages.wakeFriends(m),
+      silverfishHurt: (m, by) => {
+        if (m.def.key === "silverfish" && by) this.cages.wakeFriends(m);
+        fxHurt((fx) => m.fx.has(fx), m.x, m.y, m.z, this.fxSpawn); // (11p) Nhiễm mọt
+      },
       hitPlayer: (m, p, dmg, kb) => void d.combat.mobHit(p, dmg, m.x, m.z, `mob:${m.def.key}`, "mob", true, kb),
       leashPull: (m) => this.leashes.pull(m),
       effect: (p, fx, s) => {
@@ -95,7 +98,8 @@ export class MobSystem {
         p.state.vy = GOLEM.TOSS_V;
         p.stateDirty = true;
       },
-      hurtBy: (m, by) => {
+      hurtBy: (m, by, byMob) => {
+        if (!byMob?.warden) this.onVibration(m, V.HURT, by);
         if (by) m.playerHitAt = performance.now(); // (8b2) chết sau đó thì rơi kinh nghiệm
         if (!by || (m.def.key !== "villager" && m.def.key !== "wandering_trader")) return;
         for (const g of this.mobs.list)
@@ -103,8 +107,10 @@ export class MobSystem {
       },
       died: (m, by) => {
         this.villagers.killed(m, by);
+        fxDeath((fx) => m.fx.has(fx), m.x, m.y, m.z, this.fxSpawn); // (11p) Nhầy / Dệt
         const xp = mobXp(m, d.rng); // (8b2) bị người chơi đánh trong 5 giây trước khi chết: rơi kinh nghiệm
-        if (xp > 0 && performance.now() - m.playerHitAt < 5000) d.items.xp(xp, m.x, m.y + 0.5, m.z);
+        if (!by?.warden) this.onVibration(m, V.DEATH_OR_BLAST);
+        if (xp > 0 && !this.onMobXp(m, xp) && performance.now() - m.playerHitAt < 5000) d.items.xp(xp, m.x, m.y + 0.5, m.z);
       },
       fangs: (m, p) => this.spells.fangsAt(m, p),
       summonVex: (m) => this.spells.summon(m),
@@ -138,7 +144,7 @@ export class MobSystem {
       for (let y = 120; y > 1; y--) {
         const c = d.w.getCell(x, y, z);
         if (c < 0) return null;
-        if (c !== 0) return (c & 255) === B.WATER || (c & 255) === B.LAVA ? null : d.w.getCell(x, y + 1, z) === 0 && d.w.getCell(x, y + 2, z) === 0 ? y + 1 : null;
+        if (c !== 0) return (c & 0xffff) === B.WATER || (c & 0xffff) === B.LAVA ? null : d.w.getCell(x, y + 1, z) === 0 && d.w.getCell(x, y + 2, z) === 0 ? y + 1 : null;
       }
       return null;
     };
@@ -156,6 +162,8 @@ export class MobSystem {
     this.interact.hooks.push(feedHoglin, giveGold, (p, m) => this.villagers.use(p, m), (p, m) => this.illagers.use(p, m), (p, m) => this.leashes.use(p, m),
       (p, m) => this.riding.use(p, m));
     this.canGrief = canGrief;
+    if (d.dim === DIM.END) // (11b) Cõi Hư Không: chỉ kẻ hư không (mọi biome: enderman weight 10, nhóm 4), không động vật / làng
+      this.nether = new NetherSpawner(this.mobs, cell, (x, y, z) => d.w.world.lightRaw(x, y, z), () => 0, d.rng, this.spawner.populated, undefined, undefined, END_SPAWNS);
     if (d.dim === DIM.NETHER) { // (10b) Vực Lửa: quái theo biome, kẻ lội dung nham; không làng / kẻ cướp / bóng ma đêm
       const biomes = new NetherBiomes(netherSeed(d.seed));
       const forts = new FortressLocator(netherSeed(d.seed)); // (10c) quái riêng trong pháo đài
@@ -180,7 +188,7 @@ export class MobSystem {
 
   /** Sinh vật đánh trúng người chơi: sát thương + hiệu ứng (xác khô: đói, nhện hang: độc). */
   private meleeHit(m: Mob, p: ServerPlayer): void {
-    const dmg = m.def.key === "magma_cube" ? MAGMA.DAMAGE[m.variant] ?? 3 : m.def.sized ? (m.variant >= 2 ? m.variant : 0) : m.def.damage;
+    const dmg = Math.max(0, (m.def.key === "magma_cube" ? MAGMA.DAMAGE[m.variant] ?? 3 : m.def.sized ? (m.variant >= 2 ? m.variant : 0) : m.def.damage) + fxMelee(m)); // (11p) Sức mạnh / Yếu
     if (!this.d.combat.mobHit(p, dmg, m.x, m.z, `mob:${m.def.key}`, "mob")) return;
     if (p.state.encThorns > 0 && this.d.rng() < 0.15 * p.state.encThorns) this.mobs.hurt(m, 1 + Math.floor(this.d.rng() * 4), "other", { by: p }); // (8b2) Gai
     this.mobs.rally(p, m); // (7c) sói của người bị đánh lao vào
@@ -207,7 +215,7 @@ export class MobSystem {
       }
       if (mob && mob.id !== a.mobOwner && !mob.def.fireproof && this.mobs.hurt(mob, BLAZE.FIREBALL_DAMAGE, "fire")) mob.burnS = Math.max(mob.burnS, BLAZE.FIREBALL_BURN_S);
       const fx = Math.floor(x), fy = Math.floor(y), fz = Math.floor(z);
-      if (!hit && !mob && this.canGrief(fx, fz) && (d.w.getCell(fx, fy, fz) & 255) === B.AIR && isFullSolid(d.w.getCell(fx, fy - 1, fz) & 255))
+      if (!hit && !mob && this.canGrief(fx, fz) && (d.w.getCell(fx, fy, fz) & 0xffff) === B.AIR && isFullSolid(d.w.getCell(fx, fy - 1, fz) & 0xffff))
         d.w.setCell(fx, fy, fz, B.FIRE, 0);
       return;
     }
@@ -223,24 +231,15 @@ export class MobSystem {
         Object.assign(p.state, { x, y: Math.max(y, Math.floor(y) + 0.01), z, vx: 0, vy: 0, vz: 0, fallDist: 0 }); // không mất máu (người dùng chọn)
         p.stateDirty = true;
         p.send({ t: "tp", x: p.x, y: p.y, z: p.z });
+        this.onTeleport(p);
       }
       for (const o of d.online()) if (Math.hypot(o.x - x, o.z - z) <= MOB_AI.VIEW) o.send({ t: "fx", kind: "portal", x, y, z });
       if (d.rng() < ENDERMITE_CHANCE) this.mobs.spawn("endermite", x, y, z);
       return;
     }
-    // bình: người chơi trong 4 block, càng gần càng mạnh (trúng thẳng: đủ)
-    const kind = (a.potion ?? "harm") as PotionKind, pot = POTIONS[kind];
-    for (const p of d.online()) {
-      const dist = p === hit ? 0 : Math.hypot(p.x - x, p.y + 0.9 - y, p.z - z);
-      if (p.dead || p.flying || dist > SPLASH_R) continue;
-      const k = 1 - dist / SPLASH_R;
-      if (!pot.fx) d.combat.mobHit(p, HARM_DAMAGE * k, x, z, a.shooter, "magic", false);
-      else {
-        applyEffect(p.state, pot.fx, Math.max(1, pot.s * k));
-        p.stateDirty = true;
-      }
-    }
-    for (const o of d.online()) if (Math.hypot(o.x - x, o.z - z) <= MOB_AI.VIEW) o.send({ t: "fx", kind: "splash", x, y, z, n: pot.color });
+    // (11p) thuốc ném (người chơi / phù thủy): người chơi + sinh vật trong 4 block (splash.ts)
+    const color = splash({ acc: d.w, combat: d.combat, mobs: this.mobs, online: d.online }, { potion: a.potion ?? "harming", shooter: a.shooter, owner: a.owner }, x, y, z, hit, mob);
+    for (const o of d.online()) if (Math.hypot(o.x - x, o.z - z) <= MOB_AI.VIEW) o.send({ t: "fx", kind: "splash", x, y, z, n: color });
   }
 
   load(e: SavedEntities): void {
@@ -280,7 +279,8 @@ export class MobSystem {
   }
 
   tick(): void {
-    const time = this.d.time(), darken = skyDarken(time), dt = 1 / 20, players = this.d.online();
+    const time = this.d.time(), dt = 1 / 20, players = this.d.online();
+    const darken = this.d.dim === DIM.END ? END.NO_SKY_DARKEN : skyDarken(time); // (sửa 11b) Cõi Hư Không không có ban ngày
     this.riding.tick(players, dt); // (7d) thân thú theo người cưỡi trước khi AI chạy
     this.mobs.tick(darken);
     piglinLife(this.mobs, dt, this.d.dim === DIM.NETHER, (s, x, y, z) => this.d.items.pop(s, x, y, z)); // (10d1) thành xác sống ngoài Vực Lửa

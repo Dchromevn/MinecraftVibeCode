@@ -8,14 +8,17 @@ const BLAZE_ROD_FUEL = 12; // (10c) que quỷ lửa nung được 12 món (Minec
 export const SMELTING: Readonly<Record<string, string>> = {
   raw_iron: "iron_ingot",
   raw_gold: "gold_ingot",
+  ore_coal_deep: "coal", ore_iron_deep: "iron_ingot", ore_diamond_deep: "diamond", ore_emerald_deep: "emerald",
   sand: "glass",
   cobble: "stone",
   stone_bricks: "cracked_stone_bricks", // 7e
+  deepslate_bricks: "cracked_deepslate_bricks", deepslate_tiles: "cracked_deepslate_tiles",
   nether_quartz_ore: "quartz", nether_gold_ore: "gold_ingot", // 10a (quặng lấy bằng Cảm ứng tơ)
   basalt: "smooth_basalt", // 10b
   netherrack: "nether_brick", nether_bricks: "cracked_nether_bricks", // 10c
   ancient_debris: "netherite_scrap", polished_blackstone_bricks: "cracked_polished_blackstone_bricks", // 10d2
   potato: "baked_potato",
+  chorus_fruit: "popped_chorus_fruit", // 11b
   cactus: "green_dye", // Giai đoạn 4d
   // Giai đoạn 7a: thịt sống → chín
   beef: "cooked_beef",

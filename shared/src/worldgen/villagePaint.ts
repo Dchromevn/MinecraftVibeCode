@@ -30,10 +30,10 @@ const rnd = (seed: number, x: number, y: number, z: number, salt: number): numbe
 export function villageProc(name: string | undefined, seed: number): Piece["proc"] {
   if (!name) return undefined;
   const moss = VILLAGE.MOSSY[name], farm = FARM[name];
-  if (moss) return (cell, x, y, z) => ((cell & 255) === B.COBBLE && rnd(seed, x, y, z, 8801) < moss ? B.MOSSY_COBBLE : cell);
+  if (moss) return (cell, x, y, z) => ((cell & 0xffff) === B.COBBLE && rnd(seed, x, y, z, 8801) < moss ? B.MOSSY_COBBLE : cell);
   if (farm)
     return (cell, x, y, z) => {
-      if ((cell & 255) !== B.WHEAT) return cell;
+      if ((cell & 0xffff) !== B.WHEAT) return cell;
       for (let i = 0; i < farm.length; i++) if (rnd(seed, x, y, z, 8810 + i) < farm[i]![1]) return farm[i]![2] | (cell & ~255);
       return cell;
     };
@@ -43,7 +43,7 @@ export function villageProc(name: string | undefined, seed: number): Piece["proc
 const plant = (id: number): boolean => id === B.TALLGRASS || id === B.SNOW_LAYER || BLOCKS[id]?.render === "cross";
 
 /** Vẽ phần của mảnh bám mặt đất (đường) nằm trong chunk: ô (x, y, z) của mẫu → (x', mặt đất + y, z'). */
-export function paintTerrainPiece(s: TerrainSampler, p: Piece, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function paintTerrainPiece(s: TerrainSampler, p: Piece, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const X0 = cx * 16, Z0 = cz * 16, c = p.t.cells, pal = p.t.pal, bridge = BRIDGE[p.t.proc ?? ""] ?? B.PLANKS;
   const street = !!p.t.proc?.startsWith("street_");
   for (let i = 0; i < c.length; i += 4) {
@@ -52,7 +52,7 @@ export function paintTerrainPiece(s: TerrainSampler, p: Piece, data: Uint8Array,
     const [wx, , wz] = worldOf(p, c[i]!, 0, c[i + 2]!);
     const lx = wx - X0, lz = wz - Z0;
     if (lx < 0 || lz < 0 || lx > 15 || lz > 15) continue;
-    const col = s.column(wx, wz), id = cell & 255;
+    const col = s.column(wx, wz), id = cell & 0xffff;
     let wy = col.height + c[i + 1]!;
     if (col.waterTop > col.height) { // nước: đường thành cầu ván, cỏ / đất bỏ
       if (id !== B.DIRT_PATH) continue;
@@ -62,22 +62,22 @@ export function paintTerrainPiece(s: TerrainSampler, p: Piece, data: Uint8Array,
     if (wy < 1 || wy >= CHUNK_HEIGHT - 1) continue;
     cell = rotateCell(cell, p.rot);
     const k = blockIndex(lx, wy, lz);
-    data[k] = cell & 255;
-    meta[k] = cell >> 8;
+    data[k] = cell & 0xffff;
+    meta[k] = cell >> 16;
     const up = blockIndex(lx, wy + 1, lz); // cỏ / hoa / tuyết mỏng trên mặt đường
     if (c[i + 1] === 0 && plant(data[up]!)) data[up] = meta[up] = 0;
   }
 }
 
 /** Cây và đống trang trí của làng phần nằm trong chunk (chỉ ghi vào ô trống / cây cỏ). */
-export function paintVillageDecor(s: TerrainSampler, v: VillagePlan, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function paintVillageDecor(s: TerrainSampler, v: VillagePlan, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const X0 = cx * 16, Z0 = cz * 16;
   const put = (x: number, y: number, z: number, cell: number, force = false): void => {
     if (x < X0 || z < Z0 || x >= X0 + 16 || z >= Z0 + 16 || y < 1 || y >= CHUNK_HEIGHT) return;
     const k = blockIndex(x - X0, y, z - Z0);
     if (!force && data[k] !== B.AIR && !plant(data[k]!)) return;
-    data[k] = cell & 255;
-    meta[k] = cell >> 8;
+    data[k] = cell & 0xffff;
+    meta[k] = cell >> 16;
   };
   for (const t of v.trees) {
     if (t.x < X0 - 4 || t.x > X0 + 19 || t.z < Z0 - 4 || t.z > Z0 + 19) continue;

@@ -11,7 +11,7 @@ function mkWorld() {
     getCell: (x, y, z) => m.get(`${x},${y},${z}`) ?? 0,
     setCell: (x, y, z, id, meta) => { if (id === 0) m.delete(`${x},${y},${z}`); else m.set(`${x},${y},${z}`, makeCell(id, meta)); },
   };
-  const id = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 255;
+  const id = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 0xffff;
   for (let x = -5; x <= 5; x++) for (let z = -5; z <= 5; z++) acc.setCell(x, 9, z, B.STONE, 0);
   return { m, acc, id };
 }
@@ -77,7 +77,7 @@ const runFalling = (acc: BlockAccess) => {
   placeCells(acc, [{ x: 0, y: 10, z: 0, id: B.RAIL, meta: 0 }], fall);
   placeCells(acc, [{ x: 0, y: 10, z: 1, id: B.RAIL, meta: 0 }], fall);
   placeCells(acc, [{ x: 1, y: 10, z: 0, id: B.RAIL, meta: 0 }], fall);
-  check("ray tự nối thành góc cong", railKind(acc.getCell(0, 10, 0) >> 8) === "curve", railKind(acc.getCell(0, 10, 0) >> 8));
+  check("ray tự nối thành góc cong", railKind(acc.getCell(0, 10, 0) >> 16) === "curve", railKind(acc.getCell(0, 10, 0) >> 16));
   placeCells(acc, [{ x: 3, y: 15, z: 3, id: B.SAND, meta: 0 }], fall);
   runFalling(acc);
   check("đặt cát lơ lửng: rơi xuống đất", id(3, 15, 3) === 0 && id(3, 10, 3) === B.SAND);

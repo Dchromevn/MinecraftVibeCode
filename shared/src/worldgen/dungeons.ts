@@ -45,7 +45,7 @@ export function dungeonChestAt(sampler: TerrainSampler, x: number, y: number, z:
 }
 
 /** Đặt phần hầm quái thuộc chunk (cx, cz). */
-export function placeDungeons(sampler: TerrainSampler, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function placeDungeons(sampler: TerrainSampler, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const x0 = cx * 16, z0 = cz * 16;
   const put = (x: number, y: number, z: number, id: number, m = 0): void => {
     const lx = x - x0, lz = z - z0;

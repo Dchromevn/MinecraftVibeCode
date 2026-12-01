@@ -2,6 +2,7 @@
 // hồi đòn, chí mạng, đẩy lùi, tia nhìn trúng hộp người chơi, tường chắn, vùng an toàn quanh điểm hồi sinh.
 // Client dùng để vẽ thanh hồi đòn / chọn mục tiêu; server dùng để quyết định thật.
 import { collisionBoxes } from "./blockShapes.js";
+import { WINGS } from "./endCityConstants.js";
 import { COMBAT, PLAYER } from "./constants.js";
 import { TOOL_TIERS } from "./gameplay.js";
 import type { Inventory } from "./inventory.js";
@@ -58,8 +59,8 @@ export function knockback(s: PlayerState, dx: number, dz: number, mult: number):
 }
 
 /** Hộp va chạm người chơi [x0, y0, z0, x1, y1, z1] (chân ở y, nới pad mỗi phía). */
-export function playerHitBox(x: number, y: number, z: number, sneaking: boolean, pad = 0): number[] {
-  const hw = PLAYER.WIDTH / 2 + pad, h = (sneaking ? PLAYER.SNEAK_HEIGHT : PLAYER.HEIGHT) + pad;
+export function playerHitBox(x: number, y: number, z: number, sneaking: boolean, pad = 0, gliding = false): number[] {
+  const hw = PLAYER.WIDTH / 2 + pad, h = (gliding ? WINGS.HEIGHT : sneaking ? PLAYER.SNEAK_HEIGHT : PLAYER.HEIGHT) + pad;
   return [x - hw, y - pad, z - hw, x + hw, y + h, z + hw];
 }
 
@@ -84,13 +85,14 @@ export function rayBox(o: readonly number[], d: readonly number[], b: readonly n
 /** Block có va chạm đầu tiên trên tia (bỏ qua cỏ cao / hoa / đuốc) trong khoảng dist: ô trúng + quãng từ gốc, hoặc null. */
 export function firstSolidHit(
   cell: (x: number, y: number, z: number) => number, o: readonly number[], d: readonly number[], dist: number,
+  accepts?: (cell: number) => boolean,
 ): { hit: RayHit; dist: number } | null {
-  const idAt = (x: number, y: number, z: number): number => Math.max(0, cell(x, y, z)) & 255;
+  const idAt = (x: number, y: number, z: number): number => Math.max(0, cell(x, y, z)) & 0xffff;
   let ox = o[0]!, oy = o[1]!, oz = o[2]!, left = dist, gone = 0;
   for (let i = 0; i < 16 && left > 0; i++) {
     const hit = raycast(cell, ox, oy, oz, d[0]!, d[1]!, d[2]!, left);
     if (!hit) return null;
-    if (collisionBoxes(hit.cell, hit.x, hit.y, hit.z, idAt).length) return { hit, dist: gone + hit.dist };
+    if (accepts?.(hit.cell) || collisionBoxes(hit.cell, hit.x, hit.y, hit.z, idAt).length) return { hit, dist: gone + hit.dist };
     const step = hit.dist + 1e-3; // block không va chạm: đi tiếp qua nó
     ox += d[0]! * step;
     oy += d[1]! * step;

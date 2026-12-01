@@ -14,10 +14,10 @@ check("đã nạp mẫu công trình từ client.jar (npm run import-textures)",
 
 // ---- xoay ----
 {
-  const stairs = B.STONE_BRICK_STAIRS | ((2 | 4) << 8); // phía cao hướng Bắc, lật ngược
+  const stairs = B.STONE_BRICK_STAIRS | ((2 | 4) << 16); // phía cao hướng Bắc, lật ngược
   check("xoay 90°: bậc hướng Bắc → Đông (giữ lật ngược); giường, đuốc tường xoay theo",
-    rotateCell(stairs, 1) === (B.STONE_BRICK_STAIRS | ((3 | 4) << 8)) && rotateCell(B.BED | (0 << 8), 2) === (B.BED | (2 << 8)) &&
-    rotateCell(B.TORCH | (1 << 8), 1) === (B.TORCH | (2 << 8)) && rotateCell(B.STONE, 3) === B.STONE);
+    rotateCell(stairs, 1) === (B.STONE_BRICK_STAIRS | ((3 | 4) << 16)) && rotateCell(B.BED | (0 << 16), 2) === (B.BED | (2 << 16)) &&
+    rotateCell(B.TORCH | (1 << 16), 1) === (B.TORCH | (2 << 16)) && rotateCell(B.STONE, 3) === B.STONE);
 }
 
 const seedText = "kiemtra-7e", seed = seedFromString(seedText), s = new TerrainSampler(seed), gen = new ChunkGenerator(seed);
@@ -122,8 +122,11 @@ if (hasData) {
   const X = Math.floor(game.spawn.x) + 3, Z = Math.floor(game.spawn.z) + 3, Y = 100;
   game.w.cellLoading(X, Y, Z); // chưa có người chơi: tự tải chunk
   game.w.setCell(X, Y - 1, Z, B.STONE, 0);
+  game.w.setCell(X, Y - 2, Z, B.TNT, 0);
   game.w.setCell(X, Y - 3, Z, B.TNT, 0);
   game.w.setCell(X, Y, Z, B.STONE_PRESSURE_PLATE, 0);
   game.ticker.stepPlates([{ x: X + 0.5, y: Y, z: Z + 0.5 }], []);
-  check("dẫm tấm áp lực: TNT 3 block bên dưới cháy ngòi (khối TNT biến mất)", (game.w.getCell(X, Y - 3, Z) & 255) === B.AIR);
+  game.ticker.redstone.tick();
+  check("tấm áp lực cấp mạnh cho sàn, châm đúng TNT liền dưới sàn", (game.w.getCell(X, Y - 2, Z) & 0xffff) === B.AIR &&
+    (game.w.getCell(X, Y - 3, Z) & 0xffff) === B.TNT);
 }

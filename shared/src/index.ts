@@ -23,9 +23,25 @@ export * from "./items.js";
 export * from "./inventory.js";
 export * from "./recipes.js";
 export * from "./crafting.js";
+export * from "./recipeCategories.js";
 export * from "./inventoryOps.js";
 export * from "./drops.js";
 export * from "./survival.js";
+export * from "./effects.js"; // (11p) hiệu ứng thuốc
+export * from "./potions.js";
+export * from "./brewing.js";
+export * from "./brewingData.js";
+export * from "./strongholdConstants.js"; // (11a) pháo đài, mắt ender, cổng End
+export * from "./enderEye.js";
+export * from "./endPortal.js";
+export * from "./endConstants.js"; // (11b) Cõi Hư Không
+export * from "./chorus.js";
+export * from "./wings.js";
+export * from "./endCityLoot.js";
+export * from "./ancientCityLoot.js";
+export * from "./endCityConstants.js"; export * from "./endCityItems.js";
+export * from "./deepDarkConstants.js";
+export * from "./dragonConstants.js"; export * from "./dragonParts.js"; // (11c) rồng, tinh thể
 export * from "./combat.js";
 export * from "./archery.js";
 export * from "./itemEntity.js";
@@ -66,3 +82,8 @@ export * from "./anvil.js";
 export * from "./fortressConstants.js"; // (10c)
 export * from "./piglinConstants.js"; // (10d1)
 export * from "./smithing.js"; // (10d2)
+export * from "./redstoneConstants.js";
+export * from "./redstone/power.js";
+export * from "./redstone/piston.js";
+export * from "./redstone/pistonMotion.js";
+export * from "./compost.js";

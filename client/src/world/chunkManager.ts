@@ -37,6 +37,7 @@ export class ChunkManager {
   onAdded: (chunk: Chunk) => void = () => undefined;
   /** Chunk bị gỡ (hủy đăng ký). */
   onRemoved: (cx: number, cz: number) => void = () => undefined;
+  onMeshed: (cx: number, cz: number, latest: boolean) => void = () => undefined;
   /** Chunk đã sẵn sàng để dựng mesh (đã nhận ô đã sửa từ server). */
   isReady: (key: number) => boolean = () => true;
   private readonly generating = new Set<number>();
@@ -46,7 +47,8 @@ export class ChunkManager {
   private readonly urgent = new Map<number, number>(); // dựng lại ngay (do sửa block) -> độ ưu tiên
   private readonly lastMesh = new Map<number, number>(); // lúc bắt đầu dựng mesh gần nhất (ms)
   /** Mảng CHUNK_VOLUME byte đã dùng xong (worker trả về), dùng lại để không cấp mới mỗi lần. */
-  private readonly spare: Uint8Array[] = [];
+  private readonly spare: Uint8Array[] = []; // dữ liệu phụ
+  private readonly spareIds: Uint16Array[] = []; // id block (2 byte)
   /** Chunk đang dựng lại nền: tối đa pool.size việc cùng lúc, chỗ còn lại dành cho sinh / dựng chunk mới. */
   private readonly bgRunning = new Set<number>();
   /** (10a) Tăng khi đổi cõi: kết quả việc gửi trước đó bị bỏ. */
@@ -199,10 +201,15 @@ export class ChunkManager {
       b.set(src);
       return b;
     };
+    const copyIds = (src: Uint16Array): Uint16Array => {
+      const b = this.spareIds.pop() ?? new Uint16Array(CHUNK_VOLUME);
+      b.set(src);
+      return b;
+    };
     for (let dz = -1; dz <= 1; dz++)
       for (let dx = -1; dx <= 1; dx++) {
         const c = this.world.getChunk(cx + dx, cz + dz);
-        chunks.push(c ? { data: copy(c.data), meta: copy(c.meta) } : null);
+        chunks.push(c ? { data: copyIds(c.data), meta: copy(c.meta) } : null);
       }
     const transfer: ArrayBuffer[] = [];
     for (const c of chunks) if (c) transfer.push(c.data.buffer as ArrayBuffer, c.meta.buffer as ArrayBuffer);
@@ -214,12 +221,14 @@ export class ChunkManager {
         this.meshing.delete(key);
         this.bgRunning.delete(key);
         if (msg.type === "mesh")
-          for (const c of msg.chunks) if (c && this.spare.length < SPARE_MAX) this.spare.push(c.data, c.meta);
+          for (const c of msg.chunks) if (c && this.spare.length < SPARE_MAX) (this.spareIds.push(c.data), this.spare.push(c.meta));
         if (msg.type !== "mesh" || !this.world.chunks.has(key)) return;
         this.meshes.set(cx, cz, msg.sections);
         this.world.getChunk(cx, cz)!.light = msg.light;
+        const latest = (this.version.get(key) ?? 0) === ver;
+        this.onMeshed(cx, cz, latest);
         // block đổi trong lúc đang dựng: dựng lại
-        if ((this.version.get(key) ?? 0) !== ver) this.dirty.add(key);
+        if (!latest) this.dirty.add(key);
       },
       transfer,
     );

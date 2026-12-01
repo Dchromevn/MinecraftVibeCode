@@ -43,7 +43,7 @@ export function shipwreck(s: TerrainSampler, rng: Rng, x: number, z: number, col
 
 /** Xóa ngẫu nhiên một phần block (độ nguyên vẹn), theo vị trí — chunk nào cũng ra như nhau. */
 const rot = (seed: number, integrity: number) => (cell: number, x: number, y: number, z: number): number | null =>
-  (cell & 255) === B.CHEST || mulberry32(hashInts(seed, x, y, z, 7703))() < integrity ? cell : null; // rương luôn còn
+  (cell & 0xffff) === B.CHEST || mulberry32(hashInts(seed, x, y, z, 7703))() < integrity ? cell : null; // rương luôn còn
 
 export function oceanRuin(s: TerrainSampler, rng: Rng, x: number, z: number, col: Column): Placement | null {
   const R = STRUCT.OCEAN_RUIN, data = structureData();

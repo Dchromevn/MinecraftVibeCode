@@ -4,6 +4,7 @@ import { MINESHAFT } from "../constants.js";
 import { hashInts, mulberry32 } from "../rng.js";
 import type { TerrainSampler } from "./terrainSampler.js";
 import type { CaveRules } from "./caveRules.js";
+import { deepDarkAt } from "./deepDark.js";
 
 export interface MineCenter {
   x: number;
@@ -44,7 +45,7 @@ export function mineshaftCenter(sampler: TerrainSampler, rules: CaveRules, rx: n
       const y = MINESHAFT.ROOM_Y_MIN + Math.floor(rng() * (MINESHAFT.ROOM_Y_MAX - MINESHAFT.ROOM_Y_MIN + 1));
       const col = sampler.column(x, z);
       // phòng trung tâm phải nằm dưới đất khô, đủ sâu
-      if (col.height > col.waterTop && col.height >= y + 6 + MINESHAFT.MIN_COVER && aboveLakes(rules, x, y, z))
+      if (col.height > col.waterTop && col.height >= y + 6 + MINESHAFT.MIN_COVER && !deepDarkAt(sampler, x, y, z) && aboveLakes(rules, x, y, z))
         center = { x, y, z };
     }
   }

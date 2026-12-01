@@ -49,6 +49,7 @@ const LIST: Record<string, [string, string, boolean | number, [number, number]?,
   hoglin: ["monster.hoglin.HoglinModel", "createBodyLayer", false],
   // 10c: quỷ lửa (bộ xương héo: model bộ xương phóng to 1.2 — khai báo ở client)
   blaze: ["monster.blaze.BlazeModel", "createBodyLayer", false],
+  warden: ["monster.warden.WardenModel", "createBodyLayer", false],
 };
 
 const r = (v: number): number => Math.round(v * 10000) / 10000;

@@ -1,7 +1,7 @@
 // Người chơi phía server: kết nối, túi đồ (nguồn sự thật), trạng thái vật lý / sinh tồn do server tính từ phím
 // bấm (Giai đoạn 5c), chunk đang theo dõi, rương / lò đang mở, vật phẩm rơi và người chơi khác đã gửi.
 import {
-  Inventory, NET, PLAYER, RIDE_BACK_FLAG, createPlayer, itemDef, snapshotInv, type HeldTool, type PlayerPos, type PlayerState, type ServerMsg,
+  Inventory, eyeHeight, NET, RIDE_BACK_FLAG, createPlayer, itemDef, snapshotInv, type DeathLocation, type HeldTool, type PlayerPos, type PlayerState, type ServerMsg,
 } from "../../shared/src/index.js";
 import type { ContainerSession } from "./containers.js";
 import type { PlayerSave } from "./storage.js";
@@ -14,6 +14,8 @@ export interface Conn {
 
 export class ServerPlayer {
   readonly inv = new Inventory();
+  wingWear = 0;
+  wingItem: (typeof this.inv.armor)[number] = null;
   /** Số thứ tự lệnh túi đồ cuối cùng đã áp dụng (client dùng để đoán trước / sửa). */
   ack = 0;
   invDirty = true;
@@ -36,8 +38,13 @@ export class ServerPlayer {
   digging: { x: number; y: number; z: number; at: number } | null = null;
   /** Đã xử lý cái chết hiện tại chưa (rải đồ một lần). */
   deathHandled = false;
+  keepInventory = false;
+  sculkWarning = 0;
+  sculkWarningS = 0;
+  sculkCooldownS = 0;
   /** Ô giường đặt điểm hồi sinh (7a); null = điểm hồi sinh thế giới. Giường mất thì về điểm của thế giới. */
   spawnPoint: { x: number; y: number; z: number; dim?: number } | null = null; // (10d2) dim: mỏ neo hồi sinh ở Vực Lửa
+  lastDeath: DeathLocation | null = null;
   /** Chunk client đang giữ (khóa chunkKey): nhận danh sách block đã sửa và thay đổi block. */
   readonly subs = new Set<number>();
   container: ContainerSession | null = null;
@@ -92,6 +99,7 @@ export class ServerPlayer {
   // ---- Giai đoạn 7b ----
   /** Ném ngọc hư không lần kế được từ lúc này (ms). */
   pearlReadyAt = 0;
+  chorusReadyAt = 0; // (11b) quả chorus: ăn tiếp được từ lúc này (ms)
   /** Giây đã thức từ lần ngủ / chết gần nhất (bóng ma đêm khi ≥ 3 ngày); lưu theo tài khoản. */
   awakeS = 0;
   /** Giây tới lần thử sinh bóng ma đêm kế. */
@@ -122,11 +130,15 @@ export class ServerPlayer {
   }
 
   /** Dữ liệu lưu của người chơi (Giai đoạn 5b). */
+  readonly enderChest = Array.from({ length: 27 }, (): (typeof this.inv.armor)[number] => null);
+
   toSave(): PlayerSave {
     return {
       name: this.name, x: this.x, y: this.y, z: this.z, health: this.health, hunger: this.hunger, saturation: this.saturation,
       spawn: this.spawnPoint, inv: snapshotInv(this.inv, 0), awake: Math.round(this.awakeS), xp: this.state.xp, xpSeed: this.xpSeed,
-      dim: this.dim, admin: this.admin,
+      dim: this.dim, admin: this.admin, enderChest: this.enderChest, keepInventory: this.keepInventory,
+      sculkWarning: this.sculkWarning, sculkWarningS: this.sculkWarningS, sculkCooldownS: this.sculkCooldownS,
+      lastDeath: this.lastDeath,
     };
   }
 
@@ -142,7 +154,7 @@ export class ServerPlayer {
   }
 
   eye(): [number, number, number] {
-    return [this.x, this.y + (this.sneaking ? PLAYER.SNEAK_EYE_HEIGHT : PLAYER.EYE_HEIGHT), this.z];
+    return [this.x, this.y + eyeHeight(this.state), this.z];
   }
 
   /** Khoảng cách từ mắt tới tâm ô (x, y, z). */
@@ -165,8 +177,9 @@ export class ServerPlayer {
 
   pos(): PlayerPos {
     return {
-      id: this.id, x: this.x, y: this.y, z: this.z, yaw: this.lookYaw, pitch: this.pitch, sneaking: this.sneaking, dead: this.dead,
+      id: this.id, x: this.x, y: this.y, z: this.z, yaw: this.lookYaw, pitch: this.pitch, gliding: this.state.gliding, sneaking: this.sneaking, dead: this.dead,
       blocking: this.blocking, drawing: this.drawing, sleeping: !!this.sleeping, swing: this.swing, ride: this.state.rideId + (this.state.rideBack ? RIDE_BACK_FLAG : 0),
+      ...(this.state.fxInvisS > 0 ? { invis: true } : {}), // (11p) Tàng hình
     };
   }
 

@@ -176,7 +176,7 @@ clear();
 p.inv.main[p.inv.selected] = { item: "red_bed", count: 1, damage: 0 };
 game.message(f.conn, JSON.stringify({ t: "use", hit: { x: X + 3, y: Y - 1, z: Z, nx: 0, ny: 1, nz: 0 }, src: null, sneaking: false, yaw: 0 }));
 let bed: { x: number; z: number } | null = null;
-for (let dx = -3; dx <= 3 && !bed; dx++) for (let dz = -3; dz <= 3 && !bed; dz++) if ((game.w.getCell(X + dx, Y, Z + dz) & 255) === B.BED) bed = { x: X + dx, z: Z + dz };
+for (let dx = -3; dx <= 3 && !bed; dx++) for (let dz = -3; dz <= 3 && !bed; dz++) if ((game.w.getCell(X + dx, Y, Z + dz) & 0xffff) === B.BED) bed = { x: X + dx, z: Z + dz };
 check("đặt giường", !!bed);
 game.clock.set(DAY.SET_DAY);
 f.msgs.length = 0;

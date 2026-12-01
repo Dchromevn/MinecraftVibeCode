@@ -12,6 +12,7 @@ export const ANVIL = { TOO_EXPENSIVE: 40, DAMAGE_CHANCE: 0.12, NAME_MAX: 35 };
 /** Nguyên liệu sửa theo cấp công cụ / giáp. */
 const REPAIR: Record<string, string> = { wood: "planks", stone: "cobble", iron: "iron_ingot", gold: "gold_ingot", diamond: "diamond", leather: "leather", netherite: "netherite_ingot" };
 function repairMaterial(item: string): string | null {
+  if (item === "elytra") return "phantom_membrane";
   const d = itemDef(item), tier = d?.tool?.tier ?? d?.armor?.tier;
   return tier ? REPAIR[tier] ?? null : null;
 }

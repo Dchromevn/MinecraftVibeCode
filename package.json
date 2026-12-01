@@ -1,7 +1,7 @@
 {
   "name": "voxel-survival",
   "private": true,
-  "version": "0.0.2",
+  "version": "0.0.3",
   "type": "module",
   "workspaces": [
     "shared",
@@ -15,8 +15,11 @@
     "import-textures": "tsx scripts/import-mc.ts && tsx scripts/import-structures.ts",
     "import-mc": "tsx scripts/import-mc.ts && tsx scripts/import-structures.ts",
     "test": "tsx tests/run.ts",
+    "test-redstone": "tsx scripts/test-redstone.ts",
     "host": "npm run build && npm run start -w server",
     "share": "cloudflared tunnel --url http://localhost:8080",
+    "import-brewing": "tsx scripts/import-brewing.ts",
+    "import-recipe-categories": "tsx scripts/import-recipe-categories.ts",
     "list-items": "tsx scripts/list-items.ts",
     "list-places": "tsx scripts/list-places.ts",
     "desktop": "npm run build && npm run desktop-stage && tsx scripts/run-desktop.ts",

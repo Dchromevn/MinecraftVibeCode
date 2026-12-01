@@ -82,7 +82,7 @@ export class Leashes {
         }
       } else if ("m" in l) {
         if (!this.caravanRoot(m)) m.leash = null; // đoàn mất người dẫn
-      } else if (!isFencePost(this.w.getCell(l.x, l.y, l.z) & 255) && this.w.getCell(l.x, l.y, l.z) >= 0) {
+      } else if (!isFencePost(this.w.getCell(l.x, l.y, l.z) & 0xffff) && this.w.getCell(l.x, l.y, l.z) >= 0) {
         this.dropLead(m); // cọc bị phá
         m.leash = null;
       }

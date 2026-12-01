@@ -193,7 +193,10 @@ export const COMBAT = {
 export interface LootTable {
   ROLLS_MIN: number;
   ROLLS_MAX: number;
-  ENTRIES: readonly { item: string; weight: number; min: number; max: number }[];
+  ENTRIES: readonly {
+    item: string; weight: number; min: number; max: number;
+    enchantPower?: readonly [number, number]; bookEnchant?: readonly [string, number, number]; wear?: readonly [number, number];
+  }[];
   /** (7e) Nhóm bốc thêm (mỗi nhóm bốc riêng như bảng nhiều "pool" của Minecraft); item "" = trúng ô trống. */
   MORE?: readonly LootTable[];
 }

@@ -55,9 +55,9 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
   place("yellow_bed", floor(3, 0), 0);
   const w = cell(0, 10, 0), c = cell(1, 10, 0), gl = cell(2, 10, 0), bd = cell(3, 10, 0);
   check("đặt ra đúng màu (dữ liệu phụ); giường giữ màu ở cả hai ô",
-    (w & 255) === B.WOOL && w >> 8 === 14 && (c & 255) === B.CARPET && c >> 8 === 5 && (gl & 255) === B.STAINED_GLASS && gl >> 8 === 11
-    && (bd & 255) === B.BED && bedColor(bd >> 8) === 4 && bedColor(cell(3, 10, -1) >> 8) === 4);
-  const r = mulberry32(1), drop = (c0: number) => blockDrops(c0 & 255, c0 >> 8, null, r)[0]?.item ?? "∅";
+    (w & 0xffff) === B.WOOL && w >> 16 === 14 && (c & 0xffff) === B.CARPET && c >> 16 === 5 && (gl & 0xffff) === B.STAINED_GLASS && gl >> 16 === 11
+    && (bd & 0xffff) === B.BED && bedColor(bd >> 16) === 4 && bedColor(cell(3, 10, -1) >> 16) === 4);
+  const r = mulberry32(1), drop = (c0: number) => blockDrops(c0 & 0xffff, c0 >> 16, null, r)[0]?.item ?? "∅";
   check("phá ra đúng màu; kính màu không rơi gì", drop(w) === "red_wool" && drop(c) === "lime_carpet" && drop(bd) === "yellow_bed" && drop(gl) === "∅",
     `${drop(w)} ${drop(c)} ${drop(bd)} ${drop(gl)}`);
   check("thảm không đặt được lên không khí", !mkWorld().place("red_carpet", { x: 0, y: 20, z: 0, nx: 0, ny: 0, nz: 0 }));
@@ -90,11 +90,11 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
   place("lantern", floor(0, 0));
   w.setCell(2, 12, 0, B.STONE, 0);
   place("lantern", { x: 2, y: 12, z: 0, nx: 0, ny: -1, nz: 0, fy: 0 });
-  check("lồng đèn: đặt trên sàn / treo dưới trần, phát sáng 15", cell(0, 10, 0) >> 8 === 0 && (cell(2, 11, 0) & 255) === B.LANTERN && cell(2, 11, 0) >> 8 === 1
+  check("lồng đèn: đặt trên sàn / treo dưới trần, phát sáng 15", cell(0, 10, 0) >> 16 === 0 && (cell(2, 11, 0) & 0xffff) === B.LANTERN && cell(2, 11, 0) >> 16 === 1
     && BLOCKS[B.LANTERN]!.lightEmit === 15);
   for (const x of [0, 1, 2]) place("glass_pane", floor(x, 3));
   place("iron_bars", floor(3, 3));
-  const idAt = (x: number, y: number, z: number) => cell(x, y, z) & 255;
+  const idAt = (x: number, y: number, z: number) => cell(x, y, z) & 0xffff;
   check("tấm kính nối nhau và nối song sắt", paneBoxes(1, 10, 3, idAt).length === 3 && paneBoxes(2, 10, 3, idAt).length === 3);
   const s = createPlayer(1.5, 10, 5.5);
   for (let t = 0; t < 90; t++) stepPlayer(s, { forward: 1, strafe: 0, jump: false, sneak: false, sprint: false, yaw: 0 }, (x, y, z) => cell(x, y, z));
@@ -131,19 +131,19 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
   const at = (x: number, y: number, z: number) => game.w.getCell(x, y, z);
   for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) use("stone", { x: X + x, y: Y, z: Z + z, nx: 0, ny: 1, nz: 0 });
   use("flint_and_steel", { x: X + 2, y: Y, z: Z + 2, nx: 0, ny: 1, nz: 0 });
-  const lit = (at(X + 2, Y + 1, Z + 2) & 255) === B.FIRE;
+  const lit = (at(X + 2, Y + 1, Z + 2) & 0xffff) === B.FIRE;
   for (let i = 0; i < 6.5 * NET.SERVER_TICK_RATE; i++) game.tick();
   check("bật lửa đốt lửa trên khối đầy; lửa tự tắt sau ≤ 6 giây", lit && at(X + 2, Y + 1, Z + 2) === 0);
 
   use("iron_door", { x: X, y: Y, z: Z, nx: 0, ny: 1, nz: 0 });
-  const door = (): number => at(X, Y + 1, Z) >> 8;
+  const door = (): number => at(X, Y + 1, Z) >> 16;
   use(null, { x: X, y: Y + 1, z: Z, nx: 0, ny: 0, nz: 1 });
   game.tick();
   const handOpen = (door() & 4) !== 0;
   use("lever", { x: X + 1, y: Y, z: Z, nx: 0, ny: 1, nz: 0 }); // cần gạt trên sàn cạnh cửa
   use(null, { x: X + 1, y: Y + 1, z: Z, nx: 0, ny: 1, nz: 0 }); // gạt lên
   game.tick();
-  const leverOn = switchOn(at(X + 1, Y + 1, Z) >> 8) && (door() & 4) !== 0;
+  const leverOn = switchOn(at(X + 1, Y + 1, Z) >> 16) && (door() & 4) !== 0;
   use(null, { x: X + 1, y: Y + 1, z: Z, nx: 0, ny: 1, nz: 0 }); // gạt xuống
   game.tick();
   const leverOff = (door() & 4) === 0;
@@ -183,11 +183,11 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
   use("stone_pressure_plate", { x: X, y: Y, z: Z + 1, nx: 0, ny: 1, nz: 0 }); // trước cửa
   use("oak_pressure_plate", { x: X + 2, y: Y, z: Z + 2, nx: 0, ny: 1, nz: 0 });
   game.tick();
-  const open = (): boolean => (game.w.getCell(X, Y + 1, Z) >> 8 & 4) !== 0;
-  const placed = (game.w.getCell(X, Y + 1, Z + 1) & 255) === B.STONE_PRESSURE_PLATE;
+  const open = (): boolean => (game.w.getCell(X, Y + 1, Z) >> 16 & 4) !== 0;
+  const placed = (game.w.getCell(X, Y + 1, Z + 1) & 0xffff) === B.STONE_PRESSURE_PLATE;
   move(X + 0.5, Y + 1, Z + 1.5, false); // đứng lên tấm đá
   for (let i = 0; i < 3; i++) game.tick();
-  const onPlate = open() && switchOn(game.w.getCell(X, Y + 1, Z + 1) >> 8);
+  const onPlate = open() && switchOn(game.w.getCell(X, Y + 1, Z + 1) >> 16);
   move(X + 0.5, Y + 3, Z + 3.5); // rời đi
   for (let i = 0; i < 0.5 * NET.SERVER_TICK_RATE; i++) game.tick();
   const stillOpen = open();
@@ -197,5 +197,5 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
   const items = [{ x: X + 2.5, y: Y + 1, z: Z + 2.5 }, { x: X + 0.5, y: Y + 1, z: Z + 1.5 }];
   game.ticker.stepPlates([], items);
   check("vật phẩm rơi đè được tấm gỗ, không đè được tấm đá",
-    switchOn(game.w.getCell(X + 2, Y + 1, Z + 2) >> 8) && !switchOn(game.w.getCell(X, Y + 1, Z + 1) >> 8));
+    switchOn(game.w.getCell(X + 2, Y + 1, Z + 2) >> 16) && !switchOn(game.w.getCell(X, Y + 1, Z + 1) >> 16));
 }

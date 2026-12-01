@@ -1,8 +1,8 @@
 // Khai báo hình dạng model từng loài (Giai đoạn 7a–7b), theo bố cục UV skin trong client.jar. Mỗi phần như Minecraft:
 // hộp (ox, oy, oz, rộng, cao, sâu) quanh điểm xoay (px, py, pz), trục y hướng xuống, mặt đất ở y = 24, mặt hướng −Z.
 // Phần có `parent`: điểm xoay tính từ điểm xoay của phần cha. mat = 1: lớp trong suốt (vỏ khối nhầy).
-import type { MobKey } from "../../../shared/src/index.js";
 import { MODELS_7C } from "./mobModels7c.js";
+import { WARDEN_MODEL } from "./mobModels8h.js";
 
 export interface PartDef {
   name: string;
@@ -90,6 +90,7 @@ silverfish.push(
 
 export const MOB_MODELS: Record<string, ModelDef> = {
   ...MODELS_7C,
+  warden: WARDEN_MODEL,
   zombie: { tex: [64, 64], scale: 0.9375, parts: humanoid(false, true) },
   husk: { tex: [64, 64], scale: 0.9375 * 1.0625, parts: humanoid(false, true) },
   drowned: {

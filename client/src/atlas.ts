@@ -26,17 +26,19 @@ export class Atlas {
  * @param names tên texture (không có .png), tìm trong /textures/
  * @param tileSize kích thước tile, mặc định 16
  */
-export async function buildAtlas(names: readonly string[], tileSize = 16): Promise<Atlas> {
+export async function buildAtlas(names: readonly string[], tileSize = 16, model?: { name: string; path: string }): Promise<Atlas> {
   const all = ["missing", ...new Set(names.filter((n) => n !== "" && n !== "missing"))];
-  const images = await Promise.all(
-    all.map((n) => (n === "missing" ? Promise.resolve(null) : loadImage(`/textures/${n}.png`))),
-  );
+  const [images, modelImage] = await Promise.all([
+    Promise.all(all.map((n) => (n === "missing" ? Promise.resolve(null) : loadImage(`/textures/${n}.png`)))),
+    model ? loadImage(model.path) : null,
+  ]);
 
   const cols = Math.ceil(Math.sqrt(all.length));
   const rows = Math.ceil(all.length / cols);
   const canvas = document.createElement("canvas");
-  canvas.width = cols * tileSize;
-  canvas.height = rows * tileSize;
+  const tileHeight = rows * tileSize;
+  canvas.width = Math.max(cols * tileSize, modelImage?.width ?? 0);
+  canvas.height = tileHeight + (modelImage?.height ?? 0);
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingEnabled = false;
 
@@ -65,6 +67,15 @@ export async function buildAtlas(names: readonly string[], tileSize = 16): Promi
       v0: 1 - (y + tileSize) / canvas.height + epsV,
     });
   });
+  if (model) {
+    if (modelImage) {
+      ctx.drawImage(modelImage, 0, tileHeight);
+      uvs.set(model.name, {
+        u0: 0, u1: modelImage.width / canvas.width,
+        v0: 0, v1: 1 - tileHeight / canvas.height,
+      });
+    } else missing.push(model.name);
+  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.magFilter = THREE.NearestFilter;

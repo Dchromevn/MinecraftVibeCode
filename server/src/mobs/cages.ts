@@ -35,7 +35,7 @@ export class Cages {
 
   tick(players: readonly ServerPlayer[], dt: number): void {
     for (const [k, c] of this.cages) {
-      if (!this.w.world.getChunk(c.x >> 4, c.z >> 4) || (this.w.getCell(c.x, c.y, c.z) & 255) !== B.SPAWNER) {
+      if (!this.w.world.getChunk(c.x >> 4, c.z >> 4) || (this.w.getCell(c.x, c.y, c.z) & 0xffff) !== B.SPAWNER) {
         this.cages.delete(k); // chunk đã gỡ (tải lại thì quét lại) hoặc lồng bị phá
         continue;
       }
@@ -83,7 +83,8 @@ export class Cages {
       for (let dx = -SILVERFISH.WAKE_H; dx <= SILVERFISH.WAKE_H && woke < SILVERFISH.WAKE_MAX; dx++)
         for (let dz = -SILVERFISH.WAKE_H; dz <= SILVERFISH.WAKE_H && woke < SILVERFISH.WAKE_MAX; dz++) {
           const x = x0 + dx, y = y0 + dy, z = z0 + dz;
-          if ((this.w.getCell(x, y, z) & 255) !== B.INFESTED_STONE) continue;
+          const id = this.w.getCell(x, y, z) & 0xffff;
+          if (id !== B.INFESTED_STONE && id !== B.INFESTED_STONE_BRICKS) continue; // (11a) cả gạch đá nhiễm mọt ở pháo đài
           this.w.setCell(x, y, z, B.AIR, 0);
           const f = this.mobs.spawn("silverfish", x + 0.5, y, z + 0.5);
           f.target = m.target;
@@ -96,8 +97,9 @@ export class Cages {
     if (m.target || m.dead || this.rng() >= SILVERFISH.HIDE_CHANCE_S * dt) return false;
     const x = Math.floor(m.x), y = Math.floor(m.y), z = Math.floor(m.z);
     for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]] as const) {
-      if ((this.w.getCell(x + dx, y + dy, z + dz) & 255) !== B.STONE || !canGrief(x + dx, z + dz)) continue;
-      this.w.setCell(x + dx, y + dy, z + dz, B.INFESTED_STONE, 0);
+      const id = this.w.getCell(x + dx, y + dy, z + dz) & 0xffff; // (11a) chui cả vào gạch đá (pháo đài)
+      if ((id !== B.STONE && id !== B.STONE_BRICKS) || !canGrief(x + dx, z + dz)) continue;
+      this.w.setCell(x + dx, y + dy, z + dz, id === B.STONE ? B.INFESTED_STONE : B.INFESTED_STONE_BRICKS, 0);
       this.mobs.remove(m);
       return true;
     }

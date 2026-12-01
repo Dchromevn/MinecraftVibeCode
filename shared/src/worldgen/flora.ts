@@ -28,7 +28,7 @@ function patchAt(sampler: TerrainSampler, gx: number, gz: number): Patch | null 
   return { x, z, flower: FLOWER_ID[types[Math.floor(hash01(seed, gx, gz, 44) * types.length)]!]! };
 }
 
-export function placeFlowers(sampler: TerrainSampler, data: Uint8Array, cx: number, cz: number, cols: Column[]): void {
+export function placeFlowers(sampler: TerrainSampler, data: Uint16Array, cx: number, cz: number, cols: Column[]): void {
   const R = FLOWERS.RADIUS, C = FLOWERS.CELL;
   const gx0 = Math.floor((cx * 16 - R) / C), gx1 = Math.floor((cx * 16 + 15 + R) / C);
   const gz0 = Math.floor((cz * 16 - R) / C), gz1 = Math.floor((cz * 16 + 15 + R) / C);
@@ -56,7 +56,7 @@ function desertDry(col: Column): boolean {
   return col.biome === BIOME.DESERT && col.height > col.waterTop + 1;
 }
 
-export function placeCacti(sampler: TerrainSampler, data: Uint8Array, cx: number, cz: number, cols: Column[]): void {
+export function placeCacti(sampler: TerrainSampler, data: Uint16Array, cx: number, cz: number, cols: Column[]): void {
   const C = CACTUS.CELL, seed = sampler.seed;
   for (let gz = Math.floor((cz * 16) / C); gz <= Math.floor((cz * 16 + 15) / C); gz++)
     for (let gx = Math.floor((cx * 16) / C); gx <= Math.floor((cx * 16 + 15) / C); gx++) {
@@ -86,7 +86,7 @@ export function placeCacti(sampler: TerrainSampler, data: Uint8Array, cx: number
 }
 
 /** (8b2) Mía: cụm trên mép bờ (đất / cát / cỏ có nước cùng độ cao ngay cạnh), cao 1–4. */
-export function placeSugarCane(sampler: TerrainSampler, data: Uint8Array, cx: number, cz: number, cols: Column[]): void {
+export function placeSugarCane(sampler: TerrainSampler, data: Uint16Array, cx: number, cz: number, cols: Column[]): void {
   const S = SUGAR_CANE, seed = sampler.seed;
   for (let lz = 0; lz < 16; lz++)
     for (let lx = 0; lx < 16; lx++) {
@@ -111,7 +111,7 @@ export function placeSugarCane(sampler: TerrainSampler, data: Uint8Array, cx: nu
 }
 
 /** (7b) Lá súng: trên ô nước nông (sâu 1–2) của đầm lầy. */
-export function placeLilyPads(sampler: TerrainSampler, data: Uint8Array, cx: number, cz: number, cols: Column[]): void {
+export function placeLilyPads(sampler: TerrainSampler, data: Uint16Array, cx: number, cz: number, cols: Column[]): void {
   for (let lz = 0; lz < 16; lz++)
     for (let lx = 0; lx < 16; lx++) {
       const col = cols[lz * 16 + lx]!, depth = col.waterTop - col.height;

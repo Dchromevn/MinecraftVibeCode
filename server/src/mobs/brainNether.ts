@@ -18,7 +18,7 @@ export interface NetherCtx {
   toss(m: Mob, p: ServerPlayer, dmg: number, vy: number): void;
 }
 
-const isLava = (c: number): boolean => c >= 0 && (c & 255) === B.LAVA;
+const isLava = (c: number): boolean => c >= 0 && (c & 0xffff) === B.LAVA;
 
 /** Kẻ lội dung nham đứng trên / trong dung nham (ấm). */
 export function striderWarm(cell: CellReader, m: Mob): boolean {
@@ -197,7 +197,7 @@ export class NetherBrains {
     const c = this.ctx.cell, R = HOGLIN.AVOID_R, rng = this.ctx.rng;
     for (let k = 0; k < 300; k++) {
       const x = Math.floor(m.x) + randInt(rng, -R, R), y = Math.floor(m.y) + randInt(rng, -2, 3), z = Math.floor(m.z) + randInt(rng, -R, R);
-      const id = c(x, y, z) & 255;
+      const id = c(x, y, z) & 0xffff;
       if (id === B.WARPED_FUNGUS || id === B.NETHER_PORTAL) return { x: x + 0.5, z: z + 0.5 };
     }
     return null;

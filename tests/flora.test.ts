@@ -32,7 +32,7 @@ function region(cx: number, cz: number) {
   for (let x = (cx - 1) * 16; x < (cx + 2) * 16; x++)
     for (let z = (cz - 1) * 16; z < (cz + 2) * 16; z++)
       for (let y = 1; y < 127; y++) {
-        const id = w.getCell(x, y, z) & 255;
+        const id = w.getCell(x, y, z) & 0xffff;
         if (!id) continue;
         count.set(id, (count.get(id) ?? 0) + 1);
         if (isLeaves(id) || id === B.CACTUS || isFlower(id)) cells.push([x, y, z, id]);
@@ -56,7 +56,7 @@ function region(cx: number, cz: number) {
   for (let x = (desert![0] - 1) * 16; x < (desert![0] + 2) * 16; x++)
     for (let z = (desert![1] - 1) * 16; z < (desert![1] + 2) * 16; z++) {
       const c = gen.sampler.column(x, z);
-      if (c.biome === BIOME.DESERT && isLog(d!.w.getCell(x, c.height + 1, z) & 255)) desertLogs++;
+      if (c.biome === BIOME.DESERT && isLog(d!.w.getCell(x, c.height + 1, z) & 0xffff)) desertLogs++;
     }
   check("sa mạc có xương rồng, không có cây mọc trên cột sa mạc", d!.n(B.CACTUS) > 0 && desertLogs === 0, `xương rồng ${d!.n(B.CACTUS)}, cây ${desertLogs}`);
   const flowers = [B.DANDELION, B.POPPY, B.CORNFLOWER, B.LILY_OF_THE_VALLEY].reduce((a, id) => a + regions.reduce((b, r) => b + r.n(id), 0), 0);
@@ -69,7 +69,7 @@ function region(cx: number, cz: number) {
       getCell: (x, y, z) => r.w.getCell(x, y, z), setCell: (x, y, z, id) => { if (id === 0) decayed++; },
       light: () => 15, drop: () => undefined,
     };
-    const idAt = (x: number, y: number, z: number) => Math.max(0, r.w.getCell(x, y, z)) & 255;
+    const idAt = (x: number, y: number, z: number) => Math.max(0, r.w.getCell(x, y, z)) & 0xffff;
     for (const [x, y, z, id] of r.cells) {
       if (isLeaves(id)) { leaves++; randomTick(tw, x, y, z, mulberry32(1)); }
       else if (!hasSupport(r.w.getCell(x, y, z), x, y, z, idAt)) badSupport++;
@@ -87,7 +87,7 @@ function mkWorld() {
     light: () => 15,
     drop: () => undefined,
   };
-  const id = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 255;
+  const id = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 0xffff;
   return { m, w, id };
 }
 
@@ -103,7 +103,7 @@ function mkWorld() {
     const kind = woodOf(sap)!;
     let logs = 0, leaves = 0, wrong = 0;
     for (const c of m.values()) {
-      const i = c & 255;
+      const i = c & 0xffff;
       if (isLog(i)) i === kind.log ? logs++ : wrong++;
       if (isLeaves(i)) i === kind.leaves ? leaves++ : wrong++;
     }

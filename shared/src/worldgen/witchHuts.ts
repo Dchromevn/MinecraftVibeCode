@@ -62,7 +62,7 @@ export const hutInside = (h: Hut): { x0: number; x1: number; z0: number; z1: num
   ({ x0: h.x + 2, x1: h.x + 4, z0: h.z + 4, z1: h.z + 7, y: h.floor + 1 });
 
 /** Đặt phần nhà phù thủy thuộc chunk (cx, cz) (sau cây: dọn lá / thân chắn trong lòng nhà). */
-export function placeWitchHuts(sampler: TerrainSampler, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function placeWitchHuts(sampler: TerrainSampler, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const X0 = cx * 16, Z0 = cz * 16;
   for (const h of hutsIn(sampler, X0, Z0, X0 + 15, Z0 + 15)) {
     const put = (dx: number, y: number, dz: number, id: number, m = 0): void => {

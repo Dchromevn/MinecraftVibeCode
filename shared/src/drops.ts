@@ -2,13 +2,15 @@
 // công cụ (block mất chỗ bám thì luôn rơi). Một số block có luật riêng.
 import { B, BLOCKS } from "./blocks.js";
 import { cropMax } from "./crops.js";
-import { CROP_DROPS, LAPIS } from "./tickConstants.js";
+import { CROP_DROPS, LAPIS, REDSTONE } from "./tickConstants.js";
 import { SNOWBALL } from "./fortressConstants.js";
 import { itemDef } from "./items.js";
 import { SLAB_DOUBLE, isSlab } from "./building.js";
 import { bedColor, withColor } from "./colors.js";
 import { shearsTakes } from "./digging.js";
 import { canHarvest, type HeldTool } from "./digging.js";
+import { COMPOST } from "./compost.js";
+import { CHEST_TRAPPED } from "./blockMeta.js";
 import type { ItemStack } from "./inventory.js";
 import type { Rng } from "./rng.js";
 
@@ -23,6 +25,11 @@ export function blockDrops(id: number, meta: number, tool: HeldTool | null, rng:
   const give = (item: string, count = 1): void => void out.push({ item, count, damage: 0 });
   const between = (r: readonly [number, number]): number => r[0] + Math.floor(rng() * (r[1] - r[0] + 1));
   const ripe = (meta & 7) >= cropMax(id);
+  if (id === B.COMPOSTER && meta === COMPOST.READY) give("bone_meal");
+  if (id === B.CHEST && (meta & CHEST_TRAPPED)) { // (12d) rương bẫy
+    give("trapped_chest");
+    return out;
+  }
   // (8b2) Cảm ứng tơ: rơi ra chính khối (quặng, cỏ, kính, băng, giá sách...) nếu khối đó có vật phẩm
   if (!forced && tool?.ench?.silk_touch && !NO_SILK.has(id) && itemDef(d.key)?.places === id) {
     give(d.key);
@@ -30,6 +37,10 @@ export function blockDrops(id: number, meta: number, tool: HeldTool | null, rng:
   }
   if (id === B.ORE_LAPIS || id === B.ORE_LAPIS_DEEP) { // (8b2) 4–9 viên lưu ly
     give("lapis_lazuli", between(LAPIS.DROPS) * fortuneMul(tool, rng));
+    return out;
+  }
+  if (id === B.ORE_REDSTONE || id === B.ORE_REDSTONE_DEEP) { // (11p) 4–5 bụi đá đỏ
+    give("redstone", between(REDSTONE.DROPS) * fortuneMul(tool, rng));
     return out;
   }
   if (d.colorItem) { // len, thảm, giường: rơi đúng màu
@@ -96,7 +107,7 @@ function fortuneMul(tool: HeldTool | null, rng: Rng): number {
   const l = tool?.ench?.fortune ?? 0;
   return l > 0 ? Math.max(0, Math.floor(rng() * (l + 2)) - 1) + 1 : 1;
 }
-const FORTUNE_ORES = new Set<number>([B.ORE_COAL, B.ORE_DIAMOND, B.ORE_EMERALD, B.NETHER_QUARTZ_ORE]); // (10a) thạch anh
+const FORTUNE_ORES = new Set<number>([B.ORE_COAL, B.ORE_DIAMOND, B.ORE_EMERALD, B.NETHER_QUARTZ_ORE, B.ORE_COAL_DEEP, B.ORE_DIAMOND_DEEP, B.ORE_EMERALD_DEEP]);
 const NO_SILK = new Set<number>([B.WHEAT, B.CARROTS, B.POTATOES, B.BEETROOTS, B.MELON_STEM, B.PUMPKIN_STEM, B.BED, B.FIRE, B.SOUL_FIRE, B.NETHER_WART]);
 
 /** Độ bền công cụ mất khi phá một block (MECHANICS.md 4): 0 với block phá ngay, kiếm mất 2. */

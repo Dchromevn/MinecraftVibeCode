@@ -37,9 +37,10 @@ export class CaveRules {
    * Ô (x, y, z) bị đục thì thành block gì; null = phải giữ nguyên (không đục).
    * wetMin..wetMax: khoảng y mà một cột kề (4 hướng) đang chứa nước bề mặt.
    */
-  fill(x: number, y: number, z: number, wetMin: number, wetMax: number): number | null {
+  fill(x: number, y: number, z: number, wetMin: number, wetMax: number, deepDark = false): number | null {
     if (y < 1) return null;
     if (y >= wetMin && y <= wetMax) return null; // cạnh nước bề mặt
+    if (deepDark) return B.AIR;
     if (y <= CAVES.LAVA_MAX_Y) return B.LAVA;
     const level = this.lakeLevel(x, z);
     if (level > 0 && y <= level) {

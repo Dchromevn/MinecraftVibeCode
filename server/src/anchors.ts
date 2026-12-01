@@ -11,7 +11,7 @@ export const ANCHOR = { MAX_CHARGE: 4, POWER: 5 } as const;
 /** Chuột phải mỏ neo hồi sinh / đá nam châm (cầm la bàn) ở (x, y, z) của cõi dim. */
 export function useSpecialBlock(p: ServerPlayer, x: number, y: number, z: number, cell: number, dim: number, w: ServerWorld, ex: Explosions,
   drop: (s: ItemStack) => void): void {
-  const id = cell & 255, held = p.inv.held, charge = (cell >> 8) & 7;
+  const id = cell & 0xffff, held = p.inv.held, charge = (cell >> 16) & 7;
   if (id === B.LODESTONE) {
     if (held?.item !== "compass" && held?.item !== "lodestone_compass") return;
     const lc: ItemStack = { ...stack("lodestone_compass"), lode: [x, y, z, dim] };
@@ -48,12 +48,12 @@ export function anchorSpawn(p: ServerPlayer, w: ServerWorld, consume: boolean): 
   const b = p.spawnPoint;
   if (!b || b.dim !== DIM.NETHER) return null;
   const c = w.cellLoading(b.x, b.y, b.z);
-  if ((c & 255) !== B.RESPAWN_ANCHOR) {
+  if ((c & 0xffff) !== B.RESPAWN_ANCHOR) {
     p.spawnPoint = null;
     if (consume) p.send({ t: "chat", kind: "error", key: "anchorMissing", args: [] });
     return null;
   }
-  const charge = (c >> 8) & 7;
+  const charge = (c >> 16) & 7;
   if (charge === 0) {
     if (consume) p.send({ t: "chat", kind: "error", key: "anchorEmpty", args: [] });
     return null;
@@ -65,7 +65,7 @@ export function anchorSpawn(p: ServerPlayer, w: ServerWorld, consume: boolean): 
       for (let dx = -r; dx <= r && !at; dx++)
         for (const dy of [0, 1, -1]) {
           const x = b.x + dx, y = b.y + dy, z = b.z + dz, below = cell(x, y - 1, z);
-          if (below <= 0 || (below & 255) === B.LAVA || (below & 255) === B.WATER) continue;
+          if (below <= 0 || (below & 0xffff) === B.LAVA || (below & 0xffff) === B.WATER) continue;
           if (mobFits(cell, PLAYER.WIDTH, h, x + 0.5, y, z + 0.5)) {
             at = { x: x + 0.5, y, z: z + 0.5 };
             break;

@@ -3,26 +3,32 @@
 import * as THREE from "three";
 import type { MobKey } from "../../../shared/src/index.js";
 import { MOB_MODELS, type PartDef } from "./mobModelDefs.js";
+import { boxTextureRects } from "../mesh/boxTexture.js";
 
 export { MOB_MODELS };
 const PX = 1 / 16;
+const textures = new Map<string, THREE.Texture>();
+
+export function mobSkin(name: string): THREE.Texture {
+  let t = textures.get(name);
+  if (!t) {
+    t = new THREE.TextureLoader().load(`/entities/mobs/${name}.png`);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    t.colorSpace = THREE.SRGBColorSpace;
+    textures.set(name, t);
+  }
+  return t;
+}
 
 /** Gán UV cho BoxGeometry theo bố cục hộp Minecraft (u, v, w, h, d) trên ảnh tw × th; mirror: lật ngang. */
-function boxUV(geo: THREE.BoxGeometry, u: number, v: number, w: number, h: number, d: number, tw: number, th: number, mirror: boolean): void {
-  const r = (x0: number, y0: number, x1: number, y1: number): number[] =>
-    mirror ? [x1 / tw, 1 - y1 / th, x0 / tw, 1 - y0 / th] : [x0 / tw, 1 - y1 / th, x1 / tw, 1 - y0 / th];
-  // thứ tự mặt BoxGeometry: +X, −X, +Y, −Y, +Z (trước), −Z (sau) — như model người chơi
-  const side = [r(u + d + w, v + d, u + 2 * d + w, v + d + h), r(u, v + d, u + d, v + d + h)];
-  if (mirror) side.reverse();
-  const faces = [
-    ...side,
-    r(u + d, v, u + d + w, v + d), r(u + d + w, v, u + d + 2 * w, v + d),
-    r(u + d, v + d, u + d + w, v + d + h), r(u + 2 * d + w, v + d, u + 2 * d + 2 * w, v + d + h),
-  ];
+export function boxUV(geo: THREE.BoxGeometry, u: number, v: number, w: number, h: number, d: number, tw: number, th: number, mirror: boolean): void {
+  const faces = boxTextureRects(u, v, w, h, d, mirror);
   const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
   for (let f = 0; f < 6; f++) {
     const [u0, v0, u1, v1] = faces[f]!;
-    for (let k = 0; k < 4; k++) uv.setXY(f * 4 + k, k % 2 ? u1! : u0!, k < 2 ? v1! : v0!);
+    for (let k = 0; k < 4; k++) uv.setXY(f * 4 + k, (k % 2 ? u1! : u0!) / tw, 1 - (k < 2 ? v0! : v1!) / th);
   }
   uv.needsUpdate = true;
 }

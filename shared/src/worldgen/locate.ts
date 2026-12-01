@@ -6,14 +6,18 @@ import { outpostsIn } from "./outpostPlan.js";
 import { structuresIn, uniquePlacements } from "./structPlan.js";
 import type { TerrainSampler } from "./terrainSampler.js";
 import { villagesIn } from "./villagePlan.js";
+import { StrongholdLocator } from "./strongholdPlan.js";
+import { locateDeepDark } from "./deepDarkLocate.js";
+import { ancientCitiesOf } from "./ancientCityPlan.js";
 
 /** Loại công trình /locate ở thế giới chính (tên lệnh). */
-export const LOCATE_KINDS = ["village", "outpost", "witch_hut", "mansion", "desert_pyramid", "igloo", "camp", "shipwreck", "ocean_ruin", "ruined_portal"] as const;
+export const LOCATE_KINDS = ["village", "outpost", "witch_hut", "mansion", "desert_pyramid", "igloo", "camp", "shipwreck", "ocean_ruin", "ruined_portal", "stronghold", "deep_dark", "ancient_city"] as const;
 export type LocateKind = (typeof LOCATE_KINDS)[number];
 /** Tên gọi khác người chơi hay gõ. */
 export const LOCATE_ALIAS: Readonly<Record<string, LocateKind>> = {
   pyramid: "desert_pyramid", temple: "desert_pyramid", swamp_hut: "witch_hut", hut: "witch_hut", pillager_outpost: "outpost",
   woodland_mansion: "mansion", portal: "ruined_portal", ruin: "ocean_ruin", ocean_ruins: "ocean_ruin", ship: "shipwreck",
+  end_portal: "stronghold", portal_room: "stronghold", // (11a)
 };
 const UNIQUE = new Set<LocateKind>(["mansion", "desert_pyramid", "igloo", "camp", "shipwreck", "ocean_ruin"]);
 const STEPS = [512, 1024, 2048, 4096, 8192];
@@ -31,8 +35,22 @@ function within(s: TerrainSampler, kind: LocateKind, x0: number, z0: number, x1:
   }
 }
 
-/** Công trình loại kind gần (x, z) nhất (trong 8192 block), hoặc null. */
+/** (11a) Bộ tìm pháo đài của thế giới có seed của s (mỗi seed một cái, nhớ đệm chỗ đặt + kế hoạch). */
+const strongholds = new Map<number, StrongholdLocator>();
+export const strongholdsOf = (s: TerrainSampler): StrongholdLocator => {
+  let l = strongholds.get(s.seed);
+  if (!l) strongholds.set(s.seed, (l = new StrongholdLocator(s.seed, s)));
+  return l;
+};
+
+/** Công trình loại kind gần (x, z) nhất (trong 8192 block; pháo đài: cả 128 cái), hoặc null. */
 export function locateOverworld(s: TerrainSampler, kind: LocateKind, x: number, z: number): Pt | null {
+  if (kind === "deep_dark") return locateDeepDark(s, x, z);
+  if (kind === "ancient_city") return ancientCitiesOf(s).nearest(x, z);
+  if (kind === "stronghold") { // góc (0, 0) của chunk chứa cầu thang khởi đầu (như Minecraft); y = đỉnh cầu thang
+    const n = strongholdsOf(s).nearest(x, z);
+    return n ? { x: n.x, y: strongholdsOf(s).at(n.i)?.pieces[0]!.box.y1 ?? 0, z: n.z } : null;
+  }
   const d = (p: Pt): number => Math.hypot(p.x - x, p.z - z);
   const best = (list: Pt[]): Pt | null => list.reduce<Pt | null>((a, p) => (!a || d(p) < d(a) ? p : a), null);
   if (UNIQUE.has(kind)) return best(uniquePlacements(s, kind as Parameters<typeof uniquePlacements>[1]).map((p) => {

@@ -1,9 +1,8 @@
 // Icon vật phẩm cho giao diện: block khối đầy vẽ thành khối 3D nhỏ từ texture block, còn lại dùng
 // ảnh phẳng trong /icons hoặc /textures (ảnh gốc từ client.jar; chưa nhập thì ô màu).
 // Thiếu ảnh thì vẽ ô màu.
-import { BLOCKS, allItems, itemDef } from "../../../shared/src/index.js";
+import { BLOCKS, allItems, itemDef, type DeathLocation } from "../../../shared/src/index.js";
 import { shapeBoxes } from "../interact/boxMesh.js";
-import { STR } from "../strings.js";
 import { loadImage } from "../util/loadImage.js";
 
 const SIZE = 32;
@@ -18,7 +17,10 @@ function placeholder(ctx: CanvasRenderingContext2D, key: string): void {
 
 /** Khối 3D: mặt trên + hai mặt bên (tối dần), phép biến đổi affine trên canvas 2D. */
 /** Texture của block, hoặc một ảnh cho mọi mặt (block có màu). */
-const texOf = (blockId: number, tex?: string) => (tex ? { top: tex, side: tex, front: tex } : BLOCKS[blockId]!.tex);
+const texOf = (blockId: number, tex?: string) => { // tex "trên|bên|trước" (12d: rương bẫy) hoặc một ảnh cho cả ba mặt
+  const [top, side = top, front = side] = tex?.split("|") ?? [];
+  return top ? { top, side, front } : BLOCKS[blockId]!.tex;
+};
 
 async function drawCube(ctx: CanvasRenderingContext2D, blockId: number, tex?: string): Promise<boolean> {
   const t = texOf(blockId, tex);
@@ -98,19 +100,20 @@ export async function preloadIcons(): Promise<void> {
 }
 
 /** (10d2) La bàn: vị trí / hướng nhìn của mình, cõi, điểm hồi sinh của thế giới (tâm vùng an toàn) — main / session cập nhật. */
-export const compassState = { x: 0, z: 0, yaw: 0, dim: 0, spawn: null as { x: number; z: number } | null };
+export const compassState = { x: 0, z: 0, yaw: 0, dim: 0, spawn: null as { x: number; z: number } | null, lastDeath: null as DeathLocation | null };
 
 /** Ảnh kim la bàn (compass_00..31 như Minecraft: 16 = thẳng phía trước) cho chồng s; null = không phải la bàn. Không có đích: kim quay. */
 export function compassIcon(s: { item: string; lode?: readonly number[] }): string | null {
-  if (s.item !== "compass" && s.item !== "lodestone_compass") return null;
-  const c = compassState, t = s.item === "lodestone_compass" ? (s.lode && s.lode[3] === c.dim ? { x: s.lode[0]! + 0.5, z: s.lode[2]! + 0.5 } : null)
-    : c.dim === 0 ? c.spawn : null;
+  const recovery = s.item === "recovery_compass";
+  if (!recovery && s.item !== "compass" && s.item !== "lodestone_compass") return null;
+  const c = compassState, t = recovery ? (c.lastDeath?.dim === c.dim ? c.lastDeath : null) :
+    s.item === "lodestone_compass" ? (s.lode && s.lode[3] === c.dim ? { x: s.lode[0]! + 0.5, z: s.lode[2]! + 0.5 } : null) : c.dim === 0 ? c.spawn : null;
   let f = Math.floor(performance.now() / 60) % 32;
   if (t) {
     const rel = Math.atan2(-(t.x - c.x), -(t.z - c.z)) - c.yaw; // dương: đích ở bên trái
     f = (((Math.round(16 - (rel / (2 * Math.PI)) * 32) % 32) + 32) % 32);
   }
-  return `/icons/compass_${String(f).padStart(2, "0")}.png`;
+  return `/icons/${recovery ? "recovery_" : ""}compass_${String(f).padStart(2, "0")}.png`;
 }
 
 export function iconUrl(key: string): string {

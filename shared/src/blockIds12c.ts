@@ -1,0 +1,1 @@
+export const B_12C = { PISTON: 327, STICKY_PISTON: 328, PISTON_HEAD: 329, OBSERVER: 330 } as const;

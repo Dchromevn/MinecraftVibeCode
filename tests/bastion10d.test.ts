@@ -166,11 +166,11 @@ const use = (x: number, y: number, z: number): void => msg({ t: "use", hit: { x,
   r0.w.setCell(X, Y, Z, B.RESPAWN_ANCHOR, 0);
   p.inv.main[0] = stack("glowstone", 2);
   use(X, Y, Z);
-  const charged = (r0.w.getCell(X, Y, Z) >> 8) === 1 && p.inv.main[0]?.count === 1;
+  const charged = (r0.w.getCell(X, Y, Z) >> 16) === 1 && p.inv.main[0]?.count === 1;
   p.inv.main[0] = null;
   use(X, Y, Z);
   ticks(2);
-  check("mỏ neo hồi sinh: khối đá phát sáng nạp 1 lần; ở thế giới chính chuột phải thì nổ", charged && (r0.w.getCell(X, Y, Z) & 255) !== B.RESPAWN_ANCHOR);
+  check("mỏ neo hồi sinh: khối đá phát sáng nạp 1 lần; ở thế giới chính chuột phải thì nổ", charged && (r0.w.getCell(X, Y, Z) & 0xffff) !== B.RESPAWN_ANCHOR);
   Object.assign(p.state, { health: 20, dead: false, invulnS: 0 });
   p.deathHandled = false;
 }
@@ -196,7 +196,7 @@ const r1 = game.realms[1]!, w = r1.w;
   const set = p.spawnPoint?.dim === 1 && f.msgs.some((x) => x.t === "chat" && "key" in x && x.key === "anchorSet");
   const at = (game as unknown as { respawnOf(q: typeof p): { x: number; y: number; z: number } }).respawnOf(p);
   check("mỏ neo ở Vực Lửa: chuột phải đặt điểm hồi sinh; hồi sinh cạnh mỏ neo, mất 1 lần nạp", set && p.dim === 1 && Math.hypot(at.x - X, at.z - Z) < 3.5 &&
-    (w.getCell(X, Y, Z) >> 8) === 2);
+    (w.getCell(X, Y, Z) >> 16) === 2);
 }
 { // rương tàn tích + sinh vật canh: tải chunk quanh tàn tích gần nhất
   const near = loc.nearest(p.x, p.z)!, b = loc.near(near.x, near.z, near.x, near.z)[0]!;

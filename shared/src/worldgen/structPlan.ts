@@ -157,7 +157,7 @@ function igloo(s: TerrainSampler, rng: Rng, x: number, z: number, col: Column, b
   }
   // không có hầm: cửa sập (đã đổi thành tấm gỗ) thành khối tuyết
   const over = new Map<string, number>();
-  if (!(basement && n >= 1)) for (let i = 0; i < top.cells.length; i += 4) if ((top.pal[top.cells[i + 3]!]! & 255) === B.OAK_SLAB) over.set(`${top.cells[i]},${top.cells[i + 1]},${top.cells[i + 2]}`, B.SNOW_BLOCK);
+  if (!(basement && n >= 1)) for (let i = 0; i < top.cells.length; i += 4) if ((top.pal[top.cells[i + 3]!]! & 0xffff) === B.OAK_SLAB) over.set(`${top.cells[i]},${top.cells[i + 1]},${top.cells[i + 2]}`, B.SNOW_BLOCK);
   pieces.push({ ...piece(top, 0, 0, 0, true, B.SNOW_BLOCK), over });
   return { kind: "igloo", pieces, trees: [] };
 }
@@ -206,7 +206,7 @@ function portal(s: TerrainSampler, rng: Rng, x: number, z: number, col: Column, 
   y = Math.max(2, Math.min(y, 126 - sy));
   const seed = s.seed, ocean = group === "ocean";
   const proc = (cell: number, wx: number, wy: number, wz: number): number | null => {
-    const r = mulberry32(hashInts(seed, wx, wy, wz, 7701))(), id = cell & 255;
+    const r = mulberry32(hashInts(seed, wx, wy, wz, 7701))(), id = cell & 0xffff;
     if (id === B.GOLD_BLOCK) return r < P.GOLD_GONE ? null : cell;
     if (id === B.OBSIDIAN) return r < P.CRYING ? B.CRYING_OBSIDIAN : cell;
     if (id === B.NETHERRACK) return !cold && r < P.NETHERRACK_MAGMA ? B.MAGMA_BLOCK : cell;

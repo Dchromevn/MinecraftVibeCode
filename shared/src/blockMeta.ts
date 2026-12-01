@@ -1,18 +1,21 @@
 // Mã hóa / giải mã dữ liệu phụ của block (ý nghĩa từng kiểu xem MetaKind trong blocks.ts).
-// "Ô" (cell) = id | dữ liệu phụ << 8: một số nguyên mang cả hai, dùng cho get/set.
+// "Ô" (cell) = id | dữ liệu phụ << 16: một số nguyên mang cả hai, dùng cho get/set.
 import { B, BLOCKS, META_MASK } from "./blocks.js";
 import { FURNACE } from "./constants.js";
 
 // ---- ô = id + dữ liệu phụ ----
-export const makeCell = (id: number, meta = 0): number => id | (meta << 8);
-export const cellId = (cell: number): number => cell & 255;
-export const cellMeta = (cell: number): number => (cell >> 8) & 255;
+export const makeCell = (id: number, meta = 0): number => id | (meta << 16);
+export const cellId = (cell: number): number => cell & 0xffff;
+export const cellMeta = (cell: number): number => (cell >> 16) & 255;
 
 /** Bỏ các bit không dùng; block không có dữ liệu phụ luôn trả 0. */
 export function sanitizeMeta(id: number, meta: number): number {
   const kind = BLOCKS[id]?.meta ?? "none";
   const m = meta & META_MASK[kind];
-  if (kind === "torch" && m > 4) return 0;
+  if ((kind === "torch" && m > 4) || (kind === "end_rod" && m > 5)) return 0;
+  if (kind === "compost") return Math.min(m, 8);
+  if ((kind === "piston" || kind === "piston_head" || kind === "observer" || kind === "dispenser") && (m & 7) > 5) return (m & 8) | 2;
+  if (kind === "hopper" && ((m & 7) > 5 || (m & 7) === 4)) return (m & 8) | 5; // phễu không quay lên
   return m;
 }
 
@@ -43,6 +46,8 @@ export function rotXZ(x: number, z: number, d: number): [number, number] {
 /** Đuốc: null = cắm trên sàn, ngược lại là hướng bức tường. */
 export const torchMeta = (wallDir: number | null): number => (wallDir === null ? 0 : wallDir + 1);
 export const torchWall = (meta: number): number | null => (meta === 0 ? null : (meta - 1) & 3);
+/** (11p) Vạc: mức nước 0–3. */
+export const cauldronLevel = (meta: number): number => meta & 3;
 
 export const doorMeta = (facing: number, open: boolean, upper: boolean, hingeLeft = false): number =>
   (facing & 3) | (open ? 4 : 0) | (upper ? 8 : 0) | (hingeLeft ? 16 : 0);
@@ -64,6 +69,10 @@ export const facingDir = (m: number): number => m & 3;
 /** Rương: 0 đơn, 1 nửa A, 2 nửa B (nửa A có nửa kia ở hướng (mặt trước + 1)). */
 export const chestHalf = (m: number): number => (m >> 2) & 3;
 export const chestMeta = (facing: number, half: number): number => (facing & 3) | ((half & 3) << 2);
+/** (12d) Rương bẫy: bit 4; bit 5–7 số người đang mở (mức điện phát ra). */
+export const CHEST_TRAPPED = 16;
+export const chestTrapped = (m: number): boolean => (m & CHEST_TRAPPED) !== 0;
+export const chestViewers = (m: number): number => (m >> 5) & 7;
 export const farmlandWet = (m: number): boolean => (m & 1) !== 0;
 export const leavesPersistent = (m: number): boolean => (m & 1) !== 0;
 export const furnaceLit = (m: number): boolean => (m & 4) !== 0;

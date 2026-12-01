@@ -82,7 +82,7 @@ export function stepRide(s: PlayerState, inp: PlayerInput, cell: CellReader): vo
     if (s.rideBoostLen > 0 && (s.rideBoostT += dt) >= s.rideBoostLen) s.rideBoostT = s.rideBoostLen = 0;
     if (s.rideControl === 2) {
       const below = cell(Math.floor(s.x), Math.floor(s.y - s.rideSeat - 0.5), Math.floor(s.z));
-      const v = striderRideSpeed(s, below >= 0 && (below & 255) === B.LAVA);
+      const v = striderRideSpeed(s, below >= 0 && (below & 0xffff) === B.LAVA);
       tvx = -sin * v;
       tvz = -cos * v;
     }

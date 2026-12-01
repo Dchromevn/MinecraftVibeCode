@@ -102,13 +102,14 @@ AGENTS.md  PLAN.md  DESIGN.md  PROGRESS.md  CREDITS.md
 | 8a | Làng, dân làng, người sắt, mèo, dân làng xác sống, thương nhân lang thang | |
 | 8b | Kẻ cướp, tiền đồn, cuộc cướp làng | |
 | 8c–8h | (Tùy chọn, hỏi người dùng sau 8b) Công trình lớn: dinh thự rừng, đền rừng rậm, đền đại dương, khảo cổ + tàn tích đường mòn, phòng thử thách, thành phố cổ | |
-| 9a | Menu chính (danh sách server), menu Esc (thoát), ẩn bảng thông số, lệnh /admin | |
-| 9b | Độ bền: tự kết nối lại, giới hạn gói tin, sao lưu, log lỗi | |
-| 9c | Tối ưu: greedy meshing, tick server, lưu file vùng, băng thông | |
-| 9d | Cảm giác game + cài đặt: hạt, mây, tọa độ, bản đồ nhỏ, cài đặt trong menu Esc, đổi phím (không âm thanh) | |
-| 9e | Phát hành: Dockerfile, DEPLOY.md, README, CREDITS, chạy thử công khai | |
+| 9a | Menu chính (danh sách server), menu Esc (thoát), ẩn bảng thông số, lệnh /admin | xong (2026-11-23) |
+| 9b | Độ bền: tự kết nối lại, giới hạn gói tin, sao lưu, log lỗi | người dùng coi như xong (2026-11-23) |
+| 9c | Tối ưu: greedy meshing, tick server, lưu file vùng, băng thông | người dùng coi như xong (2026-11-23) |
+| 9d | Cảm giác game + cài đặt: hạt, mây, tọa độ, bản đồ nhỏ, cài đặt trong menu Esc, đổi phím (không âm thanh) | người dùng coi như xong (2026-11-23) |
+| 9e | Phát hành: Dockerfile, DEPLOY.md, README, CREDITS, chạy thử công khai | người dùng coi như xong (2026-11-23) |
 | 10 | (Tùy chọn) Vực Lửa — thế giới thứ hai (10a–10d2; bỏ 10e — người dùng chọn 2026-11-16) | đã xong |
-| 11 | (Tùy chọn) Cõi Hư Không — thế giới cuối và trùm | |
+| 11 | (Tùy chọn) Pha chế thuốc (11p) + Cõi Hư Không — thế giới cuối và trùm (11a–11e); kế hoạch + LỰA CHỌN chốt 2026-11-23 | 11p xong; 11a chờ người dùng test |
+| 12 | Mạch đá đỏ (redstone): 12a dây / đuốc / đèn + nguồn, cơ cấu thật · 12b bộ lặp, bộ so sánh · 12c pít-tông, quan sát viên · 12d phễu, máy phân phát / thả · 12e cảm biến · 12f (tùy chọn) xe goòng | xem từng phần trong PROGRESS.md |
 
 Giai đoạn 10 và 11 chỉ làm khi người dùng yêu cầu. Các giai đoạn công trình lớn 8c–8h cũng chỉ làm khi người dùng yêu cầu (thứ tự đã chọn 2026-11-14, xem dưới Giai đoạn 8b).
 
@@ -1559,7 +1560,8 @@ Chỉ làm khi người dùng yêu cầu; mỗi mục là một giai đoạn ri�
 3. 8e — Đền đại dương: vệ binh, vệ binh già (mỏi tay), lăng trụ biển, đèn biển, bọt biển.
 4. 8f — Khảo cổ + tàn tích đường mòn: cọ, cát / sỏi khả nghi (bổ sung vào kim tự tháp sa mạc, tàn tích đại dương), mảnh gốm.
 5. 8g — Phòng thử thách: gió, bộ xương đầm lầy, lồng thử thách, két, khối đồng, chùy.
-6. 8h — Thành phố cổ: biome vực sâu tối, khối sculk, Warden.
+6. 8h — Thành phố cổ: biome vực sâu tối, khối sculk, Warden. Kế hoạch chi tiết (2026-11-26, chia 8h1–8h4): xem mục
+   "Giai đoạn 8h" ngay dưới NGHIỆM THU 8c.
 
 NGHIỆM THU 8c (thêm 2026-11-15 khi làm 8c)
 - Tìm được rừng sồi tối (tán sồi tối thân 2 × 2); chặt được gỗ sồi tối, làm ván / bậc / tấm / hàng rào / cửa; trồng 4 cây non sồi tối xếp
@@ -1569,6 +1571,211 @@ NGHIỆM THU 8c (thêm 2026-11-15 khi làm 8c)
 - Trong dinh thự có đao phủ (rìu, đánh đau), pháp sư (gọi tiểu quỷ, tung nanh từ đất), tiểu linh trong phòng giam; tiểu quỷ bay xuyên
   tường và tự chết sau một lúc.
 - Giết pháp sư được vật tổ bất tử; cầm vật tổ (tay nào cũng được) thì chết một lần được cứu, vật tổ mất.
+
+### Giai đoạn 8h — (Tùy chọn) Vùng Tối Sâu, khối sculk, Kẻ Canh Giữ, Thành phố cổ
+
+> Người dùng yêu cầu lên kế hoạch 2026-11-26. Nguồn: wiki Deep_Dark, Ancient_City, Warden, Sculk_Sensor / Sculk_Shrieker /
+> Sculk_Catalyst + client.jar (structure_set `ancient_cities`, structure `ancient_city`, template_pool `ancient_city/*`, 67 mẫu .nbt
+> `structure/ancient_city/**`, texture sculk / nến / đèn linh hồn / đá sâu gia cố, `entity/warden/*.png`, `mob_effect/darkness.png`,
+> `item/echo_shard.png`, `item/recovery_compass_00..31.png`). Chia 4 giai đoạn, mỗi lần chỉ làm một, theo thứ tự 8h1 → 8h2 → 8h3 → 8h4.
+> Chỉ làm khi người dùng bảo. LỰA CHỌN đã chốt 2026-11-26 (bên dưới); số liệu chốt chép sang DESIGN.md mục 8h khi làm 8h1.
+
+**Quy đổi độ cao.** Thế giới game y 0–127, Minecraft dưới đất y −64..0. Dùng `y_game = y_MC + 64` cho phần này: đá nền 0 = −64; sàn
+thành phố cổ −51 → **13**; điểm ghép đầu (start_height −27) → **37**; Vùng Tối Sâu nằm khoảng y 1..48. Mặt núi ≥ 85 nên phía trên
+vẫn còn ≥ 30 block đá. Mọi con số đặt trong `shared/src/deepDarkConstants.ts`.
+
+**Game chưa có — thay / bỏ:**
+- Dây đỏ, piston (tầng hầm dưới cổng giữa thành phố dùng cửa piston + cảm biến + mạch T flip-flop): thay piston bằng đá sâu lát, bỏ dây
+  đỏ — người chơi đào vào tầng hầm như thường làm trong Minecraft.
+- Thạch anh tím (cảm biến hiệu chỉnh, mảnh thạch anh trong rương): bỏ. Đĩa nhạc 13 / cat / otherside, mảnh đĩa, máy hát (game không âm
+  thanh): bỏ. Khuôn trang trí giáp Ward / Silence: bỏ (như 11d). Quả mọng phát sáng, lọ kinh nghiệm, súp lạ, thẻ tên: chưa có → bỏ khỏi
+  bảng rương. Nến: bỏ hẳn (LỰA CHỌN 3).
+- Âm thanh Minecraft KHÔNG nằm trong client.jar (tải riêng), game cũng không có âm thanh → mọi tín hiệu "nghe" đổi thành hình: hạt
+  rung động bay từ nguồn tới cảm biến / Kẻ Canh Giữ, vòng hạt khi sculk gào, chữ phụ đề trên HUD, tim Kẻ Canh Giữ phát sáng đập theo cơn giận.
+
+LỰA CHỌN — ĐÃ CHỐT (người dùng chọn 2026-11-26):
+1. Độ cao: giữ thế giới 0–127, quy đổi `y_game = y_MC + 64` như trên (không mở rộng xuống y âm).
+2. Mật độ thành phố cổ: thưa như Minecraft — lưới random_spread 24 chunk, cách ≥ 8 chunk, salt 20083232; ô lưới nào có tâm không nằm
+   trong Vùng Tối Sâu thì không có thành phố (nên chỉ có dưới núi, nhiều ô trống). Tìm bằng `/locate ancient_city`.
+3. Nến: bỏ hẳn. Nến trong mẫu công trình thay bằng đuốc linh hồn (đứng trên sàn / bậc / tấm); dòng nến trong bảng rương bỏ.
+4. Táo vàng phù phép: thay bằng táo vàng thường (đã có trong game), giữ trọng số 1, số lượng 1–2.
+5. Cảm biến sculk: không cấp năng lượng cho gì (game không có dây đỏ); chỉ gọi sculk gào + hiện hạt / tua sáng.
+6. Vùng đã khám phá: SINH LẠI — thế giới đang chơi cũng có Vùng Tối Sâu và thành phố cổ, kể cả chunk đã sửa / đã lưu. Cách làm ở mục
+   "Chuyển thế giới cũ" dưới đây (chỉ đụng phần dưới đất trong Vùng Tối Sâu / hộp thành phố). Người dùng chọn thêm 2026-11-26: KHÔNG cần
+   sao lưu, chỉ cần giữ đồ người chơi đang sở hữu.
+
+**Chuyển thế giới cũ (LỰA CHỌN 6, dùng ở 8h1 và lại ở 8h4).** Hiện nay khi tăng `WORLDGEN_VERSION`, `serverWorld.loadSaved` giữ NGUYÊN nội
+dung chunk đã lưu (mọi ô khác bộ sinh mới thành "ô đã sửa") → chunk cũ sẽ không có Vùng Tối Sâu. Chunk chưa từng sửa thì không lưu, nên
+tự sinh theo bộ mới. Phải thêm một bước chuyển riêng cho chunk đã lưu (`server/src/regenDeepDark.ts`):
+- Không sao lưu (người dùng chọn 2026-11-26). Chuyển tại chỗ, chỉ một lần, ghi log số chunk đã chuyển. Áp cho cả bản web (`server/data`)
+  và bản app (`%APPDATA%/Voxel Survival`). Không đổi định dạng file lưu (chỉ đổi nội dung chunk + số phiên bản).
+- "Vùng sinh lại" = ô có y ≤ 56 mà `deepDarkAt` đúng (8h1) hoặc nằm trong hộp mảnh thành phố cổ + 2 block (8h4). Ngoài vùng sinh lại: giữ
+  nguyên như cũ (mặt đất, nhà, hang thường không đổi). Trong vùng sinh lại: lấy HẾT theo bộ sinh mới — khối người chơi đặt / đường hầm
+  tự đào trong vùng đó cũng bị thay (không cần giữ công trình, người dùng chọn).
+- Đồ người chơi đang sở hữu giữ nguyên 100%: túi đồ, giáp, tay trái, XP, rương ender (lưu theo người chơi, không nằm trong chunk nên
+  không bị đụng). Đồ trong khối chứa nằm trong vùng sinh lại (rương, rương đôi, thùng, lò, giá ủ, hộp sò...) mà có đồ bên trong: GIỮ khối đó
+  tại chỗ cùng đồ (đè lên bộ sinh mới, rương đôi giữ cả 2 nửa) để người chơi tới lấy; khối chứa rỗng / chưa ai mở (rương hầm mỏ tự nhiên)
+  thì bỏ cùng bản ghi. Vật phẩm đang rơi trên đất trong vùng: kẹt trong khối thì đưa lên ô trống gần nhất phía trên, không xóa.
+- Khi người chơi vào game mà vị trí lưu nằm trong khối đặc (do hang cũ bị lấp): đẩy lên ô trống gần nhất phía trên. Điểm hồi sinh (giường /
+  mỏ neo) nằm trong vùng bị thay mất thì về điểm hồi sinh thế giới như Minecraft. Quái kẹt trong khối: xóa.
+- Bản đồ `M` / bộ đệm minimap phía client của chunk đã chuyển phải vẽ lại (gửi lại chunk như thường).
+- Tăng `WORLDGEN_VERSION` (8h1: 14 → 15; 8h4: → 16). Test tự động: chunk lưu bản cũ có một rương có đồ + một khối ván người chơi đặt
+  trong vùng Tối Sâu → sau chuyển rương và đồ còn nguyên, khối ván bị thay, ô quanh đó đã thành Vùng Tối Sâu; ô ngoài vùng giữ nguyên;
+  túi đồ người chơi không đổi.
+
+#### 8h1 — Vùng Tối Sâu và khối sculk
+
+- Biome 3D (biome hiện tại chỉ theo cột 2D): `deepDarkAt(x, y, z)` trong `shared/src/worldgen/deepDark.ts` — đúng khi cột thuộc vùng núi
+  (trường núi của TerrainSampler ≥ ngưỡng, ứng với "erosion thấp" của Minecraft), một noise vùng 2D tần số thấp (~1/256) vượt ngưỡng,
+  và y ≤ trần vùng 48 ± 6 (noise). Không dưới sông / đại dương / đầm lầy. Hàm thuần theo seed, dùng chung client / server; bảng F3 hiện
+  "Vùng Tối Sâu".
+- Địa hình trong vùng (sửa `chunkGen.ts`, `caveRules.ts`, `caveField.ts`, `mineshaft.ts`, `caveSprings.ts`): đá sâu thay đá tới trần vùng
+  (chuyển dần ~4 block); hang phô mai rộng và nhiều hơn (ngưỡng thấp hơn trong vùng); ô đục y ≤ 11 thành KHÔNG KHÍ (Minecraft: không hồ
+  dung nham ở đây); không hồ ngầm, không mạch dung nham; hầm mỏ không đặt tâm trong vùng (đi xuyên vào được); hầm quái vẫn có.
+- Quặng bản đá sâu cho than, sắt, kim cương, ngọc lục bảo (vàng, lưu ly, đá đỏ đã có bản đá sâu) để vùng đá sâu mở rộng vẫn có quặng;
+  `ores.ts` gặp ô đá sâu thì đặt bản đá sâu. (Ảnh hưởng cả lớp đá sâu y < 8 ở chunk mới — có quặng sắt / kim cương đá sâu ở đó.)
+- Khối mới (`shared/src/blockIds8h.ts`, `blockTable8h.ts`, id tiếp sau id lớn nhất; texture jar qua `mc-texture-map.json`, texture động
+  .mcmeta lấy khung đầu nếu chưa có cơ chế chạy khung):
+  - sculk — cứng 0.2, cuốc; phá không Mềm tay → 1 XP, không rơi; Mềm tay → rơi khối.
+  - mạch sculk — lớp mỏng bám bất kỳ mặt nào trong 6 mặt (kiểu render mới "vein", phụ 6 bit), không va chạm; Mềm tay mới rơi.
+  - cảm biến sculk — khối thấp 8/16 + 4 tua, sáng 1; phụ: nghỉ / hoạt động / hồi; 1 XP.
+  - sculk gào (shrieker) — 8/16, phát sáng mức 7; phụ: `can_summon`, đang gào; mặt trên khác nhau theo `can_summon`; cứng 3, 5 XP; phá (kể cả Mềm tay)
+    thì mất `can_summon`.
+  - xúc tác sculk — cứng 3, phát sáng mức 7, phụ "nở" (texture bloom); 5 XP.
+  - đá sâu gia cố — cứng 55, sinh tồn không phá được (chỉ có ở cổng giữa thành phố cổ — 8h4 dùng).
+- Rải trang trí theo seed (`deepDarkFeatures.ts`, sau khi đục hang): mảng sculk lớn trên nền hang, viền mạch sculk; mạch sculk lác đác trên
+  vách / trần; mỗi chunk vài cảm biến; xúc tác thỉnh thoảng; sculk gào hiếm (`can_summon` = true). Mục tiêu: đi trong vùng thấy nền phủ
+  sculk từng mảng lớn, với vùng sáng quanh xúc tác và sculk gào. Số chỉnh khi thử.
+- Không sinh quái / dơi tự nhiên tại ô thuộc Vùng Tối Sâu (`spawner.ts`, `spawnerWild.ts`); lồng quái hầm quái vẫn chạy.
+- `/locate deep_dark` (cột gần nhất có vùng), thêm vào `npm run list-places`.
+- Người chơi thường dùng `/keepinventory on` để giữ đồ khi chết, `/keepinventory off` để rơi đồ như trước và `/keepinventory` để xem trạng thái. Lưu riêng theo tài khoản ở thế giới đang chơi, mặc định tắt.
+- Chuyển thế giới cũ (LỰA CHỌN 6): `WORLDGEN_VERSION` 14 → 15, sinh lại Vùng Tối Sâu trong chunk đã lưu theo mục "Chuyển thế giới cũ" ở
+  trên (không sao lưu; giữ đồ người chơi sở hữu và khối chứa có đồ).
+
+NGHIỆM THU 8h1
+- `/locate deep_dark` tới hang đá sâu rộng dưới núi, nền phủ sculk, mạch sculk trên vách, có cảm biến, xúc tác sáng nhẹ, thỉnh thoảng
+  sculk gào; không hồ dung nham; không quái tự sinh. Vùng và mảng sculk vắt qua ranh giới chunk vẫn liền.
+- Đào sculk: tay / cuốc thường ra XP, Mềm tay ra khối; cảm biến / sculk gào / xúc tác rơi đúng, đúng XP. Đá sâu có quặng bản đá sâu.
+- Mở thế giới đang chơi: server báo đang chuyển chunk; dưới núi đã đi qua giờ cũng có Vùng Tối Sâu; túi đồ / giáp / XP / rương ender
+  không mất; rương có đồ nằm trong vùng vẫn còn tại chỗ với đủ đồ; mặt đất và mọi thứ ngoài vùng không đổi; không bị kẹt trong đá khi vào game.
+- Ở 8h1 cảm biến và sculk gào chỉ là khối trang trí (chưa phản ứng).
+
+#### 8h2 — Rung động, cảm biến, sculk gào, hiệu ứng Bóng tối, xúc tác lan sculk
+
+- Hệ rung động trên server (`server/src/sculk/vibrations.ts`): phát sự kiện kèm tần số theo bảng 15 nhóm của wiki, chỉ cho hành động
+  game có: bước đi / bơi (1); đáp đất, đạn chạm đất (2); bắn cung / nỏ, dùng xong khiên / bột xương (3); tháo giáp (4); xuống thú, mặc
+  giáp (5); lên thú, phối giống, xén lông (6); bị đánh (7); ăn / uống (8); đóng rương / cửa / cần gạt tắt (9); mở rương / cửa, nút, cần
+  gạt, tấm áp lực, mồi TNT (10); đổi trạng thái block (11); phá block, múc chất lỏng (12); đặt block, đổ chất lỏng (13); dịch chuyển (14);
+  chết, nổ (15). Người chơi đang lẻn: không phát nhóm 1–3. Đi trên len / thảm, đặt / phá len: không phát. Sinh vật cũng phát bước chân.
+- Cảm biến: cầu bán kính 8; tín hiệu bay 1 block / tick rồi hoạt động 30 tick, hồi 10 tick (không nhận trong lúc bay / hoạt động / hồi);
+  len nằm trên đường nối tâm nguồn – cảm biến thì chặn (raycast DDA); không nghe rung động do khối sculk khác hay Kẻ Canh Giữ gây.
+  Chỉ mục cảm biến / sculk gào theo chunk (quét khi nạp chunk, cập nhật khi đặt / phá) để mỗi sự kiện chỉ xét chunk gần.
+- Client: hạt rung động (xanh lam) bay đúng đường từ nguồn tới cảm biến; tua cảm biến sáng khi hoạt động. Cảm biến không cấp năng lượng
+  cho khối nào (LỰA CHỌN 5) — chỉ để gọi sculk gào.
+- Sculk gào `can_summon`: kích hoạt khi người chơi đứng lên mặt trên (kể cả đang lẻn) hoặc khi cảm biến trong 8 block nhận rung động do
+  người chơi gây (len chắn giữa cảm biến và sculk gào thì không). Gào 90 tick (vòng hạt bay lên), hồi 10 s theo từng người chơi.
+- Mức cảnh báo theo người chơi (0–4, lưu cùng dữ liệu người chơi): +1 mỗi lần kích hoạt; người chơi khác trong 16 block cũng bị tính
+  (mức mỗi người = mức cao nhất trong nhóm + 1); giảm 1 sau mỗi 10 phút không kích hoạt; không tăng khi đã có Kẻ Canh Giữ trong 48 block.
+  Sau khi gào xong: người chơi sinh tồn trong 40 block bị Bóng tối 12 s. Phụ đề HUD theo mức: 1 "Kẻ Canh Giữ đến gần", 2 "Kẻ Canh Giữ
+  tiến tới", 3 "Kẻ Canh Giữ sát bên", 4 "Kẻ Canh Giữ để ý tới bạn" (ở 8h2 mức 4 chỉ có phụ đề). Người ở chế độ quản trị không kích hoạt.
+  Lệnh quản trị `/warning [tên] [0–4]` xem / đặt mức để thử.
+- Sculk gào do người chơi đặt hoặc do xúc tác mọc ra: `can_summon` = false → gào nhưng không tăng mức, không Bóng tối.
+- Hiệu ứng Bóng tối (`shared/src/effects.ts` thêm `fxDarkS`; client `viewEffects.ts` / sương mù): tầm nhìn ở xa co lại theo nhịp đập, ánh sáng trong khoảng gần 4 block vẫn hiển thị.
+  Icon `mob_effect/darkness.png`, đồng bộ như các hiệu ứng khác.
+- Xúc tác lan sculk: sinh vật có XP chết trong 8 block (Euclid) quanh xúc tác gần nhất, đứng trên khối đặc và không thấp hơn xúc tác →
+  không rơi XP; mỗi điểm XP thành 1 điện tích đặt ở khối dưới xác. Mỗi 2 tick điện tích chuyển sang khối kề ngẫu nhiên; gặp khối thay được
+  (đá, đá sâu, đất, cỏ, cát, sỏi, đất sét, đá bazan, đá đen, đá Vực Lửa, cát / đất linh hồn... — chỉ block game có) thì đổi thành sculk
+  (tốn 1), mạch sculk mọc quanh; mỗi lần 9% mọc cảm biến, 1% mọc sculk gào (`can_summon` = false), tối đa 2 cái trong hộp 9 × 3 × 9 quanh
+  gốc. Xúc tác "nở" vài giây. Điện tích đang lan không lưu khi tắt server (chấp nhận).
+- Thêm mục "Sculk và rung động" vào MECHANICS.md (và dòng 8h ở bảng mục 13).
+
+NGHIỆM THU 8h2
+- Đi gần cảm biến thấy hạt bay tới, tua sáng; lẻn thì không; xây len chắn giữa thì không nhận; đi trên thảm không kích hoạt.
+- Giẫm sculk gào ngoài tự nhiên: gào, vòng hạt, phụ đề mức 1, màn hình Bóng tối đập nhịp 12 s; giẫm lại trong 10 s không tăng mức;
+  4 lần → phụ đề mức 4; `/warning` thấy mức; 10 phút không kích hoạt thì giảm 1. Hai người đứng gần nhau cùng tăng mức.
+- Giết bò cạnh xúc tác: không rơi XP, sculk lan ra quanh chỗ chết, có thể mọc cảm biến; sculk gào mọc ra / tự đặt không gây Bóng tối.
+
+#### 8h3 — Kẻ Canh Giữ (warden)
+
+- Mô hình dựng tay theo WardenModel trong jar (thân, đầu, 2 tua tai, tay, chân) với skin `warden.png` 128 × 128 + các lớp phát sáng
+  (`warden_bioluminescent_layer`, `warden_heart`, `warden_pulsating_spots_1/2`): tim đập sáng 30 nhịp / phút khi bình tĩnh → 120 khi giận
+  ≥ 80 (thay âm nhịp tim). Hoạt ảnh: trồi lên, đào xuống, gầm, ngửi, đánh, nạp sóng âm (`client/src/mobs/mobModels8h.ts`).
+- Sinh (chỉ từ sculk gào `can_summon`): mức cảnh báo đạt 4 → 4,5 s sau (hoặc ngay khi sculk gào bị phá) thử 20 lần trong hộp 11 × 13 × 11
+  quanh sculk gào; mỗi lần chọn một cột ngẫu nhiên, lấy ô cao nhất có mặt trên đặc, đủ chỗ 1 × 3, khối dưới không chứa chất lỏng. Mức giữ ở
+  4 (không reset) → gây thêm sẽ gọi thêm, trừ khi đã có Kẻ Canh Giữ trong 48 block.
+- Thông số (game không có độ khó → lấy mức Bình thường): máu 500; cận chiến 30, hồi 18 tick (client.jar MELEE_ATTACK_COOLDOWN, sửa 2026-11-27), trúng khiên thì vô hiệu khiên 5 s; sóng âm
+  10, bỏ qua giáp / Bảo vệ / khiên (chỉ Kháng cự giảm), tầm 15 ngang / 20 dọc, nạp 1,7 s, xuyên khối và sinh vật, chỉ dùng khi mục tiêu
+  ngoài tầm đánh, đã phát hiện ≥ 10 s và cách lần cận chiến trước ≥ 2 s (client.jar SonicBoom.COOLDOWN 40 tick; hai lần sóng âm cách nhau 60 + 40 tick). Không bị đẩy lùi; miễn lửa, dung nham. Hộp 0,9 × 2,9 (lúc trồi / đào
+  0,9 × 1 và không nhận sát thương). Không dắt dây, không cưỡi; không biến mất theo khoảng cách. Chết: 5 XP, rơi 1 xúc tác sculk (không
+  theo Cướp đoạt). Tốc độ: đi điều tra chậm, đuổi ≈ người chơi chạy nhanh (lấy từ thuộc tính 0,3 của Minecraft, chỉnh khi thử).
+- Giác quan: mù. Nghe rung động trong 15 block (dùng chung hệ 8h2, len chặn, hồi 2 s, không nghe người lẻn). Ngửi ~4,2 s, mỗi 5–10 s khi
+  đang lần theo mục tiêu; ngửi xong thì người / sinh vật gần nhất trong 6 ngang / 20 dọc +35 giận. Mỗi 6 s cho Bóng tối 13 s tới người
+  chơi sinh tồn trong 20 block (dù có giận hay không). Bật chế độ quản trị xóa Bóng tối đang còn.
+- Giận theo từng nghi phạm (0–150, ≥ 80 là thù): rung động +35 (hồi 2 s); đạn +10 (2 đạn cùng nguồn trong 5 s thì lần 2 +35; bắn từ
+  > 30 block không tính); chạm vào +35 (hồi 1 s); bị đánh +100 (kẻ đánh trong 5 block thì bỏ gầm, đuổi ngay); đạt 80 → gầm 4,2 s, +20,
+  rồi đuổi; giảm 1 / s; mục tiêu chết / đổi cõi / vào chế độ quản trị → về 0. Ưu tiên người chơi hơn sinh vật. Chưa giận thì đi tới chỗ
+  phát rung động gần nhất để điều tra. Không đánh Kẻ Canh Giữ khác.
+- Bỏ đi: 60 s không nhận rung động và không có ai để ngửi → đào xuống (hoạt ảnh) rồi biến mất. Sinh ra trong chất lỏng → biến mất ngay.
+- Tìm đường cho thân cao 3 (`pathfind.ts` thêm chiều cao), leo 1 block; não riêng `server/src/mobs/brainWarden.ts` (< 300 dòng, tách
+  phần giận / giác quan ra `wardenAnger.ts` nếu dài).
+- Mạng: gửi trạng thái hoạt ảnh (trồi / đào / gầm / ngửi / nạp sóng âm) + mức giận cao nhất (cho nhịp tim). Sóng âm: vòng hạt bay thẳng
+  từ ngực tới mục tiêu. Phụ đề HUD khi trồi lên / gầm / nạp sóng âm.
+- Thanh máu Kẻ Canh Giữ dùng kiểu thanh của rồng, hiện trong tầm 48 block và cập nhật theo máu server.
+- `/summon warden` cho quản trị viên (nếu lệnh summon đã nhận tên sinh vật).
+
+NGHIỆM THU 8h3
+- Kích hoạt sculk gào tự nhiên 4 lần → 4,5 s sau Kẻ Canh Giữ trồi lên từ đất (lúc trồi đánh không mất máu).
+- Đứng im / lẻn: nó lần mò, dừng ngửi; ném bóng tuyết / bắn tên chỗ khác: nó đi tới đó.
+- Lại gần: nó gầm rồi đuổi; đánh 30 (giáp kim cương vẫn rất đau), trúng khiên thì khiên bị vô hiệu 5 s.
+- Chạy ra xa / nấp sau tường: nạp rồi sóng âm 10 xuyên tường, xuyên khiên. Bóng tối lặp lại khi đứng gần; tim đập nhanh khi nó giận.
+- Đi xa 60 s yên lặng: nó đào xuống mất. Giết được (500 máu): rơi xúc tác + 5 XP; lửa / dung nham không làm nó mất máu.
+
+#### 8h4 — Thành phố cổ
+
+- Nhập từ jar (mở rộng `scripts/import-structures.ts`, bảng đổi block `scripts/mcBlockMap.ts`): toàn bộ 58 mẫu `structure/ancient_city/**` có trong `client.jar` 26.3, nhóm
+  ghép `ancient_city/city_center`, `city_center/walls`, `city/entrance`, `structures`, `walls`, `walls/no_corners`, `sculk`; bộ xử lý
+  `ancient_city_start_degradation`, `ancient_city_generic_degradation`, `ancient_city_walls_degradation` (đổi gạch đá sâu → gạch nứt theo
+  xác suất, bỏ bớt khối) áp theo seed. Block chưa có → block gần giống, in danh sách bị thay.
+- Đặt (`shared/src/worldgen/ancientCityPlan.ts`, dùng lại bộ ghép cứng của tàn tích pháo đài lợn `bastionPlan.ts`): lưới random_spread như
+  jar (spacing 24, separation 8, salt 20083232 — LỰA CHỌN 2); tâm phải là Vùng Tối Sâu (kiểm ở y 13), không thì ô lưới đó không có; mảnh đầu bốc từ `city_center` tại y 37, ghép tới 7 lớp trong 116 block quanh tâm, mảnh cứng (không
+  bám mặt đất). Như "beard_box" của Minecraft: dọn trống trong hộp mảnh, đổ móng đá sâu dưới sàn; vẽ SAU khi đục hang (hang không cắt vào
+  thành phố). Mảnh nào chạm cột có nước bề mặt hoặc nhô cao hơn mặt đất − 6 thì bỏ, thử mẫu khác. Kế hoạch đệm theo vùng → chunk nào cũng
+  ra cùng một thành phố; chạy trong genWorker.
+- Phần "sculk" của nhóm ghép (feature `sculk_patch_ancient_city`): rải sculk, mạch sculk, cảm biến, sculk gào `can_summon` dày hơn ngoài
+  vùng nhiều lần.
+- Khối mới (id tiếp theo): đá sâu cuội / mài / gạch / gạch lát / chạm / gạch nứt / gạch lát nứt + bậc / tấm / tường các loại. Đào đá sâu
+  vẫn rơi đá sâu. Chế một đá sâu thành một đá sâu cuội. Có thêm lồng đèn linh hồn
+  (sáng 10), sọ bộ xương, băng nén, băng xanh, cửa sập sắt; khối jar còn thiếu khác (hộp nhạc, bia bắn...) thay
+  bằng khối gần giống. Nến trong mẫu → đuốc linh hồn (LỰA CHỌN 3). Đá sâu gia cố ở cổng giữa.
+- Tầng hầm dưới cổng giữa: piston → đá sâu lát, bỏ dây đỏ (xem "Game chưa có").
+- Rương thành phố (bảng `chests/ancient_city` của jar, 5–10 lượt, tổng trọng số 84 trừ phần bỏ): than 6–15 (7), xương 1–15 (5), đuốc linh
+  hồn 1–15 (5), sách 3–10 (5), Thuốc Hồi máu 1–3 (5), sách phù phép ngẫu nhiên (5), mảnh vang 1–3 (4), sculk 4–10 (3), cảm
+  biến sculk 1–3 (3), sách Lẻn nhanh (3), quần sắt phù phép mức 20–39 (3), da 1–5 (2), xúc tác sculk 1–2 (2), la bàn (2), dây dắt (2),
+  cuốc kim cương hỏng phù phép mức 30–50 (2), giáp ngựa kim cương (2), quần kim cương phù phép mức 30–50 (2), táo vàng THƯỜNG 1–2 (1,
+  thay táo vàng phù phép — LỰA CHỌN 4). Bỏ: nến, mảnh đĩa, đĩa nhạc, mảnh thạch anh tím, quả mọng phát sáng, lọ kinh nghiệm, khuôn trang trí. Hộp băng (ice_box):
+  4–10 lượt — bóng tuyết 2–6, băng nén 2–6, khoai tây nướng 1–10, cà rốt vàng 1–10 (bỏ súp lạ).
+- Không sinh quái tự nhiên trong hộp thành phố (spawn_overrides rỗng).
+- Đồ mới: mảnh vang (echo shard); la bàn hồi tưởng (8 mảnh vang quanh 1 la bàn) — kim chỉ nơi chết gần nhất cùng cõi, quay loạn khi chưa
+  chết lần nào / khác cõi (server lưu vị trí + cõi lúc chết theo người chơi); phù phép Lẻn nhanh I–III cho quần (tốc độ khi lẻn từ 30% lên
+  thêm 15% mỗi cấp), chỉ có từ rương thành phố cổ, không ra ở bàn phù phép, gộp được ở đe.
+- `/locate ancient_city`, nhãn trên bản đồ `M`, thêm vào `npm run list-places`.
+- Chuyển thế giới cũ lần 2: `WORLDGEN_VERSION` → 16, sinh lại phần trong hộp mảnh thành phố cổ ở chunk đã lưu (cùng quy tắc như 8h1:
+  không sao lưu, giữ đồ người chơi sở hữu và khối chứa có đồ).
+
+NGHIỆM THU 8h4
+- `/locate ancient_city` tới thành phố dưới núi, sàn y ≈ 13: hành lang len xám, cổng đá sâu gia cố lớn ở giữa, nhà đổ nát, tháp, phòng
+  xông hơi, hộp băng, đèn / đuốc linh hồn (không có nến); vắt qua nhiều chunk vẫn liền; không lộ lên mặt đất / đáy biển; hang không cắt ngang thành phố.
+- Mở rương có đồ đúng bảng (có lúc ra mảnh vang, sách Lẻn nhanh, quần phù phép). Hộp băng có bóng tuyết / băng nén.
+- Không quái tự sinh trong thành phố; sculk gào dày nên đi ồn ào dễ gọi Kẻ Canh Giữ (8h3).
+- Chế la bàn hồi tưởng; chết rồi hồi sinh, kim chỉ đúng chỗ chết. Quần Lẻn nhanh III: lẻn gần bằng đi bộ.
+
+Rủi ro / chỗ khó (ghi để biết trước):
+- Hiệu năng sinh thành phố (ghép 7 lớp, hàng trăm mảnh, rộng ~230 × 230): đệm kế hoạch theo vùng, chỉ vẽ phần thuộc chunk.
+- Số sự kiện rung động lớn khi đông người / quái: chỉ mục theo chunk, bỏ sớm sự kiện không có cảm biến / Kẻ Canh Giữ nào trong 16 block.
+- Tìm đường cho sinh vật cao 3 trong hành lang hẹp; sóng âm xuyên khối phải tính trên server (client chỉ vẽ hạt).
+- Biome 3D mới: mọi chỗ đang hỏi biome theo cột (sinh quái, HUD, bản đồ) cần biết thêm tầng y.
+- Sinh lại thế giới cũ (LỰA CHỌN 6): lần mở đầu tiên sau 8h1 / 8h4 chậm (chuyển mọi chunk đã lưu); công trình người chơi xây dưới núi
+  trong vùng sinh lại sẽ mất (chỉ giữ khối chứa có đồ), không có bản sao lưu để quay lại.
 
 Pháo đài (stronghold) đi cùng Giai đoạn 10 / 11 vì cần mắt ender (bột quỷ lửa từ Vực Lửa) và cổng Cõi Hư Không.
 
@@ -1779,3 +1986,496 @@ Chỉ làm khi người dùng yêu cầu.
 - Sinh vật và trùm: LỰA CHỌN (hỏi người dùng khi bắt đầu GĐ 11) — dùng bộ Cõi Hư Không ở mục 2.7 (rồng,
   sò hư không, skin client.jar), hoặc giữ ý ban đầu: trùm tự thiết kế, không dùng skin rồng.
 - Texture tham khảo: `mcl_end/` cho đá và cổng.
+
+> GHI CHÚ 2026-11-23 (người dùng yêu cầu lên kế hoạch "làm Cõi Hư Không như Vực Lửa"; LỰA CHỌN chốt cùng ngày — xem cuối mục):
+> thứ tự 11p (pha chế thuốc — làm TRƯỚC) → 11a → 11b → 11c → 11d → 11e, mỗi phần người dùng test xong mới làm phần sau. CHƯA làm.
+> Nguồn số liệu: (jar) = đọc trực tiếp từ client.jar (data/minecraft: dimension_type, worldgen, structure, loot_table, recipe);
+> (wiki) = minecraft.wiki bản Java, đọc qua Chrome của người dùng 2026-11-23 (trang The End, Stronghold, Eye of Ender, End Spike,
+> Ender Dragon, End Crystal, End Gateway, Chorus Plant, End City, Shulker, Elytra, terrain features). Số liệu theo Java mức Thường.
+> Sửa ý cũ ở trên: pháo đài (stronghold) KHÔNG có mẫu .nbt trong client.jar (jar chỉ có bảng đồ rương stronghold_corridor /
+> crossing / library) → dựng bằng code theo các mảnh mô tả ở wiki, như pháo đài Vực Lửa ở 10c.
+
+Đã có sẵn trong game (không làm lại): ngọc ender (rơi từ kẻ hư không), kẻ hư không, mọt hư không, bột quỷ lửa, obsidian, nước mắt ma
+bay, màng ma đêm, hệ thống chạy song song nhiều cõi (`server/src/realm.ts`, 10a), sinh công trình bằng code (10c) và từ mẫu jar (7e /
+10d2), hiệu ứng trạng thái (bay lên — mục 15 MECHANICS), vụ nổ (mục 16), XP (8b2). Chưa có: thanh máu trùm, mọt đá / đá nhiễm mọt
+(kiểm lại), giá sách (kiểm lại), khung vật phẩm (item frame), giá ủ thuốc.
+Hiện có 29 chỗ trong 8 file chỉ phân biệt thế giới chính / Vực Lửa (`DIM` trong `shared/src/netherConstants.ts`) — 11b phải thêm
+DIM.END và rà hết các chỗ đó (bầu trời, sương mù, ngày đêm, sinh quái, cổng, giường, la bàn, lưu người chơi theo cõi).
+
+Vướng lớn — chiều cao: thế giới của game cao 128 block (`WORLD.CHUNK_HEIGHT`), Cõi Hư Không gốc cao 256 (jar: height 256, min_y 0).
+Số gốc (wiki): bệ tới nơi y 48–49, cổng thoát (0, 64, 0), cột obsidian đỉnh y 76–103 (chân y 0), cổng dịch chuyển y 75, rồng sinh ở
+(0, 128, 0), thành phố End cao thêm ~60–80 block trên mặt đảo, tổ quạ trên tàu ~20 block trên boong.
+→ ĐÃ CHỐT (người dùng 2026-11-23): giữ thế giới cao 128, hạ cả Cõi Hư Không xuống ~24 block (dự kiến: bệ tới nơi y 24–25, cổng thoát
+y 40, đỉnh cột y 52–79, cổng dịch chuyển y 51, rồng sinh ở y ~104; chốt số chính xác khi làm 11b) và giới hạn thành phố End ≤ y 125.
+→ ĐÃ CHỐT khi làm 11b (2026-11-24): y game = y Minecraft − 24; bệ tới nơi y 24 (đứng y 25), cột đỉnh y 52–79, mặt đảo chính ~y 38 (bệ
+cổng thoát ở đó); đáy đảo dồn lên y ≥ 1 (dải trượt đáy y 1–20). Chi tiết: DESIGN.md mục 11b.
+
+#### 11p — Pha chế thuốc (người dùng chọn 2026-11-23: làm TRƯỚC 11a)
+
+Số liệu (wiki: Brewing, Brewing Stand, Splash Potion, Lingering Potion; jar: 279 công thức data/minecraft/recipe/brewing — 108 thuốc uống,
+108 thuốc ném, 63 thuốc đọng; texture item/potion.png + potion_overlay.png, splash_potion.png, lingering_potion.png, glass_bottle.png,
+gui/container/brewing_stand.png, 40 icon mob_effect).
+Đã có: giá ủ thuốc + vạc (block trang trí ở làng 8a, giá ủ sáng mức 1), chai thủy tinh, chai nước, thuốc kháng lửa uống / ném (10d1),
+bột quỷ lửa, mụn cóc Vực Lửa, bụi đá phát sáng, mắt nhện, chân thỏ, nước mắt ma bay, cá nóc, kem magma, màng ma đêm, mạng nhện, thuốc
+súng, mía; hiệu ứng: độc, chậm, yếu, đói, buồn nôn, cá heo, hấp thụ, hồi phục, kháng lửa, héo, phát sáng.
+
+- Giá ủ thuốc dùng được: mở giao diện (texture jar gui/container/brewing_stand.png): 3 ô chai, 1 ô nguyên liệu, 1 ô nhiên liệu. Nhiên
+  liệu bột quỷ lửa = 20 mẻ; mỗi mẻ 20 giây (400 tick); chỉ tốn nhiên liệu khi có chai hợp lệ + nguyên liệu; xong một mẻ thì mất 1 nguyên
+  liệu, mỗi chai trong 3 ô đổi theo công thức (mỗi chai tính riêng). Server tính (như lò nung). Thanh tiến độ + bong bóng.
+- Công thức: script `scripts/import-brewing.ts` đọc 279 công thức trong client.jar → bảng trong /shared (đầu vào: loại chai + thuốc; nguyên
+  liệu; đầu ra). Bỏ công thức có nguyên liệu game chưa có (que gió — chưa có gió; mai rùa — LỰA CHỌN P1). Thuốc đọng (hơi thở rồng) nhập
+  luôn nhưng chỉ dùng được từ 11c / 11e.
+- Quy tắc (wiki): nước + mụn cóc → thuốc "ngượng" (awkward); nước + đá đỏ → thuốc nhạt (mundane); nước + bụi đá phát sáng → thuốc đặc (thick);
+  nước + mắt nhện lên men → Yếu. Thuốc ngượng + nguyên liệu hiệu ứng: đường → Tốc độ, chân thỏ → Nhảy cao, lát dưa vàng → Hồi máu, mắt nhện
+  → Độc, bột quỷ lửa → Sức mạnh, cà rốt vàng → Nhìn đêm, nước mắt ma bay → Hồi phục, cá nóc → Thở dưới nước, kem magma → Kháng lửa, màng ma
+  đêm → Rơi chậm, đá → Nhiễm mọt, mạng nhện → Dệt, khối nhầy → Nhầy, (mai rùa → Bậc thầy rùa — P1). Đá đỏ kéo dài thời gian, bụi đá phát
+  sáng tăng cấp (đổi lấy thời gian ngắn hơn), mắt nhện lên men đảo ngược (Tốc độ / Nhảy → Chậm; Hồi máu / Độc → Sát thương; Nhìn đêm → Tàng
+  hình; bản kéo dài / tăng cấp giữ nguyên nếu hiệu ứng mới hỗ trợ; Tốc độ II / Nhảy II không đảo được). Thuốc súng → thuốc ném; hơi thở rồng
+  (thuốc ném) → thuốc đọng.
+- Thời lượng (wiki, thường / kéo dài / tăng cấp): Kháng lửa 3:00 / 8:00 / –; Hồi phục 0:45 / 1:30 / II 0:22 (hồi 1 máu mỗi 2.5 s, II mỗi
+  1.25 s); Sức mạnh 3:00 / 8:00 / II 1:30 (+3 / +6 sát thương cận chiến); Tốc độ 3:00 / 8:00 / II 1:30 (+20% / +40%); Nhìn đêm 3:00 / 8:00;
+  Tàng hình 3:00 / 8:00; Thở dưới nước 3:00 / 8:00; Nhảy cao 3:00 / 8:00 / II 1:30 (+50% / +150% độ cao nhảy); Rơi chậm 1:30 / 4:00 (không
+  sát thương rơi); Độc 0:45 / 1:30 / II 0:21 (1 máu mỗi 1.25 s / 0.6 s, không dưới 1); Yếu 1:30 / 4:00 (−4); Chậm 1:30 / 4:00 / IV 0:20 (−15% /
+  −60%); Hồi máu tức thì 4 / II 8; Sát thương tức thì 6 / II 12; Nhầy, Dệt, Nhiễm mọt 3:00; Bậc thầy rùa 0:20 / 0:40 / II 0:20 (P1).
+  Hiệu ứng mới: Nhầy (chết thì sinh 2 khối nhầy vừa), Dệt (chết thì sinh 2–3 mạng nhện; đi qua mạng nhện nhanh gấp đôi), Nhiễm mọt (bị đánh
+  10% sinh 1–2 mọt đá).
+- Xác sống / bộ xương (undead): Hồi máu tức thì làm mất máu, Sát thương tức thì làm hồi máu; không bị Độc / Hồi phục.
+- Uống: giữ chuột phải 1.6 giây, trả lại chai thủy tinh. Xô sữa xóa mọi hiệu ứng (đã có).
+- Thuốc ném (wiki): ném như cầu tuyết (tốc độ đầu ~0.5 block/tick, chếch −20°, tầm ~8 block); vỡ khi chạm block / sinh vật; ảnh hưởng
+  sinh vật trong hộp 8.25 × 8.25 × 4.25 và trong 4 block; trúng trực tiếp thì đủ; xa dần thì thời lượng giảm tuyến tính tới 0 ở 4 block
+  (≤ 1 giây thì bỏ), thuốc tức thì giảm độ mạnh thay vì thời lượng; khoảng cách tính tới điểm gần nhất của hộp va chạm. Chai nước ném: dập lửa
+  ô trúng + 4 ô ngang quanh, kẻ hư không / quỷ lửa mất 1 máu, dập lửa trên người.
+- Hiển thị: icon chai tô màu theo hiệu ứng (potion_overlay), tên tiếng Việt "Thuốc Tốc độ", "Thuốc ném Hồi máu (kéo dài)"...; hạt màu
+  quanh người đang có hiệu ứng; HUD hiện icon + thời gian (đã có từ 7b).
+- Vạc: đổ xô nước vào thì đầy 3 mức; chai thủy tinh múc ra chai nước (1 mức); đổ chai nước vào thì thêm 1 mức.
+- Nguyên liệu thêm: bụi đá đỏ (quặng đá đỏ trong hang, chỉ làm nguyên liệu / chế, KHÔNG có mạch điện — MECHANICS 14), mắt nhện lên men
+  (mắt nhện + nấm nâu + đường), đường (mía), lát dưa vàng (lát dưa + 8 hạt vàng), cà rốt vàng (cà rốt + 8 hạt vàng; cũng là đồ ăn), khối
+  nhầy (9 viên nhầy) — kiểm lại món nào đã có. Phù thủy: ném thuốc ném thật (thay "bình" hiện tại), rơi thêm đá đỏ / đường / chai.
+- Giá ủ cũng là chỗ làm của dân làng mục sư (đã có ở 8a — chỉ kiểm lại).
+
+NGHIỆM THU 11p
+- Chế giá ủ (que quỷ lửa + 3 đá cuội), đặt xuống, mở ra thấy 3 ô chai + ô nguyên liệu + ô bột quỷ lửa; bỏ chai nước + mụn cóc + bột quỷ lửa
+  → 20 giây ra thuốc ngượng; tiếp đường → Thuốc Tốc độ; đá đỏ → kéo dài 8:00; bụi đá phát sáng → Tốc độ II 1:30; mắt nhện lên men → Thuốc Chậm;
+  thuốc súng → thuốc ném. 1 bột quỷ lửa đủ 20 mẻ.
+- Uống từng loại thuốc: hiệu ứng đúng + icon và thời gian trên HUD; Hồi máu / Sát thương tức thì; Nhìn đêm thấy rõ trong hang; Tàng hình
+  thì người khác không thấy mình (chỉ thấy giáp / đồ cầm); Thở dưới nước không mất bọt khí; Rơi chậm rơi chậm, không mất máu; Nhảy cao nhảy cao.
+- Ném thuốc ném: đứng gần thì hiệu ứng lâu / mạnh hơn đứng xa; ném Hồi máu vào xác sống thì nó mất máu; chai nước ném dập lửa.
+- Vạc: đổ xô nước, múc ra 3 chai nước. Phù thủy ném thuốc thật.
+
+#### 11a — Mắt ender, pháo đài (stronghold), cổng Cõi Hư Không
+
+- Mắt ender (jar): ngọc ender + bột quỷ lửa (không hình dạng). Ném (wiki): bay ~12 block về phía pháo đài gần nhất, xuyên block, vệt hạt
+  tím; trỏ tới góc chunk (0, 0) của chunk chứa cầu thang xoắn khởi đầu (tâm cầu thang ở ô (4, 4) trong chunk); còn xa > 12 block thì bay
+  chếch lên, gần hơn thì bay xuống (báo đang ở trên pháo đài). Sau 2–3 giây lơ lửng rồi 80% rơi thành vật phẩm, 20% vỡ. Chỉ hoạt động ở
+  thế giới chính.
+- Pháo đài (wiki, khớp jar concentric_rings count 128 / distance 32 / spread 3): 128 cái trên 8 vòng quanh gốc, các cái trong một vòng cách
+  đều góc: vòng 1: 3 cái 1280–2816 block; vòng 2: 6 cái 4352–5888; vòng 3: 10 cái 7424–8960; vòng 4: 15 cái 10496–12032; vòng 5: 21 cái
+  13568–15104; vòng 6: 28 cái 16640–18176; vòng 7: 36 cái 19712–21248; vòng 8: 9 cái 22784–24320 (góc ~36°). Phần nhô trên mực nước biển
+  bị thay bằng không khí. Nằm dưới đất, có thể bị hang cắt ngang (trừ phòng cổng và hành lang lấp — luôn đủ tường).
+- Cấu trúc (wiki): bắt đầu bằng cầu thang xoắn khởi đầu → ngã năm; các phòng nối ngẫu nhiên, tối đa ~50 phòng tính từ phòng đầu, bán kính
+  ngang ~112 block; không sinh được phòng cổng thì sinh lại. Các mảnh:
+  hành lang thẳng (5 block, mỗi bên 50% có lối rẽ, 0–4 đuốc 10% mỗi cái) · rẽ trái / phải · cầu thang xoắn (0–5) · cầu thang thẳng (0–5) ·
+  ngã năm (0–4 + 1 ở khởi đầu; 2 lối luôn có, lối trên hướng +x/+z 2/3, ba lối còn lại 1/2) · nhà tù (0–5; 2 buồng song sắt, cửa sắt) ·
+  hành lang có rương (0–4; rương trên bệ) · phòng lớn (0–6; 4 kiểu: trống, đài phun nước, cột đá gạch có đuốc, kho 2 tầng ván gỗ có thang +
+  rương) · thư viện (0–2, không trong 4 phòng đầu; lớn 2 tầng 2 rương / nhỏ 1 rương; giá sách, hàng rào gỗ, thang; mạng nhện 7% mỗi ô
+  không khí ≤ 4 block trên sàn) · phòng cổng (đúng 1, không trong 5 phòng đầu) · hành lang lấp (tường đá gạch thường, nối chỗ phòng sinh hỏng).
+  Đá gạch: thường 45%, rêu 30%, nứt 20%, nhiễm mọt 5%. Cửa giữa các phòng: lối trống (gấp đôi), song sắt, cửa gỗ, cửa sắt + nút đá;
+  phòng cổng luôn là song sắt.
+- Phòng cổng (wiki): 12 khung cổng End (hình vuông 5×5 bỏ 4 góc) treo trên hồ dung nham, cầu thang đá gạch lên, lồng sinh mọt đá trên
+  đầu cầu thang. Mỗi khung có sẵn mắt 10% (trung bình 1.2 mắt). Đặt mắt vào khung (chuột phải); đủ 12 thì 3×3 giữa thành cổng End (phá
+  mọi block ở đó kể cả đá nền), tiếng vang khắp thế giới. Khung không phá được khi chơi thường.
+- Rương (jar): stronghold_corridor (hành lang có rương), stronghold_crossing (phòng kho), stronghold_library (thư viện) — đổi món chưa có
+  trong game (giáp ngựa, sách phù phép... dùng món đã có; bỏ món chưa có).
+- Bước vào cổng End: sang Cõi Hư Không NGAY (không chờ như cổng Vực Lửa). 11a chưa có Cõi Hư Không → báo "Cõi Hư Không chưa mở"
+  (người dùng chọn làm tách 11a / 11b).
+- /locate stronghold. Block / đồ mới: mắt ender, khung cổng End (có / không mắt — texture jar end_portal_frame_*), cổng End, đá gạch
+  rêu / nứt / nhiễm mọt + mọt đá (nếu chưa có), giá sách (nếu chưa có), mạng nhện (nếu chưa có), lồng sinh mọt.
+
+NGHIỆM THU 11a
+- Chế mắt ender; ném lên thì bay chếch lên về một hướng; đi theo vài lần thì mắt bay xuống (đang ở trên pháo đài); đôi khi mắt vỡ.
+- /locate stronghold: pháo đài gần nhất cách gốc ~1300–2800 block; dưới đất có cầu thang xoắn, hành lang đá gạch (rêu / nứt), ngã năm,
+  nhà tù, phòng lớn (đài phun / cột / kho), thư viện có mạng nhện, rương có đồ; vắt qua nhiều chunk vẫn liền.
+- Phòng cổng: 12 khung quanh hồ dung nham, lồng sinh mọt đá; đặt đủ 12 mắt thì cổng sáng; thiếu một mắt thì không. Đào đá gạch nhiễm
+  mọt thì có mọt đá chui ra.
+
+#### 11b — Cõi Hư Không: địa hình, bầu trời, luật cõi
+
+- Cõi thứ ba DIM.END chạy song song trên server, seed riêng (băm seed thế giới + muối, như Vực Lửa), lưu riêng.
+- Tới nơi (wiki + jar end_platform): bệ obsidian 5×5×1 tâm (100, 48, 0), người đứng ở (100, 49, 0) quay mặt về hướng tây; 3 lớp không
+  khí phía trên được dọn (block ở đó rơi thành vật phẩm). Mỗi lần vào qua cổng End đều xây lại bệ (vào qua cổng dịch chuyển thì không).
+- Bầu trời / ánh sáng (jar + wiki): không ngày đêm, không thời tiết; trời đen phủ hoa văn environment/end_sky.png; sương mù #181318;
+  ánh sáng nền 0.25 (đều khắp nơi, không có bóng như ánh nắng); thỉnh thoảng trời lóe tím (end flash — jar environment/celestial/
+  end_flash.png) và có ánh sáng trời trong lúc lóe.
+- Luật (jar + wiki): giường không ngủ được, không đặt điểm hồi sinh, dùng thì nổ mạnh hơn TNT 25% và gây cháy; mỏ neo hồi sinh cũng nổ;
+  la bàn / đồng hồ quay loạn (la bàn đá nam châm vẫn chạy); mắt ender không ném được; cổng Vực Lửa không châm được; lửa trên đá nền cháy
+  mãi. Quái chỉ sinh kẻ hư không (mọi biome: enderman count 4 weight 10), không có động vật.
+- Khoảng không: rơi thấp hơn đáy thế giới thì mất máu tới chết; đồ rơi vào khoảng không mất (ngưỡng y chốt khi làm).
+- Địa hình (wiki + jar density_function end/islands, sloped_cheese): đảo chính đá End hình thiên thạch quanh gốc; cách ~1000 block là
+  quần đảo vô tận: đảo lớn (cỡ đảo chính, rộng 100 tới vài trăm block, khoảng cách giữa các đảo ném ngọc ender qua được) và đảo nhỏ mỏng.
+  Có hố xói mòn (erosion) trên đảo. Biome (jar): the_end (đảo chính), end_highlands (giữa đảo lớn: cây chorus 0–4 mỗi chunk, cổng về hiếm
+  1/700 chunk), end_midlands (sườn), end_barrens (rìa), small_end_islands (đảo nhỏ lơ lửng y 55–70, 1/14 chunk, 1–2 đảo).
+- 10 cột obsidian (wiki, vị trí cố định không theo seed, tâm cột): (−42, −1), (−34, −25), (−34, 24), (−13, −40), (−13, 39), (12, −40),
+  (12, 39), (33, −25), (33, 24), (42, 0); gán ngẫu nhiên 10 kiểu: bán kính 3 đỉnh y 76 / 3 có lồng y 79 / 3 có lồng y 82 / 4 y 85 / 4 y 88 /
+  4 y 91 / 5 y 94 / 5 y 97 / 5 y 100 / 6 y 103; hình trụ, chân tới y 0 (xuyên đảo). Lồng: 73 song sắt quanh tinh thể. Đỉnh: 1 đá nền + lửa
+  (tinh thể ở 11c). (Độ cao hạ theo mục chiều cao ở trên.)
+- Bệ cổng thoát (jar end_podium_inactive; wiki: ở (0, 64, 0)): khung đá nền chưa có cổng; đỉnh cột giữa có 4 đuốc tường.
+- Cây chorus (wiki + jar chorus_plant; texture chorus_plant / chorus_flower / chorus_flower_dead): chỉ mọc trên đá End; cây cao 10–15
+  (tối đa 22); cứng 0.4, rìu đào nhanh nhất; phá một khúc thì phần phía trên đổ; mỗi khúc rơi 0–1 quả chorus. Luật đỡ: khúc có khúc khác
+  cạnh ngang thì cần ít nhất một ô trên / dưới là không khí; khúc cần ô dưới là chorus / đá End, hoặc cạnh ngang là chorus đứng trên chorus /
+  đá End. Hoa chorus mọc tiếp thành cây (trồng lại được trên đá End).
+- Quả chorus: ăn thì dịch chuyển ngẫu nhiên tới chỗ an toàn gần đó (≤ 8 block ngang), chờ 1 giây mới ăn tiếp (số đói / no lấy theo
+  MECHANICS khi làm); nung ra quả chorus nổ.
+- Block / đồ: đá End, gạch đá End (2×2 đá End → 4), cây / hoa chorus, quả chorus, quả chorus nổ.
+- Rời Cõi Hư Không ở 11b: chỉ bằng cách chết (như game gốc khi chưa hạ rồng) hoặc /tp của quản trị viên. Chết hồi sinh ở thế giới chính;
+  thoát game ở Cõi Hư Không thì vào lại vẫn ở đó.
+
+NGHIỆM THU 11b
+- Bước vào cổng End → đứng trên bệ obsidian quay mặt về phía đảo chính; thấy các cột obsidian cao (2 cột có lồng), bầu trời đen hoa văn,
+  thỉnh thoảng trời lóe tím; không ngày đêm, không mưa.
+- Rơi khỏi đảo → mất máu tới chết, hồi sinh ở thế giới chính, đồ rơi vào khoảng không mất.
+- Kẻ hư không đông, không có động vật; dùng giường thì nổ; la bàn quay loạn; mắt ender không ném được.
+- /tp ra ~1000+ block thấy quần đảo, rừng cây chorus tím trên đảo lớn; chặt khúc dưới thì cây đổ, rơi quả chorus; ăn thì dịch chuyển ngắn;
+  nung ra quả chorus nổ; trồng hoa chorus trên đá End thì mọc cây.
+- Khởi động lại server không mất gì ở cả ba cõi; người ở cõi khác không thấy nhau.
+
+#### 11c — Rồng hư không, tinh thể, cổng thoát, cổng dịch chuyển
+
+> GHI CHÚ 2026-11-24 (người dùng chốt khi bắt đầu 11c): TÁCH làm hai phần — **11c1**: tinh thể + rồng (bay, đánh, hồi máu, thanh máu, cầu
+> lửa, đậu phun hơi thở) + rồng chết / XP / cổng thoát / trứng; **11c2**: cổng dịch chuyển (20 vị trí), cổng đôi ở quần đảo, cổng về tự nhiên,
+> gọi lại rồng bằng 4 tinh thể. Lồng song sắt ở 2 cột: GIỮ như game gốc (tên không xuyên, phải lên phá lồng). Trứng rồng: bấm = dịch chuyển
+> như gốc; Shift + bấm = nhặt vào túi (game chưa có pít-tông). Thế giới đã vào Cõi Hư Không trước bản này: lần tới có người vào thì rồng
+> sinh + tinh thể lên 10 cột như lần đầu vào ở game gốc. Sát thương đám hơi theo jar: hơi thở 6 máu (Sát thương tức thời I), đám cầu lửa
+> 12 máu (cấp II) mỗi giây — số "3 / 6" ở dưới là tim.
+
+- Rồng (wiki; skin jar entity/enderdragon/dragon.png, dragon_eyes.png, dragon_exploding.png; mô hình tự dựng: đầu, cổ, thân, 2 cánh vỗ,
+  đuôi; vùng nhận đòn: đầu, cổ, thân, 2 cánh, 3 khúc đuôi): máu 200; hộp va chạm rộng 16, cao 8. Sinh 1 giây sau khi có người vào cõi lần
+  đầu (cùng khung cổng thoát). Thanh máu trùm tím + sương / viền tối cho mọi người trong 192 block quanh (0, 128, 0).
+- Sát thương rồng gây ra (Thường): húc đầu 10, cánh 5 + hất tung (có thể văng khỏi đảo); không hất trong 0.5 giây sau khi rồng bị đánh.
+  Rồng bay xuyên và phá gần hết block (không phá: đá End, obsidian, đá nền, song sắt, lửa, khung / cổng End, cổng dịch chuyển, đá vỏ chai
+  khóc, mỏ neo hồi sinh); block bị phá không rơi đồ (rương thì rơi đồ bên trong).
+- Rồng nhận sát thương: chỉ từ người chơi và vụ nổ; miễn lửa, rơi, đuối, độc, khoảng không, hiệu ứng (trừ Sát thương tức thời của người
+  chơi). Đánh không trúng đầu thì sát thương = gốc / 4 + min(1, gốc) (≈ máu thật 800); trúng đầu thì bỏ giảm này cho mọi đòn lúc đó.
+  Không chí mạng. Đang đậu: miễn tên và đinh ba ném (tên bật ra, bốc cháy).
+- 4 trạng thái (wiki):
+  · Canh giữ: bay vòng quanh các cột (vòng ngoài nếu còn tinh thể, vòng trong nếu hết); mất một tinh thể thì mất máu và dễ đổi trạng thái.
+  · Nhắm: cách mục tiêu < 10 hoặc > 150 block thì chọn mục tiêu mới; bị đánh thì quay đầu chọn hướng khác.
+  · Lao bắn: khi một tinh thể bị phá → bay về phía người chơi, trong 64 block thì bắn cầu lửa rồng; xong quay về canh giữ.
+  · Đậu: hết vòng bay, xác suất 1 / (3 + số tinh thể còn) (≈ 7.7% → 33%) bay tới bệ cổng thoát, đáp lên ô cao nhất cột (0, 0). Sau 1.25 giây
+    nếu có người trong 20 block quanh bệ → gầm và phun hơi thở 3 giây (đĩa hơi tím cao 1, rộng 5–6, vùng gây sát thương 3–4 block giữa,
+    3 máu mỗi giây). Không có người gần bệ trong 5 giây → húc người gần nhất trong 150 block. Phun 4 lần, không thấy ai trong 150 block,
+    hoặc bị đánh dồn > 50 máu khi đang đậu → cất cánh, về canh giữ.
+- Cầu lửa rồng (wiki): 1 quả mỗi tinh thể bị phá + bắn định kỳ; không đánh bật được, chạm không gây sát thương mà để lại đám hơi tím trên
+  mặt đất (6 máu mỗi giây, bỏ qua giáp, bị giảm bởi phù phép Bảo vệ), đám hơi to dần rồi tan.
+- Tinh thể ender (wiki; texture jar entity/end_crystal/*): mỗi cột 1 cái trên đá nền + lửa; hồi máu rồng 1 máu mỗi 0.5 giây nếu rồng trong
+  hộp 32 block quanh tinh thể (tinh thể gần nhất; tia trắng nối, block không chặn); bị đánh / bắn (kể cả đòn 0 sát thương) thì nổ sức 6
+  (không gây cháy, khiên đỡ được, không phá block ngay dưới), rồng đang được hồi từ nó mất 10 máu; bị vụ nổ khác chạm thì biến mất không nổ.
+  Chế (jar): 7 kính + mắt ender + nước mắt ma bay; đặt được trên obsidian / đá nền (2 ô trên trống); đặt ở Cõi Hư Không thì sinh lửa.
+  Hình: khối kính ngoài cạnh 1, khối kính trong 0.875, lõi tím ~0.67, nhấp nhô và xoay.
+- Rồng chết (wiki): bay về ô cao nhất cột (0, 0), bay lên chậm, tia sáng tỏa ra, tan biến trong 10 giây; từ giây 7.7 rơi XP (12000 lần đầu,
+  500 các lần sau); giây 10: bệ thành cổng thoát (jar end_podium_active), trứng rồng trên đỉnh cột giữa (chỉ lần đầu), một cổng dịch chuyển.
+- Gọi lại rồng (wiki): đặt 4 tinh thể lên giữa 4 cạnh bệ cổng thoát → tinh thể chiếu tia lần lượt tới đỉnh từng cột theo chiều kim đồng
+  hồ, mỗi cột dựng lại (obsidian, song sắt, tinh thể; xóa block người chơi đặt trong 10 block quanh đỉnh; nổ ở đỉnh); xong tia hướng về
+  (0, 128, 0), rồng sinh ra, 4 tinh thể nổ. Tổng 30.2 giây; phá 1 trong 4 tinh thể trước khi xong thì hủy. Trứng còn trên bệ thì biến mất.
+- Cổng thoát: bước vào → về điểm hồi sinh ở thế giới chính (hoặc điểm hồi sinh thế giới). Không có màn hình kết thúc / bài thơ
+  (người dùng chọn 2026-11-23).
+- Cổng dịch chuyển (wiki; texture jar entity/end_portal/end_gateway_beam.png): 20 vị trí cố định trên vòng bán kính 96, y 75:
+  x = ⌊96·cos(πk/10)⌋, z = ⌊96·sin(πk/10)⌋ (k = 1..20), thứ tự mở theo seed; mỗi lần hạ rồng mở thêm 1 (tối đa 20). Khối cổng nằm trong
+  khung 12 đá nền (khe cao 1 → vào bằng ngọc ender, bơi, bò, hoặc bay cánh). Tia tím 10 giây khi sinh, 2 giây khi có người đi qua, tự lóe
+  mỗi 2 phút.
+  Lần đầu đi qua một cổng ở đảo chính → tạo cổng đôi ở quần đảo: kẻ đường từ gốc qua cổng dài 1024 block; chunk cuối đường có block cao hơn
+  y 15 thì rút 16 block một (tới tối thiểu 768), không có thì kéo dài 16 block một (tới tối đa 1280); trong chunk tìm đá End ≥ y 30 có 2 ô
+  trống phía trên, không có thì tạo đảo nhỏ ở y 75; chuyển tới block cao nhất trong ±16, cổng đặt cao hơn 10 block. Cổng đôi dẫn về cổng ở đảo
+  chính. Chỗ đáp: tìm block đặc gần nhất trong 11×11 quanh cổng từ trên xuống, không có thì đáp 2 block trên cổng.
+- Cổng về tự nhiên (jar end_gateway_return 1/700 chunk ở end_highlands, đích (100, 50, 0)): đưa về bệ obsidian (không xây lại bệ).
+- Trứng rồng: bấm vào thì dịch chuyển ngẫu nhiên gần đó (chốt cách lấy đơn giản khi làm). Lệnh /summon ender_dragon (quản trị viên).
+
+NGHIỆM THU 11c
+- Lần đầu vào Cõi Hư Không có rồng bay vòng, thanh máu trùm; tinh thể trên cột chiếu tia hồi máu; bắn / đánh tinh thể thì nổ, rồng mất máu
+  và lao tới bắn cầu lửa; 2 cột có lồng phải phá song sắt.
+- Rồng húc / quạt cánh hất người, cầu lửa để lại đám hơi tím gây sát thương; thỉnh thoảng đáp xuống bệ phun hơi thở; đánh đầu đau hơn
+  thân; bắn tên lúc rồng đậu thì tên bật ra; đánh dồn lúc đậu thì rồng bay lên.
+- Hạ rồng: rồng bay lên tan biến, rơi rất nhiều XP, bệ cổng thoát sáng, trứng rồng trên đỉnh, một cổng dịch chuyển ở rìa đảo; đi vào cổng
+  thoát về thế giới chính.
+- Ném ngọc ender vào cổng dịch chuyển → sang quần đảo ngoài (~1000 block), bên đó có cổng về; 4 tinh thể trên bệ gọi lại rồng (cột dựng lại).
+
+#### 11d — Thành phố End, tàu End, sò hư không, cánh bay
+
+Nhập các mảnh công trình và texture từ `client.jar` người dùng cung cấp. Ghép mảnh theo seed của Voxel Survival. Thông số triển khai nằm trong DESIGN.md mục 11d.
+> GHI CHÚ 2026-11-27 (người dùng chọn sau khi rà soát): bố cục ghép lại theo đúng thuật toán `EndCityPieces` trong `client.jar` (đệ quy nhà → tháp →
+> cầu có bậc → nhà phụ / tháp lớn / tàu, sâu ≤ 8). Bản lưu Cõi Hư Không cũ chuyển một lần như 8h1 / 8h4: trong vùng thành phố cũ + mới lấy
+> theo bộ sinh mới, giữ khối chứa còn đồ; ngoài vùng giữ nguyên ô đã sửa (`server/src/regenEndCity.ts`, END_WORLDGEN_VERSION 14 + 0x400).
+
+- Thành phố End (jar structure_set end_cities: random_spread spacing 20 chunk, separation 11, salt 10387313; chỉ biome has_structure/
+  end_city; wiki: theo lưới ô 20 chunk, ở đảo lớn vùng midlands / highlands, chỗ phẳng). Nhập 20 mẫu jar (structure/end_city: base_floor,
+  base_roof, second_floor_1/2, second_roof, third_floor_1/2, third_roof, tower_base / piece / floor / top, fat_tower_base / middle / top,
+  bridge_piece / end / gentle_stairs / steep_stairs, ship). Cách nối (wiki): tầng nền 3 tầng (tầng trên rộng hơn) → tháp nhỏ (rỗng, cầu thang
+  xoắn tấm purpur) / tháp lớn (cầu thang xoắn đôi tấm purpur + que End); mỗi hướng của mỗi tháp 50% có cầu; mỗi cầu 12.5% có tàu (tối đa
+  1 tàu / thành phố); phòng cờ (cờ tím treo ngoài, sò trên trần), phòng trống, phòng lớn có bậc nhảy, phòng kho (2 rương hoặc rương + rương
+  ender). Ánh sáng chỉ từ que End. Giới hạn độ sâu đệ quy + số tầng theo mục chiều cao ở đầu Giai đoạn 11 (≤ y 125). Dùng lại công cụ đọc .nbt + đổi block của 7e.
+- Tàu End (wiki): treo trước cuối một cây cầu, đuôi tàu quay về thành phố; boong chính, cột buồm có thang lên tổ quạ (~20 block), đầu rồng
+  ở mũi tàu; lâu đuôi có giá ủ thuốc với 2 bình thuốc Hồi máu; khoang kho báu (sàn obsidian, 4 cửa sổ) có 2 rương + cánh bay trong khung
+  vật phẩm; 3 sò hư không (boong, sau đuôi, khoang kho báu).
+- Rương (jar end_city_treasure + wiki số lượng): 2–6 lượt — thỏi vàng 2–7 (15), thỏi sắt 4–8 (10), hạt củ dền 1–10 (5), kim cương 2–7 (5),
+  yên (3), cúp / xẻng / kiếm / mũ / áo / quần / giày sắt có phù phép (3 mỗi món), cúp / xẻng / kiếm / giáp kim cương có phù phép (3 mỗi món),
+  ngọc lục bảo 2–6 (2), giáp ngựa đồng / sắt / vàng / kim cương (1 mỗi món); giáo kim cương (game chưa có — bỏ); thêm 1 lượt khuôn trang trí
+  giáp "spire" 1/15 (game chưa có trang trí giáp — bỏ).
+- Sò hư không (wiki; skin jar entity/shulker/shulker*.png 16 màu, spark.png là đạn): máu 30; bám mặt đặc của block, không tự di chuyển; thỉnh
+  thoảng hé vỏ 1–3 giây; người trong ~16 block thì mở hẳn và bắn đạn đuổi (bay theo trục X / Y / Z, vệt hạt trắng) mỗi 1–5.5 giây: trúng thì
+  4 sát thương + Bay lên 10 giây (không tác dụng dưới nước / khi cưỡi); đạn bị đánh / bắn tên / khiên thì vỡ, chạm block thì vỡ. Vỏ đóng:
+  giáp 20 và tên bật ra. Dưới nửa máu: mỗi lần bị đánh 20% dịch chuyển (5 lần thử trong khối 17×17×17, cần ô trống bám được và mở vỏ được).
+  Bị đánh thì sò khác trong hộp 32×20×32 cùng nhắm kẻ đánh. Bị đạn sò trúng khi đang mở vỏ (và còn > nửa máu, dịch chuyển được) thì có
+  thể nhân bản (100% − 20% mỗi sò khác trong 8 block). Không cháy vì lửa / dung nham. Không tự sinh lại. Rơi vỏ sò 50% (jar: +6.25% mỗi
+  cấp cướp đoạt), 5 XP.
+- Block / đồ: khối purpur, cột purpur, bậc / tấm purpur (quả chorus nổ → purpur), que End (que quỷ lửa + quả chorus nổ, phát sáng), hộp sò
+  (2 vỏ sò + rương; 27 ô; phá ra giữ nguyên đồ bên trong; nhuộm 16 màu — texture jar, giao diện gui/container/shulker_box.png), đầu rồng
+  (đội / đặt), kính tím (nếu chưa có), cờ tím (nếu có cờ), khung vật phẩm, giá ủ thuốc (có từ 11p; 2 bình Thuốc Hồi máu), rương ender
+  (nếu chưa có), pháo hoa tên lửa.
+- Cánh bay (wiki; jar item/elytra.png, elytra_broken.png, entity/equipment/wings/elytra.png): mặc ở ô áo; đang ở trên không nhấn nhảy thì
+  xòe cánh lượn; hướng nhìn điều khiển hướng và góc; chúi xuống thì nhanh, ngóc lên thì chậm; ngoặt gắt mất tốc độ. Số: tốc độ tối thiểu
+  ~7.2 block/giây (ngóc 30°), mất độ cao chậm nhất ~1.5 block/giây (ngóc 12–15°), nhìn ngang đi ~10 block mỗi 1 block độ cao; ngóc > 30° thì
+  thất tốc, ~60° là rơi gây sát thương. Đâm tường: sát thương = 10 × (độ giảm vận tốc ngang, block/tick) − 3 (đâm trần không sao); đáp dốc
+  > ~50° bị sát thương rơi. Khi lượn: hộp va chạm 0.6 khối ở chân. Chạm thang thì thôi lượn. Độ bền 432, mòn 1 mỗi giây lượn, còn 1 thì
+  ngừng hoạt động (ảnh rách), không bao giờ vỡ hẳn; sửa ở đe bằng màng ma đêm (mỗi cái +108 = 25%) hoặc gộp 2 cánh. Phù phép (đe):
+  Bền vững, Sửa chữa, Lời nguyền. Pháo hoa khi đang lượn: đẩy theo hướng nhìn 33.5 block/giây trong thời gian bay của pháo hoa, không tốn
+  độ bền. CÓ pháo hoa (người dùng chọn 2026-11-23): pháo hoa tên lửa đơn giản — 1 giấy + 1–3 thuốc súng → 3 pháo hoa thời gian bay 1–3
+  (không ngôi sao / hoa văn, nổ không sát thương); dùng trên đất thì bắn lên trời nổ hạt màu; dùng khi đang lượn thì đẩy.
+- `/locate end_city`. Bản đồ `M` có nhãn thành phố, tàu và cổng End, hiện tọa độ và cho quản trị viên dịch chuyển tới khi đang ở cùng cõi.
+
+NGHIỆM THU 11d
+- /locate end_city tới thành phố purpur nhiều tháp, cầu nối, que End phát sáng, rương có đồ; một số có tàu treo với cánh bay trong khung,
+  đầu rồng ở mũi, giá ủ thuốc ở lâu đuôi.
+- Bản đồ `M` tìm thấy thành phố, tàu End và cổng. Nhấp đúp điểm tàu khi đang ở End tới được boong.
+- Sò hư không bám tường, hé vỏ, bắn đạn bay vòng theo người; trúng thì bay lên 10 giây; đánh khi vỏ đóng gần như không mất máu, tên bật ra;
+  dưới nửa máu hay dịch chuyển đi; rơi vỏ sò.
+- Chế khối / cột / bậc / tấm purpur, que End, hộp sò (phá ra không mất đồ bên trong, nhuộm màu được).
+- Mặc cánh bay, nhảy từ trên cao, nhấn Space thì lượn; nhìn xuống thì nhanh, nhìn lên thì chậm rồi thất tốc; đâm tường khi bay nhanh thì
+  mất máu; cánh mòn 1 mỗi giây, còn 1 thì không lượn được; sửa bằng màng ma đêm ở đe.
+
+#### 11e — Hơi thở rồng, thuốc đọng, tên tẩm thuốc, mọt hư không từ ngọc ender
+
+(Người dùng chọn 2026-11-23: làm hệ thống thuốc trước (11p) và làm đủ phần này — không còn tùy chọn.)
+- Hơi thở rồng (wiki): chai thủy tinh múc trong đám hơi tím của rồng (hơi thở khi đậu / đám cầu lửa) → bình hơi thở rồng; mỗi chai lấy đi
+  1 ô của vùng gây sát thương. Ủ với thuốc ném → thuốc đọng (công thức jar, đã nhập ở 11p).
+- Thuốc đọng (wiki): ném như thuốc ném; vỡ xong 1 giây mới tạo đám mây hạt màu bán kính 3, nhỏ dần về 0 trong 30 giây; ai đi vào (sau giây
+  đầu) thì nhận hiệu ứng = 1/4 thời lượng thuốc uống (thuốc tức thì: 1/2 độ mạnh), mỗi lần như vậy đám mây nhỏ đi 0.5 block (bớt 5 giây);
+  đứng trong mây có thể nhận lặp lại. Chai nước đọng: dập lửa, kẻ hư không / quỷ lửa mất 1 máu, không tạo mây.
+- Tên tẩm thuốc: 8 mũi tên + 1 thuốc đọng → 8 tên tẩm (hiệu ứng 1/8 thời lượng thuốc uống — kiểm lại wiki Tipped Arrow khi làm); bắn trúng
+  thì gây hiệu ứng (texture jar item/tipped_arrow_base / head tô màu).
+- Ném ngọc ender có tỉ lệ sinh mọt hư không — làm nếu chưa có (lấy số ở wiki Ender Pearl khi làm).
+
+NGHIỆM THU 11e
+- Đứng trong đám hơi tím của rồng, dùng chai thủy tinh múc được bình hơi thở rồng; ủ với thuốc ném ra thuốc đọng.
+- Ném thuốc đọng: đám mây màu trên mặt đất, đi vào thì có hiệu ứng (ngắn hơn uống), mây nhỏ dần rồi tan; thuốc đọng Hồi máu đứng trong
+  mây hồi nhiều lần.
+- Chế tên tẩm thuốc, bắn trúng sinh vật thì nó có hiệu ứng.
+
+LỰA CHỌN đã chốt (người dùng, 2026-11-23):
+1. Chiều cao: giữ thế giới cao 128, hạ cả Cõi Hư Không xuống (mục chiều cao ở đầu Giai đoạn 11).
+2. Thuốc: làm hệ thống pha chế đầy đủ TRƯỚC (11p); hơi thở rồng + thuốc đọng + tên tẩm ở 11e.
+3. Cánh bay: có pháo hoa tên lửa để đẩy khi lượn.
+4. Hạ rồng lần đầu / đi cổng thoát: KHÔNG có màn hình kết thúc.
+5. Thứ tự: 11a và 11b làm tách.
+6. Rồng: cơ chế đầy đủ như game gốc (4 trạng thái, hơi thở, tinh thể hồi máu, giảm sát thương trừ đầu, gọi lại bằng 4 tinh thể).
+
+LỰA CHỌN còn mở (hỏi khi bắt đầu 11p):
+P1. Mai rùa / Thuốc Bậc thầy rùa: game chưa có rùa → ★ bỏ thuốc Bậc thầy rùa tới khi có rùa (bãi biển, trứng rùa, mai rùa) — hay làm rùa
+    trong 11p.
+P2. Thuốc Gió (que gió): game chưa có gió (breeze, phòng thử thách 8g) → ★ bỏ.
+
+---
+
+### Giai đoạn 12 — Mạch đá đỏ (redstone) (người dùng yêu cầu lên kế hoạch 2026-11-26)
+
+> GHI CHÚ 2026-11-26: người dùng yêu cầu triển khai mạch đá đỏ và đã chốt cả sáu đề xuất R1–R6.
+> Chia 12a → 12b → 12c → 12d → 12e (12f tùy chọn), mỗi phần người dùng test xong mới làm phần sau.
+> Nguồn số liệu: (wiki) = minecraft.wiki bản Java (Redstone circuits, Redstone mechanics, Redstone Dust / Torch / Repeater /
+> Comparator, Piston, Observer — đọc 2026-11-26); (tk) = hiểu biết về bản Java, KIỂM LẠI ở trang wiki của món đó khi làm.
+> Thay MECHANICS mục 14 ("không làm mạch điện") — luật chi tiết ở MECHANICS mục 18.
+
+Đã có trong game (không làm lại): quặng đá đỏ + bụi đá đỏ (11p, chỉ làm nguyên liệu), nút đá / gỗ, cần gạt, tấm áp lực đá / gỗ,
+cửa sắt, cửa sập sắt (8h), TNT + châm ngòi (7b), vụ nổ (MECHANICS 16), khối nhầy + viên nhầy (11p), thạch anh Vực Lửa (10), khối đá
+phát sáng, kiện rơm, cung, cầu lửa, xô nước / dung nham, thuốc ném, kéo; rương / lò / giá ủ / vạc / mỏ neo hồi sinh / khung vật phẩm /
+thùng ủ phân / hộp sò (đọc được bằng bộ so sánh), cảm biến sculk (8h2), đường ray (chỉ trang trí ở hầm mỏ). Chưa có: cửa sập gỗ, cổng
+rào, xe goòng, khối nhạc, bánh kem, máy hát, đồng / cột thu lôi, mọi món dưới đây.
+
+Hiện trạng code cần thay: cửa sắt mở theo "nút / cần gạt / tấm đang bật trong bán kính 2 ô" (`shared/src/decor.ts` `refreshIronDoors`,
+`SWITCHES.POWER_RANGE` ở `decorConstants.ts`), gọi rải rác ở `server/src/ticker.ts` và `shared/src/blockRules.ts`; bẫy TNT kim tự tháp
+sa mạc dùng móc riêng `ticker.onPlate → explosions.trap` (7e, `server/src/realm.ts`). 12a thay cả hai bằng mạch thật (LỰA CHỌN R1) và
+kiểm lại cửa sắt + nút đá ở pháo đài (11a, `strongholdPaint.ts` / `strongholdRooms.ts`) vẫn mở được.
+
+#### Kiến trúc chung (làm ở 12a, dùng cho cả Giai đoạn 12)
+
+- Server tính toàn bộ (server là nguồn sự thật); client chỉ vẽ theo id + meta nhận được. Mỗi cõi (realm) một bộ máy đá đỏ riêng.
+- Code: `/shared/src/redstone/` (bảng thành phần, luật cấp điện, hàm tính dây — dùng chung cho công cụ thử), `/server/src/redstone/`
+  (hàng đợi hẹn giờ, lan truyền cập nhật, nối vào `ticker.ts`). Mọi con số ở `/shared/src/redstoneConstants.ts`. File < 300 dòng.
+- Thời gian: server chạy 20 tick/giây = đúng "tick game" của Minecraft; 1 tick đá đỏ = 2 tick game = 0.1 giây (wiki).
+- Mức tín hiệu 0–15 (wiki); cơ cấu chỉ cần > 0, mức không đổi cách nó chạy. Cấp mạnh / yếu: khối đặc dẫn điện (khối đục đủ ô) được cấp
+  MẠNH bởi đuốc / bộ lặp / bộ so sánh / nguồn gắn vào nó → cấp tiếp cho dây kề; chỉ bị dây cấp thì là cấp YẾU (không cấp tiếp cho dây,
+  vẫn bật cơ cấu kề). Khối không dẫn: kính, lá, bậc, tấm, khối đá đỏ, quan sát viên, pít-tông (wiki).
+- Dây (bụi đá đỏ): giảm 1 mỗi ô, tối đa 15 ô từ nguồn; cấp vào khối không giảm. Tính lại theo cả "mạng dây" một lượt (gom mạng dây nối
+  nhau, lấy nguồn ngoài, lan BFS giảm dần, chỉ ghi ô đổi mức, rồi báo cơ cấu kề MỘT lần) — không đệ quy từng ô như bản gốc để tránh bão
+  cập nhật. Kết quả mức điện như bản gốc; thứ tự cập nhật trong cùng tick là xác định (không theo vị trí như Java) — mạch dựa vào thứ tự
+  cập nhật riêng của Java (một số mạch zero-tick) có thể chạy khác; gặp thì ghi lại.
+- Cập nhật khối: đặt / phá / đổi trạng thái thành phần thì báo các ô kề (dây, đuốc: tới 2 ô theo khoảng cách taxicab — wiki); hàng đợi
+  hẹn giờ theo tick có độ ưu tiên (bộ lặp trỏ vào bộ lặp / bộ so sánh đi trước — (tk)).
+- Lưu: trạng thái nằm trong id + meta của block nên tự lưu. Hẹn giờ đang chờ KHÔNG lưu: chunk vừa tải thì quét các thành phần đá đỏ
+  trong chunk và tính lại (như `releaseSwitches` hiện tại). Không đổi định dạng file lưu.
+- Chunk chưa tải coi như không có điện; mạch chỉ chạy ở chunk đang được giữ quanh người chơi (như trồng trọt).
+- Hiệu năng / mạng: thay đổi block đã gom theo tick (`server/src/sync.ts`). Giới hạn số cập nhật đá đỏ mỗi tick mỗi cõi — LỰA CHỌN R6.
+  Client: đổi mức điện của dây / đuốc / bộ lặp không được dựng lại cả chunk mỗi 0.1 giây — vẽ các khối đá đỏ vào lưới riêng nhỏ của
+  chunk (dựng lại rẻ) hoặc gộp dựng lại tối đa vài lần mỗi giây; đuốc đá đỏ / đèn dùng id riêng cho bản sáng / tắt (ánh sáng theo id).
+- Meta 8 bit (id block 2 byte từ 11a). Dự kiến: dây bit 0–3 mức điện (hình nối tính từ ô kề lúc vẽ, như tấm kính); bộ lặp bit 0–1 hướng,
+  2–3 độ trễ, 4 đang bật, 5 bị khóa; bộ so sánh bit 0–1 hướng, 2 chế độ trừ, 3 đang bật, 4–7 mức ra; pít-tông bit 0–2 hướng (6), 3 đã đẩy;
+  quan sát viên bit 0–2 hướng, 3 đang phát; phễu bit 0–2 hướng ra, 3 bị khóa. Chốt khi làm.
+- Gỡ lỗi: bảng thông số (F3) hiện mức điện + cấp mạnh / yếu của ô đang nhìn. Công cụ thử `scripts/test-redstone.ts` (`npm run test-redstone`):
+  thế giới giả trong bộ nhớ, dựng từng mạch ở NGHIỆM THU, chạy N tick, so đầu ra — agent dùng để tự kiểm trước khi giao người dùng.
+- Texture / icon từ client.jar (thêm vào `scripts/mc-texture-map.json`): redstone_dust_dot / line0 / line1 (xám, tô đỏ theo mức), redstone_torch
+  (+ _off), redstone_block, redstone_lamp (+ _on), repeater (+ _on), comparator (+ _on), piston_top / top_sticky / side / bottom / inner,
+  observer_front / back / back_on / side / top, hopper_top / outside / inside, dispenser_front (+ _vertical), dropper_front (+ _vertical),
+  daylight_detector_top / inverted_top / side, target_top / side, tripwire_hook, tripwire, rương bẫy (entity/chest/trapped*), oak_trapdoor;
+  icon item tương ứng; giao diện gui/container/hopper.png, dispenser.png.
+
+#### 12a — Dây, đuốc, khối đá đỏ, đèn; nguồn và cơ cấu chạy bằng mạch thật
+
+- Bụi đá đỏ đặt thành dây trên mặt trên khối đặc / kính / bậc-tấm úp ngược / đá phát sáng (wiki); nối dây kề và lên / xuống 1 bậc (khối
+  dẫn điện ngay trên chỗ nối cắt đường xuống — wiki; qua khối không dẫn thì lên được, không xuống được). Dây đứng riêng mặc định hình chữ thập, cấp cả bốn phía. Có thể bấm chuột phải để đổi sang chấm chỉ cấp xuống dưới. Dây thẳng cấp theo hướng nối. Nước / dung nham tràn vào hoặc mất khối đỡ thì rơi ra bụi. Màu từ
+  đỏ sẫm (0) tới đỏ tươi (15); hạt đỏ khi có điện.
+- Đuốc đá đỏ (bụi + que): sáng 7; bật thì cấp 15 — MẠNH cho khối phía trên, yếu cho ô kề khác, không cấp cho khối nó gắn vào; tắt khi khối
+  gắn vào có điện (NOT); đổi trạng thái sau 1 tick đá đỏ (wiki). Cháy hỏng: bị buộc tắt quá 8 lần trong 60 tick game (3 giây) thì tắt hẳn,
+  bỏ qua thay đổi tới khi < 8 lần trong 60 tick gần nhất (có thể thử lại sau 160 tick — wiki); bốc khói. Không gắn dưới trần (wiki).
+- Khối đá đỏ (9 bụi ↔ 1 khối): nguồn 15 luôn bật, không dẫn điện, đẩy được bằng pít-tông (12c).
+- Đèn đá đỏ (4 bụi + khối đá phát sáng; _R_ / RGR / _R_): có điện thì sáng 15; tắt trễ 2 tick đá đỏ (tk).
+- Nguồn có sẵn chuyển sang mạch thật (cấp 15, MẠNH cho khối gắn vào, yếu cho ô kề): cần gạt; nút đá 1 giây, nút gỗ 1.5 giây (giữ số trong
+  `SWITCHES`), nút gỗ bị tên bắn trúng thì bật tới khi tên rơi (tk). Tấm áp lực: tấm đá — người chơi + sinh vật; tấm gỗ — mọi thực thể (cả
+  vật phẩm, tên); thêm tấm vàng (nhẹ: mức = số thực thể, tối đa 15) và tấm sắt (nặng: mức = ⌈số / 10⌉, tối đa 15) — mỗi loại 2 thỏi (tk).
+  Sinh vật đè tấm (hiện chỉ người chơi + vật phẩm).
+- Cơ cấu nhận điện (cấp trực tiếp, từ khối được cấp kề, hoặc dây trỏ vào): cửa sắt, cửa sập sắt, cửa gỗ (vẫn mở tay được; điện đổi trạng
+  thái khi mức đổi 0 ↔ > 0), TNT (có điện thì châm ngòi — bỏ móc `explosions.trap`, bẫy kim tự tháp chạy bằng tấm → khối → TNT như bản
+  gốc), đèn. Cửa sập gỗ + cổng rào gỗ: LỰA CHỌN R4.
+- Mạch kiểm (wiki Redstone circuits — Logic / Transmission / Clock / Memory, chỉ dùng dây + đuốc + khối): NOT, OR, NOR, AND (đuốc trước mỗi
+  đầu vào NOR), NAND, XOR, XNOR; tháp đuốc truyền dọc (số đuốc chẵn); cầu thang dây; chốt RS từ 2 NOR; đồng hồ đuốc vòng lẻ (tự cháy hỏng).
+
+NGHIỆM THU 12a
+- Chế bụi → khối đá đỏ → lại 9 bụi; chế đuốc đá đỏ, đèn đá đỏ, tấm áp lực vàng / sắt.
+- Rải dây 20 ô từ cần gạt: 15 ô đầu đỏ nhạt dần, từ ô 16 tắt; F3 hiện mức 15 → 1. Dây lên / xuống bậc; khối đặc đè lên chỗ nối cắt đường
+  xuống; dây đi lên được qua kính.
+- Cần gạt → dây → đèn sáng, gạt tắt thì đèn tắt; nút đá giữ 1 giây, nút gỗ 1.5 giây; tấm vàng: 1 người → mức 1, thả 15 vật phẩm → 15.
+- Đuốc gắn vào khối: cấp điện khối đó thì đuốc tắt. Dựng OR, NOR, AND, NAND, XOR theo wiki → bảng chân trị đúng (công cụ thử + người chơi
+  dựng lại 2–3 cổng). Chốt RS: bấm nút S thì đèn sáng và giữ, bấm R thì tắt. Đồng hồ 3 đuốc nhấp nháy rồi cháy hỏng, có khói.
+- Cửa sắt chỉ mở khi điện tới thật (theo R1); cửa sắt + nút ở pháo đài vẫn mở. TNT nối cần gạt thì nổ; bẫy kim tự tháp vẫn nổ khi giẫm tấm.
+  Thoát game rồi vào lại: đèn / cửa / đuốc đúng trạng thái.
+- Một đồng hồ đuốc chạy liên tục bên cạnh không làm giật hình / trễ mạng thấy rõ.
+
+#### 12b — Bộ lặp, bộ so sánh
+
+- Bộ lặp (2 đuốc đá đỏ + bụi + 3 đá; T R T / S S S): đầu vào phía sau → ra 15 phía trước (cấp MẠNH khối trước); độ trễ 1–4 tick đá đỏ
+  (chuột phải xoay vòng, bắt đầu 1); xung bật ngắn hơn độ trễ bị kéo dài bằng độ trễ, xung tắt ngắn hơn bị bỏ (wiki); một chiều. Khóa: bộ
+  lặp / bộ so sánh đang bật trỏ vào cạnh thì khóa — giữ nguyên đầu ra, bỏ qua đầu vào (thanh chắn hiện trên mặt). Đặt được trên khối đặc,
+  tấm / bậc úp ngược, kính, lò (wiki).
+- Bộ so sánh (3 đuốc + thạch anh + 3 đá; _T_ / TQT / SSS): trễ 1 tick đá đỏ; chuột phải đổi chế độ (đèn trước sáng = trừ). So sánh: ra =
+  sau nếu cả hai cạnh ≤ sau, ngược lại 0; Trừ: ra = max(sau − max(trái, phải), 0) (wiki). Cạnh chỉ nhận từ dây, bộ lặp, bộ so sánh, khối
+  đá đỏ (wiki: "chỉ từ nguồn cấp mạnh" — kiểm lại khi làm). Đầu ra giữ mức (không về 15 như bộ lặp).
+- Đọc khối phía sau (trực tiếp hoặc qua 1 khối dẫn điện, trừ khi khối đó được cấp 15 — wiki): khối chứa rỗng = 0; ngược lại ⌊1 + (tổng
+  độ đầy các ô ÷ số ô) × 14⌋, độ đầy ô = số món ÷ chồng tối đa (wiki). Áp dụng: rương (cả rương đôi), lò nung, giá ủ, hộp sò, phễu / máy
+  phân phát / máy thả / rương bẫy (12d). Khối khác (wiki): vạc 0–3, thùng ủ phân 0–8, mỏ neo hồi sinh (0 / 3 / 7 / 11 / 15), khung vật
+  phẩm (rỗng 0, có đồ 1–8 theo góc xoay). Khối chứa đổi đồ → báo bộ so sánh trong 2 ô ngang (wiki).
+- Mạch kiểm (wiki): đồng hồ bộ lặp (vòng bộ lặp + đuốc kích), đồng hồ bộ so sánh (trừ — tự giảm mức), kéo dài xung, rút ngắn xung, bắt
+  cạnh lên / xuống / hai cạnh, khóa D (bộ lặp khóa), T flip-flop bằng bộ so sánh, bộ đếm / chia xung, bộ dò độ dài xung, đường dây dài
+  > 15 ô có bộ lặp.
+
+NGHIỆM THU 12b
+- Chế + đặt bộ lặp, chuột phải đổi 1–4 vạch; dây 40 ô có bộ lặp mỗi 15 ô vẫn tới đèn cuối; bộ lặp chỉ truyền một chiều.
+- Bộ lặp 4 vạch: bấm nút → đèn sáng trễ 0.4 giây. Bộ lặp bị bộ lặp khác khóa: đổi đầu vào không đổi đầu ra.
+- Bộ so sánh: chế độ so sánh / trừ đúng công thức với các mức thử (công cụ thử + F3); rương: 1 món → 1, đầy 27 chồng → 15; lò có đồ ra mức
+  đúng; vạc theo mực nước; xoay khung vật phẩm thì mức đổi.
+- Đồng hồ bộ lặp nhấp nháy đều, không cháy hỏng; kéo dài xung (nút → đèn sáng lâu hơn); bắt cạnh lên chỉ nháy khi gạt bật; T flip-flop:
+  mỗi lần bấm nút đèn đổi trạng thái.
+
+#### 12c — Pít-tông, pít-tông dính, khối nhầy, quan sát viên
+
+- Pít-tông (3 ván + 4 đá cuội + thỏi sắt + bụi; PPP / CIC / CRC), pít-tông dính (viên nhầy + pít-tông): đặt quay về hướng người nhìn (6
+  hướng); có điện ở bất cứ mặt nào trừ mặt đầu → đẩy. Bắt đầu trễ 0–1 tick game, đẩy / rút mất 2 tick game (wiki); khối đang di chuyển
+  trượt mượt trên client trong lúc đó.
+- Đẩy tối đa 12 khối; không đẩy nếu có khối thứ 13, ra ngoài độ cao thế giới, hoặc gặp khối không đẩy được (wiki — bản game: đá nền, đá
+  vỏ chai, đá vỏ chai khóc, bàn phù phép, rương ender, đá mài, đá nam châm, mỏ neo hồi sinh, lồng sinh quái, cổng Vực Lửa / End, khung cổng
+  End, cổng dịch chuyển, cảm biến sculk / sculk gào / xúc tác sculk, pít-tông đang đẩy + đầu pít-tông). Khối có đồ (rương, lò, giá ủ, phễu...)
+  không đẩy được (tk); khối "vỡ khi bị đẩy" (đuốc, hoa, dây, cửa, lá... — kiểm danh sách wiki Piston) rơi thành đồ.
+- Pít-tông dính rút thì kéo khối trước đầu theo (không kéo khối không đẩy được). Khối nhầy dính các khối kề (không chéo) và kéo / đẩy theo;
+  một khối dính không đẩy được thì pít-tông không đẩy (wiki). Khối mật ong: LỰA CHỌN R5.
+- Đẩy thực thể: người chơi, sinh vật, vật phẩm trong đường đi bị đẩy theo (server dịch chuyển, dự đoán phía client chấp nhận — nối
+  `server/src/movement.ts`); đứng trên khối nhầy bị đẩy lên thì bật cao.
+- Kích hoạt từ ô phía trên (quasi-connectivity, chỉ Java): LỰA CHỌN R2.
+- Quan sát viên (6 đá cuội + 2 bụi + thạch anh; CCC / RRQ / CCC): mặt "mắt" thấy khối phía trước đổi (đặt / phá / đổi trạng thái — cây lớn,
+  cửa mở, dây đổi mức...) thì mặt sau phát xung MẠNH 15 trong 1 tick đá đỏ (wiki); không dẫn điện, không cắt dây; bị pít-tông đẩy thì phát xung.
+- Pít-tông phát rung động cho sculk (đẩy 10 block_activate, rút 9 block_deactivate — sửa theo client.jar 2026-11-27), nối 8h2.
+- Mạch kiểm (wiki — Piston circuits, Clock, Misc): cửa pít-tông 2×2, cầu ẩn, đồng hồ quan sát viên (2 quan sát viên nhìn nhau; quan sát
+  viên nhìn pít-tông), BUD bằng quan sát viên, T flip-flop bằng pít-tông dính, máy bay khối nhầy + quan sát viên, trang trại mía tự động.
+
+NGHIỆM THU 12c
+- Pít-tông đẩy 12 khối được, 13 thì không; không đẩy được đá vỏ chai / đá nền; đẩy đuốc / hoa thì chúng rơi đồ.
+- Pít-tông dính kéo khối về; khối nhầy kéo cả mảng; máy bay nhầy + quan sát viên bay đi và dừng ở khối không đẩy được.
+- Cửa pít-tông 2×2 mở / đóng bằng nút; người đứng trước pít-tông bị đẩy lùi, không kẹt trong tường; đứng trên khối nhầy bị đẩy thì bật lên.
+- Quan sát viên phát xung khi khối trước nó đổi (mía lớn → pít-tông chặt mía); 2 quan sát viên nhìn nhau thành đồng hồ nhanh.
+- Chơi nhiều người: người thứ hai thấy pít-tông / khối trượt mượt, không nhảy giật.
+
+#### 12d — Phễu, máy phân phát, máy thả, rương bẫy
+
+- Phễu (5 thỏi sắt + rương; I_I / ICI / _I_): 5 ô; hướng ra xuống, hoặc vào cạnh khối được bấm khi đặt; mỗi 8 tick game (0.4 giây) đẩy 1 món
+  vào khối chứa phía ra và hút 1 món từ khối chứa phía trên; hút vật phẩm rơi ngay trên; có điện thì khóa (ngừng) (wiki Hopper — kiểm số khi
+  làm). Với lò: từ trên → ô nguyên liệu, từ cạnh → nhiên liệu, phễu dưới lò lấy thành phẩm; giá ủ tương tự (tk). Giao diện 5 ô.
+- Máy phân phát (7 đá cuội + cung + bụi; CCC / CBC / CRC) và máy thả (7 đá cuội + bụi; CCC / C_C / CRC): 9 ô; 6 hướng; khi tín hiệu từ 0
+  lên > 0 thì sau 4 tick game lấy ngẫu nhiên 1 ô có đồ (tk). Máy thả: nhả món ra (hoặc đẩy vào khối chứa phía trước). Máy phân phát dùng
+  món: tên → bắn tên; cầu lửa → bắn; thuốc ném → ném; xô nước / dung nham → đổ (xô rỗng múc lại); TNT → TNT đang cháy ngòi; bật lửa → châm
+  lửa; bột xương → bón; giáp → mặc cho người đứng trước; món khác → nhả như máy thả. Đối chiếu danh sách ở wiki Dispenser, bỏ món chưa có.
+- Rương bẫy (rương + móc bẫy dây): như rương; có người mở thì phát điện = số người đang mở (tối đa 15), cấp MẠNH khối bên dưới (tk).
+- Mạch kiểm (wiki): đồng hồ phễu (2 phễu đẩy qua lại + bộ so sánh), máy phân loại đồ (phễu + bộ so sánh + đuốc), lò nung tự động, máy bắn
+  tên theo đồng hồ, khóa mã bằng khung vật phẩm (bộ so sánh đọc góc xoay).
+
+> GHI CHÚ khi làm 12d (2026-11-28): số lấy từ client.jar bằng javap — HopperBlockEntity.MOVE_ITEM_SPEED 8, HOPPER_CONTAINER_SIZE 5,
+> DispenserBlock.TRIGGER_DURATION 4, TrappedChestBlock (mức = số người mở, cấp mạnh xuống dưới), danh sách DispenseItemBehavior.
+> Rương bẫy = rương thường thêm bit TRAPPED (dùng lại rương đôi, giao diện, lưu, bộ so sánh); số người mở lưu 3 bit nên tối đa mức 7.
+> Móc bẫy dây thêm trước dưới dạng vật phẩm (chỉ để chế rương bẫy), đặt được ở 12e. Thùng ủ phân chưa nối phễu; pháo hoa, mọt, xe
+> goòng, thuyền... trong máy phân phát thì nhả ra như máy thả. Sửa kèm (lỗi từ 12a): khối dẫn điện chỉ nhận tín hiệu trực tiếp như
+> Level.getDirectSignalTo — khối đá đỏ, mặt bên đuốc, cần gạt / nút không gắn vào khối thì không cấp điện cho khối đó.
+
+NGHIỆM THU 12d
+- Phễu dưới rương chuyển đồ sang rương dưới ~2.5 món / giây; cấp điện thì phễu dừng; phễu hút đồ rơi phía trên; phễu nạp lò từ trên và từ
+  cạnh, phễu dưới lò lấy thành phẩm.
+- Máy phân phát nối nút: bắn tên, ném thuốc ném, đổ / múc nước, châm TNT, bón cây; máy thả nhả món; mỗi lần bấm chỉ dùng 1 món.
+- Mở rương bẫy thì đèn bên dưới sáng. Đồng hồ phễu chạy đều; máy phân loại tách đúng 1 loại món vào rương riêng.
+
+#### 12e — Cảm biến và nguồn còn lại
+
+- Cảm biến ánh sáng ngày (3 kính + 3 thạch anh + 3 tấm gỗ; GGG / QQQ / WWW): mức ra theo ánh sáng trời tại ô và giờ trong ngày, 0 ban đêm /
+  dưới mái; chuột phải đảo chiều (công thức chính xác: wiki Daylight Detector — dùng `dayTime.ts` + ánh sáng trời có sẵn).
+- Khối mục tiêu (4 bụi + kiện rơm; _R_ / RHR / _R_): bị đạn trúng (tên, thuốc ném, cầu lửa... món có trong game) thì phát 1–15 theo độ gần
+  tâm mặt trúng; tên giữ 20 tick game, đạn khác 8 tick (tk); dây luôn nối vào khối mục tiêu.
+- Móc bẫy dây (thỏi sắt + que + ván → 2) + dây (đặt sợi chỉ): 2 móc quay vào nhau cách ≤ 40 ô nối bằng dây liền; thực thể chạm dây → cả hai
+  móc phát 15 (MẠNH cho khối gắn), giữ tới khi rời dây + 10 tick game (tk); cắt dây bằng kéo thì không kích, phá thường thì kích một lần.
+- Cảm biến sculk (đã có 8h2) phát điện khi nhận rung động: mức theo khoảng cách nguồn rung (wiki Sculk Sensor), giữ ~40 tick game; bộ so
+  sánh đọc "tần số" rung động (1–15). Nối vào máy đá đỏ, không đổi phần rung động đã làm.
+- Khối nhạc: LỰA CHỌN R3.
+- Mạch kiểm (wiki): đèn đường tự bật ban đêm, bẫy dây bắn tên (móc bẫy dây + máy phân phát), bia tập bắn (khối mục tiêu + đèn), cửa mở khi
+  nghe tiếng bước chân (cảm biến sculk + pít-tông).
+
+NGHIỆM THU 12e
+- Cảm biến ánh sáng ngày: mức tăng dần buổi sáng, cao nhất trưa, 0 ban đêm; đảo chiều thì ngược lại; đèn đường tự sáng khi trời tối.
+- Bắn tên vào giữa khối mục tiêu → 15, gần rìa → mức thấp; đèn sáng ~1 giây.
+- Bẫy dây giữa 2 móc: đi qua thì máy phân phát bắn tên; cắt dây bằng kéo không kích.
+- Đi gần cảm biến sculk thì đèn nối với nó sáng; đi rón rén (Shift) thì không.
+
+#### 12f — (Tùy chọn, hỏi sau 12e) Xe goòng và đường ray điện
+
+- Xe goòng (thực thể cưỡi được, chạy trên đường ray có sẵn), đường ray điện (đẩy / phanh theo điện), đường ray dò (phát điện khi xe đi qua;
+  bộ so sánh đọc xe có đồ), đường ray kích hoạt; xe chở rương / phễu / TNT. Là một hệ thống thực thể + vật lý riêng — chỉ làm khi người
+  dùng yêu cầu; số liệu lấy ở wiki Minecart / Powered Rail khi làm.
+
+LỰA CHỌN (người dùng chốt toàn bộ phương án ★ ngày 2026-11-26):
+R1. Luật cũ "cửa sắt mở khi có nút / cần gạt trong bán kính 2 ô": ★ bỏ, theo đúng game gốc (điện phải tới cửa qua khối kề / dây / khối dẫn).
+    Dữ liệu thế giới không đổi, nhưng cửa sắt người chơi đã xây với nút cách xa sẽ thôi mở (phải dời nút / nối dây) — hay giữ luật cũ song song.
+R2. Kích hoạt từ ô phía trên (quasi-connectivity) cho pít-tông / máy phân phát / máy thả: ★ có như Java (nhiều mạch wiki — BUD, cửa pít-tông
+    — dựa vào nó) — hay không (dễ hiểu hơn, giống Bedrock).
+R3. Khối nhạc: người dùng đã chọn không âm thanh → ★ bỏ — hay làm chỉ hạt nốt nhạc + tín hiệu (không tiếng).
+R4. Cửa sập gỗ + cổng rào gỗ (chưa có, hay dùng trong mạch cửa): ★ làm trong 12a — hay bỏ.
+R5. Khối mật ong (cần ong / tổ ong — chưa có): ★ bỏ, chỉ khối nhầy — hay làm ong.
+R6. Giới hạn hiệu năng: ★ tối đa 20 000 cập nhật đá đỏ mỗi tick mỗi cõi (vượt thì dời sang tick sau, log cảnh báo) — hay không giới hạn.

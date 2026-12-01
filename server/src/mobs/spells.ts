@@ -50,8 +50,8 @@ export class Spells {
     const bx = Math.floor(x), bz = Math.floor(z);
     for (let y = Math.floor(hi); y >= Math.floor(lo) - 1; y--) {
       const below = this.h.cell(bx, y - 1, bz);
-      if (below < 0 || !isFullSolid(below & 255)) continue;
-      const here = this.h.cell(bx, y, bz) & 255;
+      if (below < 0 || !isFullSolid(below & 0xffff)) continue;
+      const here = this.h.cell(bx, y, bz) & 0xffff;
       const fy = here && isFullSolid(here) ? y + 1 : y;
       this.fangs.push({ x, y: fy, z, ticks: delay + FANGS.BITE_TICKS, owner: m });
       // client vẽ hàm nanh: mọc lên sau `delay` tick, cắn, rồi lặn xuống (hướng theo hàng / vòng)

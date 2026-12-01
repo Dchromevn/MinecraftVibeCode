@@ -2,7 +2,7 @@
 // bộ xương giữ khoảng cách bắn tên, động vật đi lang thang / chạy khi bị đánh / đi theo người cầm đồ ăn / phối giống.
 // Mỗi tick đặt vận tốc mong muốn (m.move) để Mobs chạy vật lý.
 import {
-  ANIMALS, BREED, MOB_AI, PLAYER, lineBlocked, mobReach, type CellReader, type MobMove, type Rng,
+  ANIMALS, BREED, EFFECTS, MOB_AI, PLAYER, lineBlocked, mobReach, type CellReader, type MobMove, type Rng,
 } from "../../../shared/src/index.js";
 import type { ServerPlayer } from "../player.js";
 import type { Mob, PathNode } from "./mob.js";
@@ -15,6 +15,7 @@ import { SpellBrains, type SpellCtx } from "./brainSpell.js";
 import { NetherBrains, type NetherCtx } from "./brainNether.js";
 import type { PiglinCtx } from "./brainPiglin.js";
 import { isZombie } from "./villagers.js";
+import { fxMove } from "./mobEffects.js";
 
 export interface BrainCtx extends SpecialCtx, AnimalCtx, VillageCtx, IllagerCtx, SpellCtx, NetherCtx, PiglinCtx {
   cell: CellReader;
@@ -97,7 +98,7 @@ export class Brain {
     // đi theo đường: nhảy khi ô kế cao hơn hoặc đụng tường; kẹt lâu thì bỏ đường
     if (m.jumpNext || (m.body.collidedH && m.body.onGround && (mv.vx || mv.vz))) mv.jump = true;
     m.jumpNext = false;
-    return mv;
+    return fxMove(m, mv); // (11p) Tốc độ / Chậm
   }
 
   // ---------- quái ----------
@@ -112,7 +113,7 @@ export class Brain {
     if (m.def.brain === "spider" && m.angryS <= 0 && this.daylit(m)) return; // nhện ban ngày trung lập
     let best: ServerPlayer | null = null, bd = m.def.follow;
     for (const p of ctx.players) {
-      const d = Math.hypot(p.x - m.x, p.y - m.y, p.z - m.z);
+      const d = Math.hypot(p.x - m.x, p.y - m.y, p.z - m.z) / (p.state.fxInvisS > 0 ? EFFECTS.INVIS_DETECT + EFFECTS.INVIS_ARMOR * p.inv.armor.filter(Boolean).length : 1); // (11p) Tàng hình
       if (d < bd && sees(ctx, m, p)) {
         bd = d;
         best = p;

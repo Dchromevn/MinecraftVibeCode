@@ -46,13 +46,17 @@ export const rotDir = (d: number, rot: number): number => (d + rot) & 3;
 /** Xoay dữ liệu phụ của ô theo kiểu block (hướng mặt trước, bậc, giường, thang, đuốc, cửa, nút). */
 export function rotateCell(cell: number, rot: number): number {
   if (!(rot & 3)) return cell;
-  const id = cell & 255, m = cell >> 8, kind = BLOCKS[id]?.meta;
+  const id = cell & 0xffff, m = cell >> 16, kind = BLOCKS[id]?.meta;
   let nm = m;
   switch (kind) {
-    case "facing": case "chest": case "stairs": case "bed": case "ladder": case "door":
+    case "piston": case "piston_head": case "observer":
+      if ((m & 7) < 4) nm = (m & ~7) | rotDir(m & 7, rot);
+      break;
+    case "repeater": case "comparator": case "frame_rotation":
+    case "facing": case "chest": case "stairs": case "bed": case "ladder": case "door": case "trapdoor":
       nm = (m & ~3) | rotDir(m & 3, rot);
       break;
-    case "torch":
+    case "torch": case "end_rod":
       if (m >= 1 && m <= 4) nm = rotDir(m - 1, rot) + 1;
       break;
     case "switch":
@@ -60,17 +64,21 @@ export function rotateCell(cell: number, rot: number): number {
       break;
     default: break;
   }
-  return id | (nm << 8);
+  return id | (nm << 16);
 }
 
 /** (8c) Lật dữ liệu phụ của ô theo trục (1: Nam ↔ Bắc, 2: Tây ↔ Đông); bậc đổi góc trái ↔ phải, cửa đổi bản lề. */
 export function mirrorCell(cell: number, mir: number): number {
   if (!mir) return cell;
-  const id = cell & 255, m = cell >> 8, kind = BLOCKS[id]?.meta;
+  const id = cell & 0xffff, m = cell >> 16, kind = BLOCKS[id]?.meta;
   const flip = (d: number): number => (mir === 1 ? (d === 0 ? 2 : d === 2 ? 0 : d) : d === 1 ? 3 : d === 3 ? 1 : d);
   let nm = m;
   switch (kind) {
-    case "facing": case "chest": case "bed": case "ladder":
+    case "piston": case "piston_head": case "observer":
+      if ((m & 7) < 4) nm = (m & ~7) | flip(m & 7);
+      break;
+    case "repeater": case "comparator": case "frame_rotation":
+    case "facing": case "chest": case "bed": case "ladder": case "trapdoor":
       nm = (m & ~3) | flip(m & 3);
       break;
     case "door":
@@ -81,7 +89,7 @@ export function mirrorCell(cell: number, mir: number): number {
       nm = (m & 4) | flip(m & 3) | (sw << 3);
       break;
     }
-    case "torch":
+    case "torch": case "end_rod":
       if (m >= 1 && m <= 4) nm = flip(m - 1) + 1;
       break;
     case "switch":
@@ -89,7 +97,7 @@ export function mirrorCell(cell: number, mir: number): number {
       break;
     default: break;
   }
-  return id | (nm << 8);
+  return id | (nm << 16);
 }
 
 /** (8c) Vị trí trong mẫu sau khi lật (vẫn trong hộp mẫu). */
@@ -112,7 +120,7 @@ export function pieceBox(p: Piece): { x0: number; z0: number; x1: number; z1: nu
 const fillable = (id: number): boolean => id === B.AIR || !BLOCKS[id]!.solid || BLOCKS[id]!.meta === "leaves" || id === B.WATER;
 
 /** Vẽ phần của mảnh nằm trong chunk (cx, cz). */
-export function paintPiece(p: Piece, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function paintPiece(p: Piece, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const X0 = cx * 16, Z0 = cz * 16, b = pieceBox(p);
   if (b.x1 < X0 || b.x0 > X0 + 15 || b.z1 < Z0 || b.z0 > Z0 + 15) return;
   const c = p.t.cells, pal = p.t.pal;
@@ -130,15 +138,15 @@ export function paintPiece(p: Piece, data: Uint8Array, meta: Uint8Array, cx: num
     }
     cell = rotateCell(mirrorCell(cell, p.mir ?? 0), p.rot);
     const k = blockIndex(lx, wy, lz);
-    data[k] = cell & 255;
-    meta[k] = cell >> 8;
+    data[k] = cell & 0xffff;
+    meta[k] = cell >> 16;
     // lấp móng: ô đáy đặc mà dưới là khoảng trống / nước / cây cỏ → lấp xuống tối đa FOUNDATION_MAX block
     if (y === 0 && p.fill !== undefined && cell !== 0)
       for (let d = 1, yy = wy - 1; d <= (p.fillMax ?? STRUCT.FOUNDATION_MAX) && yy >= 1; d++, yy--) {
         const j = blockIndex(lx, yy, lz);
         if (!fillable(data[j]!)) break;
-        data[j] = p.fill & 255;
-        meta[j] = p.fill >> 8;
+        data[j] = p.fill & 0xffff;
+        meta[j] = p.fill >> 16;
       }
   }
 }

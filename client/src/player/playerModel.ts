@@ -1,6 +1,7 @@
 // Mô hình nhân vật 6 phần (đầu, thân, 2 tay, 2 chân) từ skin 64x32 (entities/player.png).
 // Dùng cho hình nhân vật trong túi đồ và người chơi khác (Giai đoạn 5a).
 import * as THREE from "three";
+import { WingEquipment } from "./wingModel.js";
 import { ArmorLayer } from "./armorModel.js";
 
 const PX = 1 / 16;
@@ -41,6 +42,7 @@ export interface PlayerModel {
   rLeg: THREE.Group;
   lLeg: THREE.Group;
   armor: ArmorLayer;
+  wings: WingEquipment;
 }
 
 /** Nhân vật cao 32 điểm ảnh (2 block theo đơn vị 1/16), đứng tại gốc, mặt hướng +Z. */
@@ -61,7 +63,7 @@ export function createPlayerModel(skin: THREE.Texture): PlayerModel {
   lLeg.position.set(2 * PX, 12 * PX, 0);
   root.add(head, body, rArm, lArm, rLeg, lLeg);
   const armor = new ArmorLayer({ head, body, rArm, lArm, rLeg, lLeg });
-  return { root, head, body, rArm, lArm, rLeg, lLeg, armor };
+  return { root, head, body, rArm, lArm, rLeg, lLeg, armor, wings: new WingEquipment(body, head) };
 }
 
 /** Nạp skin người chơi (lọc điểm ảnh rõ nét). */

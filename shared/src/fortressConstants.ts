@@ -35,11 +35,6 @@ export const BLAZE = {
   SNOWBALL_DAMAGE: 3, // bóng tuyết trúng quỷ lửa
 } as const;
 
-export const WITHER_SKELETON = {
-  WITHER_S: 10, // đánh trúng: Héo I 10 giây
-  SKULL_CHANCE: 0.025, // sọ (chỉ khi người chơi giết; Cướp bóc +1% mỗi cấp)
-} as const;
-
 /** Hiệu ứng Héo: mất 1 máu mỗi 2 giây (cấp II: 1 giây), có thể chết; tim đen. */
 export const WITHER_FX = { INTERVAL_S: [2, 1] as const } as const;
 

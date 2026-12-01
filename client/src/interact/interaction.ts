@@ -7,8 +7,8 @@
 // 7a: chuột phải vào sinh vật (cho ăn, tỉa lông, vắt sữa), giường (ngủ), bột xương lên cây, ném trứng.
 import * as THREE from "three";
 import {
-  B, DIGGING, HUNGER, PLAYER, SHIELD_KEY, addExhaustion, breakAt, canEat, canPlace, digRate, eat, isLiquidId, isReplaceable, itemDef,
-  isUsableBlock, mergeChest, placeCells, planPlace, playerBox, raycast, selectionBoxes,
+  B, DIGGING, HUNGER, PLAYER, SHIELD_KEY, addExhaustion, breakAt, canEat, canPlace, digRate, isLiquidId, itemDef,
+  frameInteraction, isUsableBlock, mergeChest, placeCells, planPlace, playerBox, raycast, selectionBoxes,
   type BlockAccess, type BlockId, type HeldTool, type InvAction, type Inventory, type NetHit, type RayHit, type World,
 } from "../../../shared/src/index.js";
 import type { Atlas } from "../atlas.js";
@@ -53,6 +53,7 @@ const netHit = (t: RayHit): NetHit => ({ x: t.x, y: t.y, z: t.z, nx: t.nx, ny: t
 
 export class Interaction {
   private target: RayHit | null = null;
+  get targetBlock(): RayHit | null { return this.target; }
   private left = false;
   private right = false;
   private freshRight = false; // chuột phải vừa bấm (chưa đặt khối nào trong lần giữ này)
@@ -172,7 +173,7 @@ export class Interaction {
       this.view.swing();
     };
     if (this.freshRight && this.view.useEntity(t ? t.dist : Infinity)) return once();
-    if (t && !sneaking && isUsableBlock(t.cell & 255)) {
+    if (t && (frameInteraction(t.cell, sneaking, !!held) || (!sneaking && isUsableBlock(t.cell & 0xffff)) || (t.cell & 0xffff) === B.DRAGON_EGG)) { // (11c1) trứng rồng: bấm / Shift + bấm (server xử lý)
       // như Minecraft: chỉ mở khi bấm chuột phải lần mới — giữ chuột từ lúc đặt khối thì không mở, không đặt đè lên
       if (this.freshRight) this.view.net.use(netHit(t), null, sneaking, yaw);
       return this.freshRight ? once() : undefined;
@@ -181,22 +182,22 @@ export class Interaction {
     if (isBowLike(held?.item)) return this.bow.hold(dt, this.view.inv, held!.item, this.freshRight);
     if (def?.tool?.kind === "hoe") {
       if (t) {
-        const id = t.cell & 255;
+        const id = t.cell & 0xffff;
         if ((id === B.DIRT || id === B.GRASS) && this.world.getBlock(t.x, t.y + 1, t.z) === B.AIR && this.view.canEdit(t.x, t.z))
           this.acc.setCell(t.x, t.y, t.z, B.FARMLAND, 0);
         this.view.net.use(netHit(t), null, sneaking, yaw);
       }
       return once();
     }
-    if (held?.item === "bucket") {
+    if (held?.item === "bucket" || held?.item === "glass_bottle") { // (11p) chai thủy tinh múc nước như xô
       // múc: tia nhắm cả nguồn chất lỏng
       const p = this.view.camera.position, d = this.dir;
       const src = raycast((x, y, z) => this.world.getCell(x, y, z), p.x, p.y, p.z, d.x, d.y, d.z, flying ? REACH_FLY : PLAYER.REACH, true);
-      if (src && isLiquidId(src.cell & 255)) this.view.net.use(null, { x: src.x, y: src.y, z: src.z }, sneaking, yaw);
+      if (src && isLiquidId(src.cell & 0xffff)) this.view.net.use(null, { x: src.x, y: src.y, z: src.z }, sneaking, yaw);
       return once();
     }
     if (held?.item === "flint_and_steel" || held?.item === "fire_charge" || def?.use) { // bật lửa / (10c) cầu lửa nhỏ, bột xương (lên block nhắm), trứng / bóng tuyết (ném): server làm
-      if (t || def?.use === "throw") this.view.net.use(t && def?.use !== "throw" ? netHit(t) : null, null, sneaking, yaw);
+      if (t || def?.use === "throw") this.view.net.use(t && (def?.use !== "throw" || held?.item === "ender_eye") ? netHit(t) : null, null, sneaking, yaw); // (11a) mắt ender: gửi ô nhắm (khung cổng End)
       return once();
     }
     if (def?.liquid !== undefined) {
@@ -204,7 +205,7 @@ export class Interaction {
       return once();
     }
     // cà rốt / khoai tây: chuột phải lên mặt trên đất cày thì trồng, chỗ khác thì ăn
-    const plants = def?.places !== undefined && t && (t.cell & 255) === B.FARMLAND && t.ny === 1;
+    const plants = def?.places !== undefined && t && (t.cell & 0xffff) === B.FARMLAND && t.ny === 1;
     if (def?.food && !plants) {
       if (canEat(s, def.food)) {
         this.eating += dt;
@@ -234,6 +235,14 @@ export class Interaction {
       this.crack.hide();
       return;
     }
+    if ((t.cell & 0xffff) === B.DRAGON_EGG) {
+      this.left = false;
+      this.dig = null;
+      this.crack.hide();
+      this.view.swing();
+      this.view.net.use(netHit(t), null, this.view.sneaking(), this.view.yaw());
+      return;
+    }
     if (!this.view.canEdit(t.x, t.z)) {
       this.dig = null;
       this.crack.hide();
@@ -247,7 +256,7 @@ export class Interaction {
     }
     const s = this.view.player.state;
     const tool = this.heldTool();
-    const rate = flying ? Infinity : digRate(t.cell & 255, { tool, headInWater: s.headInWater, onGround: s.onGround, aqua: !!this.view.inv.armor[0]?.ench?.aqua_affinity });
+    const rate = flying ? Infinity : digRate(t.cell & 0xffff, { tool, headInWater: s.headInWater, onGround: s.onGround, aqua: !!this.view.inv.armor[0]?.ench?.aqua_affinity });
     if (rate === 0) return;
     if (rate === Infinity) {
       // phá ngay; khi bay thì lặp lại sau 5 tick để không quét sạch một vùng
@@ -283,7 +292,7 @@ export class Interaction {
     const places = held ? itemDef(held.item)?.places : undefined;
     if (!t || places === undefined || !this.view.canEdit(t.x, t.z)) return;
     // nhắm vào cỏ cao / tuyết phủ: đặt thay luôn ô đó; tấm cùng loại: ghép thành tấm đôi
-    const cells = planPlace(places, t, this.view.yaw(), (a, b, c) => this.world.getCell(a, b, c), held ? itemDef(held.item)?.meta : undefined);
+    const cells = planPlace(places, t, this.view.yaw(), (a, b, c) => this.world.getCell(a, b, c), held ? itemDef(held.item)?.meta : undefined, this.dir.y);
     if (!cells) return;
     const box = flying ? null : playerBox(this.view.player.state);
     if (!canPlace(cells, (a, b, c) => this.world.getCell(a, b, c), box)) return;

@@ -55,3 +55,5 @@ export const CONTAINERS = {
 export const SUGAR_CANE = { GROW_AGE: 15, HEIGHT_MAX: 3, CELL: 4, CHANCE: 0.6, NATURAL: [1, 4] as readonly [number, number] };
 /** (8b2) Lưu ly: cụm 4–7 viên, 3 lần mỗi chunk, y 1–40 (đá sâu: bản đá sâu); 4–9 viên mỗi quặng. */
 export const LAPIS = { CLUSTER: [4, 7] as readonly [number, number], ATTEMPTS: 3, MAX_Y: 40, DROPS: [4, 9] as readonly [number, number] };
+/** (11p) Quặng đá đỏ: cụm 4–8, 4 lần mỗi chunk dưới y 16 (như Minecraft dưới y 15), rơi 4–5 bụi (May mắn: nhân thêm). */
+export const REDSTONE = { CLUSTER: [4, 8] as readonly [number, number], ATTEMPTS: 4, MAX_Y: 16, DROPS: [4, 5] as readonly [number, number] };

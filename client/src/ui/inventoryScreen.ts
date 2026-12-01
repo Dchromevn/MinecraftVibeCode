@@ -11,8 +11,9 @@ import { STR } from "../strings.js";
 import { PlayerPreview } from "./playerPreview.js";
 import { RecipeBook } from "./recipeBook.js";
 import { renderSlot } from "./survivalHud.js";
+import { iconUrl, itemName } from "./itemIcons.js";
 
-export type ScreenMode = "inventory" | "workbench" | "chest" | "furnace" | "enchant" | "anvil" | "grindstone" | "smithing";
+export type ScreenMode = "inventory" | "workbench" | "chest" | "furnace" | "enchant" | "anvil" | "grindstone" | "smithing" | "brewing";
 
 /** Khi mở rương / lò: tiêu đề, số ô, lò (để vẽ thanh lửa / tiến độ), việc cần làm khi đóng. */
 export interface ContainerOpts {
@@ -85,7 +86,7 @@ export class InventoryScreen {
     for (let i = 0; i < 9; i++) hot.appendChild(this.slot("main", i));
     panel.append(this.top, this.bagLabel, bag, hot);
     const wrap = div("wrap");
-    wrap.append(this.book.el, panel);
+    wrap.append(panel, this.book.el); // sổ công thức bên phải như bản gốc
     this.root.append(wrap);
     document.body.append(this.root, this.cursorEl);
     this.root.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -111,6 +112,7 @@ export class InventoryScreen {
       e.preventDefault();
       e.stopPropagation();
       const button = e.button === 2 ? "right" : "left";
+      if (area === "craft") this.book.clearGhost(); // đặt / lấy đồ ở lưới: bỏ gợi ý của sổ công thức
       if (e.detail === 2 && button === "left" && this.inv.cursor) this.act({ t: "collect" });
       else if (e.shiftKey || !this.inv.cursor) {
         this.act({ t: "click", area, i, button, shift: e.shiftKey });
@@ -176,7 +178,7 @@ export class InventoryScreen {
   }
 
   /** Mở rương / lò nung (ô của nó đã gắn vào inv.ext trước khi gọi). */
-  showContainer(mode: "chest" | "furnace" | "enchant" | "anvil" | "grindstone" | "smithing", o: ContainerOpts): void {
+  showContainer(mode: "chest" | "furnace" | "enchant" | "anvil" | "grindstone" | "smithing" | "brewing", o: ContainerOpts): void {
     this.mode = mode;
     for (let k = this.slotEls.length - 1; k >= 0; k--) if (this.slotEls[k]!.area === "ext") this.slotEls.splice(k, 1);
     const slot = (i: number): HTMLDivElement => this.slot("ext", i);
@@ -208,6 +210,9 @@ export class InventoryScreen {
       this.top.append(this.armorCol, this.preview.canvas, this.craftBox, side);
     } else this.top.append(this.bookBtn, this.craftBox);
     this.bagLabel.style.display = mode === "workbench" ? "" : "none";
+    this.book.clearGhost();
+    if (mode === "workbench") this.book.show(true, false); // mở bàn chế tạo: luôn hiện sổ công thức
+    else this.book.show(this.book.remembered(), false);
     this.root.className = mode;
     this.open = true;
     this.root.style.display = "flex";
@@ -218,6 +223,7 @@ export class InventoryScreen {
     if (!this.open) return;
     this.open = false;
     this.drag = null;
+    this.book.clearGhost();
     this.root.style.display = "none";
     this.act({ t: "close" }); // trả con trỏ + lưới chế tạo về túi; server đóng rương / lò
     if (this.containerClose) {
@@ -227,6 +233,23 @@ export class InventoryScreen {
     }
     this.refresh();
     this.onClose();
+  }
+
+  /** Gợi ý của sổ công thức trên lưới: hình mờ nguyên liệu, nền trắng nếu đã có, đỏ nếu thiếu; ô kết quả hình mờ thành phẩm. */
+  private drawGhost(g: RecipeBook["ghost"]): void {
+    const key = g ? `${g.recipe.id}|${g.cells.map(c => +c.have).join("")}` : "";
+    if (this.gridEl.dataset.ghost === key) return;
+    this.gridEl.dataset.ghost = key;
+    for (const s of this.slotEls) if (s.area === "craft") {
+      s.el.querySelector(".ghost")?.remove();
+      s.el.classList.remove("gok", "gno");
+      const c = g?.cells.find(x => x.i === s.i);
+      if (!c) continue;
+      s.el.classList.add(c.have ? "gok" : "gno");
+      s.el.appendChild(Object.assign(document.createElement("img"), { className: "ghost", src: iconUrl(c.item), title: itemName(c.item) }));
+    }
+    this.resultEl.querySelector(".ghost")?.remove();
+    if (g) this.resultEl.appendChild(Object.assign(document.createElement("img"), { className: "ghost", src: iconUrl(g.recipe.out.item) }));
   }
 
   /** Vẽ lại các ô, ô kết quả, sổ công thức, hình nhân vật (gọi mỗi khung khi đang mở). */
@@ -239,8 +262,9 @@ export class InventoryScreen {
     renderSlot(this.cursorEl, this.inv.cursor);
     this.cursorEl.style.display = this.inv.cursor && this.open ? "" : "none";
     if (!this.open) return;
-    const r = gridResult(this.inv);
+    const r = gridResult(this.inv), ghost = this.book.ghost;
     renderSlot(this.resultEl, r ? { item: r.out.item, count: r.out.count, damage: 0 } : null);
+    this.drawGhost(ghost);
     this.book.refresh();
     if (this.mode === "inventory") this.preview.render(this.inv.armor.map((s) => s?.item ?? null));
     this.container?.update();

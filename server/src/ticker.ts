@@ -1,13 +1,15 @@
 // Tick thế giới trên server (20 lần / giây): random tick quanh người chơi, chất lỏng chảy, lò nung,
 // cát / sỏi rơi, giẫm đất cày. Chuyển từ client (Giai đoạn 4b–4c) lên server ở Giai đoạn 5a.
 import {
-  B, CROPS, FIRE, LIQUIDS, LiquidSim, NET, PLAYER, RANDOM_TICK, SWITCHES, applyBoneMeal, blockDrops, createFalling, furnaceLit, isButton, isFarmPlant,
-  isPlate,
-  eternalFire, randomTick, refreshIronDoors, settle, switchMeta, switchFace, switchOn,
+  B, CROPS, FIRE, LIQUIDS, LiquidSim, NET, RANDOM_TICK, applyBoneMeal, blockDrops, createFalling, furnaceLit, isFarmPlant,
+  COMPOST, eternalFire, randomTick, settle, type CircuitPos,
   stepFalling, type BlockAccess, type BlockEntities, type Dropped, type FallingBlock, type Rng, type TickWorld,
 } from "../../shared/src/index.js";
 import type { ServerItems } from "./serverItems.js";
 import type { ServerWorld } from "./serverWorld.js";
+import { RedstoneEngine } from "./redstone/engine.js";
+import { RedstoneControls } from "./redstone/controls.js";
+import { Composting } from "./composting.js";
 
 const SECTIONS = 8;
 const DT = 1 / NET.SERVER_TICK_RATE;
@@ -19,12 +21,11 @@ export class ServerTicker {
   readonly acc: BlockAccess;
   private readonly tw: TickWorld;
   private readonly falling: FallingBlock[] = [];
-  /** Hẹn giờ (Giai đoạn 4f): lửa tự tắt, nút tự nhả. at = số tick. */
-  private readonly timers: { at: number; kind: "fire" | "button"; x: number; y: number; z: number }[] = [];
+  private readonly timers: { at: number; x: number; y: number; z: number }[] = [];
   private tickNo = 0;
-  /** Tấm áp lực đang bị đè: khóa ô → tick sẽ tắt nếu không còn gì đè. */
-  private readonly plates = new Map<string, { x: number; y: number; z: number; until: number }>();
-  /** (7e) Tấm áp lực vừa bật (bẫy TNT của kim tự tháp sa mạc). */
+  readonly redstone: RedstoneEngine;
+  readonly controls: RedstoneControls;
+  readonly composting: Composting;
   onPlate: (x: number, y: number, z: number) => void = () => undefined;
 
   constructor(
@@ -34,6 +35,8 @@ export class ServerTicker {
     private readonly rng: Rng,
     /** Cát / sỏi bắt đầu rơi (để client vẽ). */
     private readonly onFall: (x: number, y: number, z: number, cell: number) => void,
+    /** (11b) Cõi: lửa trên đá nền ở Cõi Hư Không cháy mãi. */
+    private readonly dim = 0,
   ) {
     const drop = (id: number, meta: number, x: number, y: number, z: number): void => {
       for (const s of blockDrops(id, meta, null, rng, true)) items.pop(s, x, y, z);
@@ -45,42 +48,38 @@ export class ServerTicker {
         if (w.setCell(x, y, z, id, meta)) this.liquids.notify(x, y, z);
       },
     };
-    this.tw = { ...this.acc, light: (x, y, z) => w.lightAt(x, y, z), drop };
+    this.redstone = new RedstoneEngine(this.acc);
+    this.composting = new Composting(this.acc, items, rng);
+    this.controls = new RedstoneControls(this.acc);
+    this.controls.onPlate = (x, y, z) => this.onPlate(x, y, z);
+    this.tw = { ...this.acc, light: (x, y, z) => w.lightAt(x, y, z), drop, dim };
   }
 
   /** Bắt đầu rơi (block đã gỡ khỏi thế giới) — dùng làm startFalling cho breakAt / placeCells / settle. */
   readonly startFalling = (x: number, y: number, z: number, id: number, meta: number): void => {
     this.falling.push(createFalling(x, y, z, id, meta));
-    this.onFall(x, y, z, id | (meta << 8));
+    this.onFall(x, y, z, id | (meta << 16));
   };
 
   /** Block rơi ra (phá, mất chỗ bám): tạo vật phẩm. */
-  spawnDrops(list: Dropped[], tool: Parameters<typeof blockDrops>[2]): void {
-    for (const d of list)
+  spawnDrops(list: Dropped[], tool: Parameters<typeof blockDrops>[2], dropFrameContents = true): void {
+    for (const d of list) {
+      if (dropFrameContents && d.forced && (d.id === B.ITEM_FRAME || d.id === B.WING_DISPLAY))
+        for (const s of this.entities.remove(d.x, d.y, d.z, d.id)) this.items.pop(s, d.x, d.y, d.z);
       for (const s of blockDrops(d.id, d.meta, d.forced ? null : tool, this.rng, d.forced)) this.items.pop(s, d.x, d.y, d.z);
+    }
   }
 
   /** Người chơi rơi xuống đất cày từ độ cao fall: xác suất (fall − 0.5) thành đất. */
   trample(x: number, y: number, z: number, fall: number): void {
-    if (fall <= CROPS.TRAMPLE_MIN_FALL || (this.w.getCell(x, y, z) & 255) !== B.FARMLAND) return;
+    if (fall <= CROPS.TRAMPLE_MIN_FALL || (this.w.getCell(x, y, z) & 0xffff) !== B.FARMLAND) return;
     if (this.rng() >= fall - CROPS.TRAMPLE_MIN_FALL) return;
     const above = this.w.getCell(x, y + 1, z);
-    if (isFarmPlant(above & 255)) {
-      this.tw.drop(above & 255, above >> 8, x, y + 1, z);
+    if (isFarmPlant(above & 0xffff)) {
+      this.tw.drop(above & 0xffff, above >> 16, x, y + 1, z);
       this.acc.setCell(x, y + 1, z, B.AIR, 0);
     }
     this.acc.setCell(x, y, z, B.DIRT, 0);
-  }
-
-  /** Chunk vừa tải (có thể từ file lưu): nút / tấm áp lực còn "đang bật" thì nhả ra (hẹn giờ không được lưu). */
-  private releaseSwitches(cx: number, cz: number, data: Uint8Array, meta: Uint8Array): void {
-    for (let i = 0; i < data.length; i++) {
-      const id = data[i]!;
-      if ((!isButton(id) && !isPlate(id)) || !switchOn(meta[i]!)) continue;
-      const x = cx * 16 + (i & 15), y = i >> 8, z = cz * 16 + ((i >> 4) & 15);
-      this.acc.setCell(x, y, z, id, switchMeta(switchFace(meta[i]!), false));
-      refreshIronDoors((a, b, d) => this.w.getCell(a, b, d), this.acc.setCell, x, y, z);
-    }
   }
 
   /** (7a) Bột xương lên ô (x, y, z); true nếu có tác dụng. */
@@ -91,52 +90,16 @@ export class ServerTicker {
   /** Lửa vừa đốt: tự tắt sau FIRE.MIN_S..MAX_S giây. */
   scheduleFire(x: number, y: number, z: number): void {
     const s = FIRE.MIN_S + this.rng() * (FIRE.MAX_S - FIRE.MIN_S);
-    this.timers.push({ at: this.tickNo + Math.round(s / DT), kind: "fire", x, y, z });
+    this.timers.push({ at: this.tickNo + Math.round(s / DT), x, y, z });
   }
 
-  /** Bấm nút / gạt cần ở (x, y, z): nút bật rồi tự nhả, cần gạt đổi trạng thái; cửa sắt quanh đó cập nhật. */
-  pressSwitch(x: number, y: number, z: number): void {
-    const c = this.w.getCell(x, y, z), id = c & 255, m = c >> 8;
-    if (isButton(id)) {
-      if (switchOn(m)) return;
-      this.acc.setCell(x, y, z, id, switchMeta(switchFace(m), true));
-      const s = id === B.STONE_BUTTON ? SWITCHES.STONE_BUTTON_S : SWITCHES.WOOD_BUTTON_S;
-      this.timers.push({ at: this.tickNo + Math.round(s / DT), kind: "button", x, y, z });
-    } else this.acc.setCell(x, y, z, id, switchMeta(switchFace(m), !switchOn(m)));
-    refreshIronDoors((a, b, d) => this.w.getCell(a, b, d), this.acc.setCell, x, y, z);
-  }
+  pressSwitch(x: number, y: number, z: number): void { this.controls.press([x, y, z]); }
 
-  /**
-   * Tấm áp lực: người chơi (mọi tấm) và vật phẩm rơi (chỉ tấm gỗ) đứng trên tấm thì bật; không còn gì đè
-   * SWITCHES.PLATE_RELEASE_S giây thì tắt. Cửa sắt quanh tấm cập nhật theo.
-   */
-  stepPlates(players: readonly { x: number; y: number; z: number }[], items: readonly { x: number; y: number; z: number }[]): void {
-    const press = (px: number, py: number, pz: number, half: number, isPlayer: boolean): void => {
-      const y = Math.floor(py);
-      if (py - y >= SWITCHES.PLATE_TRIGGER_H) return;
-      for (let x = Math.floor(px - half); x <= Math.floor(px + half); x++)
-        for (let z = Math.floor(pz - half); z <= Math.floor(pz + half); z++) {
-          const c = this.w.getCell(x, y, z), id = c & 255;
-          if (c < 0 || !isPlate(id) || (!isPlayer && id !== B.OAK_PRESSURE_PLATE)) continue;
-          if (px + half <= x + 1 / 16 || px - half >= x + 15 / 16 || pz + half <= z + 1 / 16 || pz - half >= z + 15 / 16) continue;
-          if (!switchOn(c >> 8)) {
-            this.acc.setCell(x, y, z, id, switchMeta(0, true));
-            refreshIronDoors((a, b, d) => this.w.getCell(a, b, d), this.acc.setCell, x, y, z);
-            this.onPlate(x, y, z);
-          }
-          this.plates.set(x + "," + y + "," + z, { x, y, z, until: this.tickNo + Math.round(SWITCHES.PLATE_RELEASE_S / DT) });
-        }
-    };
-    for (const p of players) press(p.x, p.y, p.z, PLAYER.WIDTH / 2, true);
-    for (const it of items) press(it.x, it.y, it.z, 0.125, false);
-    for (const [k, p] of this.plates) {
-      if (p.until > this.tickNo) continue;
-      this.plates.delete(k);
-      const c = this.w.getCell(p.x, p.y, p.z);
-      if (c < 0 || !isPlate(c & 255) || !switchOn(c >> 8)) continue;
-      this.acc.setCell(p.x, p.y, p.z, c & 255, switchMeta(0, false));
-      refreshIronDoors((a, b, d) => this.w.getCell(a, b, d), this.acc.setCell, p.x, p.y, p.z);
-    }
+  stepPlates(
+    players: Parameters<RedstoneControls["step"]>[0], items: Parameters<RedstoneControls["step"]>[1],
+    mobs?: Parameters<RedstoneControls["step"]>[2], projectiles?: Parameters<RedstoneControls["step"]>[3], stuck?: readonly CircuitPos[],
+  ): void {
+    this.controls.step(players, items, mobs, projectiles, stuck);
   }
 
   private runTimers(): void {
@@ -146,27 +109,28 @@ export class ServerTicker {
       this.timers.splice(i--, 1);
       const c = this.w.getCell(t.x, t.y, t.z);
       if (c < 0) continue;
-      if (t.kind === "fire" && (c & 255) === B.FIRE && !eternalFire(this.w.getCell(t.x, t.y - 1, t.z) & 255)) this.acc.setCell(t.x, t.y, t.z, B.AIR, 0);
-      if (t.kind === "button" && isButton(c & 255) && switchOn(c >> 8)) {
-        this.acc.setCell(t.x, t.y, t.z, c & 255, switchMeta(switchFace(c >> 8), false));
-        refreshIronDoors((a, b, d) => this.w.getCell(a, b, d), this.acc.setCell, t.x, t.y, t.z);
-      }
+      if ((c & 0xffff) === B.FIRE && !eternalFire(this.w.getCell(t.x, t.y - 1, t.z) & 0xffff, this.dim)) this.acc.setCell(t.x, t.y, t.z, B.AIR, 0);
     }
   }
 
   /** Một tick. centers: chunk chứa người chơi. */
   tick(centers: readonly { cx: number; cz: number }[]): void {
     this.tickNo++;
+    this.composting.tick();
+    this.controls.tick();
     this.runTimers();
     for (const c of this.w.fresh.splice(0)) {
       this.liquids.scanChunk(c.cx, c.cz, c.data);
-      this.releaseSwitches(c.cx, c.cz, c.data, c.meta);
+      this.controls.releaseOnLoad(c.cx, c.cz, c);
+      for (let i = 0; i < c.data.length; i++) if (c.data[i] === B.COMPOSTER && c.meta[i] === COMPOST.FULL)
+        this.composting.changed([c.cx * 16 + (i & 15), i >> 8, c.cz * 16 + ((i >> 4) & 15)], B.COMPOSTER | (COMPOST.FULL << 16));
     }
     this.entities.tickFurnaces(DT, (e, lit) => {
-      const cell = this.w.getCell(e.x, e.y, e.z), m = cell >> 8;
-      if ((cell & 255) !== B.FURNACE || furnaceLit(m) === lit) return;
+      const cell = this.w.getCell(e.x, e.y, e.z), m = cell >> 16;
+      if ((cell & 0xffff) !== B.FURNACE || furnaceLit(m) === lit) return;
       this.acc.setCell(e.x, e.y, e.z, B.FURNACE, lit ? m | 4 : m & ~4);
-    });
+    }, e => this.redstone.analogChanged([e.x, e.y, e.z]));
+    this.entities.tickBrewing(DT, e => this.redstone.analogChanged([e.x, e.y, e.z]));
     // random tick: mỗi chunk quanh người chơi (không lặp chunk dùng chung)
     const done = new Set<string>();
     const r = RANDOM_TICK.RADIUS;

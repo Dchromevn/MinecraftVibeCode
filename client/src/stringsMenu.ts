@@ -99,11 +99,14 @@ export const STR_MENU = {
     adminOn: "{0} đã bật chế độ quản trị (thoát: /admin off)",
     adminOff: "{0} đã thoát chế độ quản trị",
     notAdmin: "Lệnh này cần bật chế độ quản trị: gõ /admin",
+    keepInventoryOn: "Giữ đồ khi chết đang bật cho bạn.",
+    keepInventoryOff: "Giữ đồ khi chết đang tắt cho bạn.",
+    sculkWarningLevel: "Mức cảnh báo của {0} là {1}/4.",
     help:
       "Lệnh: /help · /items [từ khóa] (tìm khóa vật phẩm) · /time (xem giờ) · /locate <công trình> (gần nhất: village, fortress, bastion, " +
-      "outpost, witch_hut, mansion, pyramid, igloo, camp, shipwreck, ocean_ruin, ruined_portal) · /admin (bật chế độ quản trị: bay, " +
-      "bảng thông số, /give, /summon, /tp, /nether, /xp, /time set, /kick, /pvp, /structure; thoát: /admin off hoặc /unadmin)",
+      "outpost, witch_hut, mansion, pyramid, igloo, camp, shipwreck, ocean_ruin, ruined_portal, deep_dark) · /keepinventory [on|off] (giữ đồ khi chết) · /admin (bật chế độ quản trị: bay, " +
+      "bảng thông số, /give, /summon, /tp, /nether, /end, /xp, /time set, /kick, /pvp, /structure; thoát: /admin off hoặc /unadmin)",
   } as Record<string, string>,
 };
 
-Object.assign(STR.chat, STR_MENU.chat, { helpAdmin: `Thoát chế độ quản trị: /admin off (hoặc /unadmin) · ${STR.chat.helpAdmin ?? ""}` });
+Object.assign(STR.chat, STR_MENU.chat, { helpAdmin: `/warning [tên] [0–4] (mức cảnh báo) · /keepinventory [on|off] (giữ đồ khi chết) · Thoát chế độ quản trị: /admin off (hoặc /unadmin) · ${STR.chat.helpAdmin ?? ""}` });

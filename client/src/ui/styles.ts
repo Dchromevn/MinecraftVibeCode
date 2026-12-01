@@ -37,6 +37,8 @@ const CSS = `
 #inv .grid.g2 { grid-template-columns: repeat(2, 40px); }
 #inv .grid.g3 { grid-template-columns: repeat(3, 40px); }
 #inv .grid.g9 { grid-template-columns: repeat(9, 40px); }
+#inv .grid.g5 { grid-template-columns: repeat(5, 40px); }
+#inv .grid.mid { justify-content: center; }
 #inv .grid.hot { margin-top: 10px; }
 #inv .armor { display: grid; grid-template-columns: 40px; }
 #inv .armor .offhand { margin-top: 6px; } /* ô tay trái (6a) dưới 4 ô giáp */
@@ -52,7 +54,6 @@ const CSS = `
   border-color: #fff #555 #555 #fff; align-self: center; }
 #inv .bookbtn img { width: 32px; height: 32px; image-rendering: pixelated; }
 #inv.workbench .bookbtn { margin-top: 48px; }
-#inv .book { width: 300px; color: #303030; }
 #inv .container { min-width: 378px; }
 #inv .furnace { display: flex; align-items: center; gap: 22px; margin-left: 70px; }
 #inv .fcol { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -61,12 +62,39 @@ const CSS = `
 #inv .progress { width: 48px; height: 16px; background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; }
 #inv .progress .fill { height: 100%; width: 0; background: #e8e8e8; }
 #inv h3 { margin: 0 0 6px; font-size: 14px; }
-#inv .recipes { max-height: 380px; overflow-y: auto; background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; }
-#inv .rec { display: flex; align-items: center; gap: 6px; padding: 2px 4px; cursor: pointer; border-bottom: 1px solid #0003; color: #fff; }
-#inv .rec.off { opacity: 0.4; cursor: default; }
-#inv .rec img { width: 24px; height: 24px; image-rendering: pixelated; }
-#inv .rec .ing { color: #e0e0e0; font-size: 11px; }
-#inv .tip { color: #404040; font-size: 11px; margin-top: 6px; white-space: pre-line; }
+/* sổ công thức (kiểu sách công thức Minecraft, ảnh gui/sprites/recipe_book của jar) */
+#inv .book { position: relative; width: 266px; color: #303030; padding: 10px 10px 8px; margin-right: 40px; }
+#inv .bhead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+#inv .bicon { width: 18px; height: 18px; image-rendering: pixelated; }
+#inv .bsearch { flex: 1; min-width: 0; height: 22px; background: #000; color: #fff; border: 2px solid; border-color: #373737 #fff #fff #373737;
+  font: 14px monospace; padding: 0 4px; outline: none; }
+#inv .bsearch::placeholder { color: #8b8b8b; font-style: italic; }
+#inv .bfilter { width: 52px; height: 32px; border: none; cursor: pointer; background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+#inv .bgrid { display: grid; grid-template-columns: repeat(5, 50px); grid-auto-rows: 50px; gap: 2px; min-height: 208px; align-content: start; }
+#inv .brec, #inv .bpop .brec { position: relative; width: 50px; height: 50px; border: none; padding: 0; cursor: pointer;
+  background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+#inv .brec img { position: absolute; left: 9px; top: 9px; width: 32px; height: 32px; image-rendering: pixelated; }
+#inv .brec .cnt { position: absolute; right: 5px; bottom: 3px; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; font: 14px monospace; }
+#inv .brec:hover { filter: brightness(1.15); }
+#inv .bempty { grid-column: 1 / -1; color: #555; padding: 20px 0; text-align: center; }
+#inv .bnavrow { display: flex; align-items: center; justify-content: center; gap: 14px; height: 34px; }
+#inv .bnav { width: 24px; height: 34px; border: none; cursor: pointer; background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+#inv .bnav.back { background-image: url(/ui/recipe_book/page_backward.png); }
+#inv .bnav.next { background-image: url(/ui/recipe_book/page_forward.png); }
+#inv .bnav.back:hover { background-image: url(/ui/recipe_book/page_backward_highlighted.png); }
+#inv .bnav.next:hover { background-image: url(/ui/recipe_book/page_forward_highlighted.png); }
+#inv .bpage { color: #fff; text-shadow: 2px 2px 0 #3f3f3f; min-width: 40px; text-align: center; }
+#inv .btabs { position: absolute; left: 100%; top: 8px; display: flex; flex-direction: column; gap: 2px; }
+#inv .btab { width: 62px; height: 54px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0;
+  padding: 0 0 0 4px; background: url(/ui/recipe_book/tab.png) left / 70px 54px no-repeat; image-rendering: pixelated; margin-left: -6px; }
+#inv .btab.on { background-image: url(/ui/recipe_book/tab_selected.png); width: 70px; margin-left: -6px; }
+#inv .btab img { width: 26px; height: 26px; image-rendering: pixelated; margin-left: -6px; }
+#inv .btab img:first-child { margin-left: 0; }
+#inv .bpop { display: none; position: absolute; z-index: 2; grid-template-columns: repeat(4, 50px); gap: 2px; padding: 4px;
+  background: #c6c6c6; border: 3px solid; border-color: #fff #555 #555 #fff; box-shadow: 0 0 0 2px #000; }
+#inv .slot.gok { background-color: #c6c6c6; }
+#inv .slot.gno { background-color: #ff2020a0; }
+#inv .slot img.ghost { opacity: 0.55; pointer-events: none; }
 #cursor { position: fixed; pointer-events: none; z-index: 6; width: 40px; height: 40px; background: none; border: none; }
 `;
 

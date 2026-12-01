@@ -40,7 +40,7 @@ interface Remote {
   swingT: number; // thời gian còn lại của hoạt ảnh vung tay
   phase: number; // pha bước chân
   /** Vị trí đang vẽ (chân), để nhắm đánh (6a). */
-  at: { x: number; y: number; z: number; sneaking: boolean; dead: boolean } | null;
+  at: { x: number; y: number; z: number; sneaking: boolean; gliding?: boolean; dead: boolean } | null;
   skinMat: THREE.MeshBasicMaterial;
   hurtT: number;
   /** Vẽ trễ bao lâu (ms): người khác NET.INTERP_DELAY_MS để nội suy; chính mình 0. */
@@ -141,7 +141,7 @@ export class RemotePlayers {
     let best: { id: number; dist: number } | null = null;
     for (const [id, r] of this.map) {
       if (!r.at || r.at.dead || id === SELF_ID) continue;
-      const t = rayBox(o, d, playerHitBox(r.at.x, r.at.y, r.at.z, r.at.sneaking));
+      const t = rayBox(o, d, playerHitBox(r.at.x, r.at.y, r.at.z, r.at.sneaking, 0, r.at.gliding));
       if (t !== null && t <= max && (!best || t < best.dist)) best = { id, dist: t };
     }
     return best;
@@ -240,10 +240,10 @@ export class RemotePlayers {
       const v = b.v, m = r.model;
       const x = a.v.x + (b.v.x - a.v.x) * k, y = a.v.y + (b.v.y - a.v.y) * k, z = a.v.z + (b.v.z - a.v.z) * k;
       const speed = b.t > a.t ? Math.hypot(b.v.x - a.v.x, b.v.z - a.v.z) / ((b.t - a.t) / 1000) : 0;
-      m.root.visible = !v.dead;
+      m.root.visible = !v.dead && !v.invis; // (11p) Tàng hình
       m.root.position.set(x, y - (v.sneaking ? 0.2 : 0) + (v.sleeping ? 0.25 : 0) - (v.ride ? RIDE.SIT_DROP : 0), z);
-      m.root.rotation.x = v.sleeping ? -Math.PI / 2 : 0; // (7a) nằm giường
-      r.at = { x, y, z, sneaking: v.sneaking, dead: v.dead };
+      m.root.rotation.x = v.sleeping ? -Math.PI / 2 : v.gliding ? Math.PI / 2 + v.pitch : 0; // (7a) nằm giường
+      r.at = { x, y, z, sneaking: v.sneaking, gliding: v.gliding, dead: v.dead };
       r.hurtT = Math.max(0, r.hurtT - dt);
       r.skinMat.color.copy(r.hurtT > 0 ? HURT_TINT : WHITE);
       m.root.rotation.y = lerpAngle(a.v.yaw, b.v.yaw, k) + Math.PI;
@@ -279,6 +279,7 @@ export class RemotePlayers {
         m.lArm.rotation.set(aim, 0.5, 0);
       }
       m.armor.set(v.armor);
+      m.wings.set(v.armor[1] ?? null, v.armor[0] ?? null, !!v.gliding);
       this.setHand(r, "main", drawing ? (hk === "crossbow" ? "icon:crossbow_pulling_2" : "icon:bow_pull_2") : v.held);
       this.setHand(r, "off", v.off);
       this.pose(r.held, r.heldKind, -1, mainBlock, m.rArm);

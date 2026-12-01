@@ -16,7 +16,7 @@ const CW: Record<string, string> = { north: "east", east: "south", south: "west"
 const BLAZE_CAGE = Math.max(0, SPAWNER_MOBS.indexOf("blaze"));
 
 /** Ô (x, y, z) trong mảnh → ô thế giới (Minecraft StructurePiece.getWorldX / Y / Z theo hướng). */
-export function fortWorld(p: FortPiece, x: number, y: number, z: number): [number, number, number] {
+export function fortWorld(p: Pick<FortPiece, "box" | "dir">, x: number, y: number, z: number): [number, number, number] {
   const b = p.box, wy = b.y0 + y;
   if (p.dir === 0) return [b.x0 + x, wy, b.z1 - z];
   if (p.dir === 1) return [b.x0 + x, wy, b.z0 + z];
@@ -25,7 +25,7 @@ export function fortWorld(p: FortPiece, x: number, y: number, z: number): [numbe
 }
 
 /** Hướng khối (tên Minecraft trong mảnh) → hướng thế giới của game: Nam lật Bắc ↔ Nam; Tây lật rồi xoay; Đông xoay. */
-function turn(name: string, d: FDir): number {
+export function turn(name: string, d: FDir): number {
   let n = d === 1 || d === 2 ? MIRROR[name]! : name;
   if (d === 2 || d === 3) n = CW[n]!;
   return DIR[n]!;
@@ -60,7 +60,7 @@ export function fortressMarks(pieces: readonly FortPiece[]): { chests: [number, 
 }
 
 /** Dựng các pháo đài chạm chunk (cx, cz) vào data / meta. */
-export function paintFortresses(data: Uint8Array, meta: Uint8Array, cx: number, cz: number, forts: readonly Fortress[]): void {
+export function paintFortresses(data: Uint16Array, meta: Uint8Array, cx: number, cz: number, forts: readonly Fortress[]): void {
   const X0 = cx * 16, Z0 = cz * 16;
   const inChunk = (x: number, z: number): boolean => x >= X0 && x < X0 + 16 && z >= Z0 && z < Z0 + 16;
   const set = (x: number, y: number, z: number, [id, m]: [number, number]): void => {
@@ -98,7 +98,7 @@ export function paintFortresses(data: Uint8Array, meta: Uint8Array, cx: number, 
 
 /** generateBox: hộp [x0..x1] × [y0..y1] × [z0..z1] trong mảnh; viền / trong; skip = chỉ thay ô không trống. */
 function box(
-  p: FortPiece, v: number[], edge: [number, number], inner: [number, number], skip: boolean, X0: number, Z0: number, data: Uint8Array,
+  p: FortPiece, v: number[], edge: [number, number], inner: [number, number], skip: boolean, X0: number, Z0: number, data: Uint16Array,
   set: (x: number, y: number, z: number, s: [number, number]) => void,
 ): void {
   const [a, b0, c, d, e, f] = v as [number, number, number, number, number, number];

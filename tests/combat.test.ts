@@ -2,7 +2,6 @@
 // chắn, bù trễ (tua lại vị trí), PvP tắt, vùng an toàn (đánh + đào), chết → thông báo + rơi đồ, chat + lệnh.
 import { B, COMBAT, NET, armorReduce, attackStrength, weaponStats, xpLevel, type ServerMsg } from "../shared/src/index.js";
 import { Game } from "../server/src/game.js";
-import type { ServerPlayer } from "../server/src/player.js";
 import { check } from "./harness.js";
 import { fakeConn, standAt } from "./netHelpers.js";
 
@@ -149,7 +148,7 @@ const realNow = Date.now;
 Date.now = () => realNow() + 60000;
 game.message(A.f.conn, JSON.stringify({ t: "dig", x: gx, y: Y - 1, z: gz }));
 Date.now = realNow;
-check("cạnh điểm hồi sinh: người thường đào được", (game.w.getCell(gx, Y - 1, gz) & 255) !== B.STONE);
+check("cạnh điểm hồi sinh: người thường đào được", (game.w.getCell(gx, Y - 1, gz) & 0xffff) !== B.STONE);
 
 // chết: thông báo + rơi đồ
 setup();

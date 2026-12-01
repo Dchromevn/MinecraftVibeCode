@@ -58,6 +58,7 @@ export const STR_NETHER = {
   } as Record<string, string>,
   /** Tên công trình cho /locate (tham số "place:<loại>"). */
   places: {
+    deep_dark: "Vùng Tối Sâu",
     village: "Làng", outpost: "Tiền đồn kẻ cướp", witch_hut: "Nhà phù thủy", mansion: "Dinh thự rừng", desert_pyramid: "Kim tự tháp sa mạc",
     igloo: "Lều tuyết", camp: "Trại bỏ hoang", shipwreck: "Tàu đắm", ocean_ruin: "Tàn tích đại dương", ruined_portal: "Cổng đổ nát",
   } as Record<string, string>,

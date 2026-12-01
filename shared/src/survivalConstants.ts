@@ -35,17 +35,42 @@ export interface FoodDef {
   /** (7a–7b) hiệu ứng khi ăn: xác suất, thời gian, cấp (server quyết định). */
   effects?: readonly { fx: EffectKey; chance: number; s: number; lvl?: number }[];
   cures?: boolean; // (7a) xô sữa: hết mọi hiệu ứng
+  teleport?: boolean; // (11b) quả chorus: ăn xong dịch chuyển ngẫu nhiên (server)
 }
 
 /** Hiệu ứng trạng thái (Giai đoạn 7b, MECHANICS.md 15). Icon: textures/mob_effect/<icon>.png. */
-export type EffectKey = "poison" | "slowness" | "weakness" | "hunger" | "nausea" | "grace" | "absorption" | "regeneration" | "fire_resistance" | "wither" | "glowing";
+export type EffectKey = "poison" | "slowness" | "weakness" | "hunger" | "nausea" | "grace" | "absorption" | "regeneration" | "fire_resistance" | "wither" | "glowing"
+  // (11p) thuốc: hiệu ứng mới; instant_* là tức thì (không lưu thời gian)
+  | "speed" | "strength" | "jump_boost" | "levitation" | "night_vision" | "invisibility" | "water_breathing" | "slow_falling"
+  | "oozing" | "weaving" | "infested" | "darkness" | "instant_health" | "instant_damage";
 export const EFFECTS = {
   POISON_INTERVAL_S: [1.25, 0.6], // mất 1 máu mỗi khoảng này (cấp I, II); không làm máu dưới 1
   SLOW_PER_LEVEL: 0.15, // chậm: −15% tốc độ đi mỗi cấp
   WEAK_PER_LEVEL: 4, // yếu: −4 sát thương cận chiến mỗi cấp
   ICONS: { poison: "poison", slowness: "slowness", weakness: "weakness", hunger: "hunger", nausea: "nausea", grace: "dolphins_grace",
-    absorption: "absorption", regeneration: "regeneration", fire_resistance: "fire_resistance", wither: "wither", glowing: "glowing" } as Readonly<Record<EffectKey, string>>,
+    absorption: "absorption", regeneration: "regeneration", fire_resistance: "fire_resistance", wither: "wither", glowing: "glowing",
+    speed: "speed", strength: "strength", jump_boost: "jump_boost", levitation: "levitation", night_vision: "night_vision",
+    invisibility: "invisibility", water_breathing: "water_breathing", slow_falling: "slow_falling", oozing: "oozing", weaving: "weaving",
+    infested: "infested", darkness: "darkness", instant_health: "instant_health", instant_damage: "instant_damage" } as Readonly<Record<EffectKey, string>>,
   GRACE_SWIM: 1.6, // (7c) bơi cùng cá heo: tốc độ bơi gấp (thay cho 0.5 bình thường)
+  // (11p) thuốc — số theo minecraft.wiki (Brewing, Effect)
+  SPEED_PER_LEVEL: 0.2, // Tốc độ: +20% tốc độ đi mỗi cấp
+  STRENGTH_PER_LEVEL: 3, // Sức mạnh: +3 sát thương cận chiến mỗi cấp
+  JUMP_HEIGHT_MULT: [1, 1.5, 2.5], // Nhảy cao: độ cao nhảy ×1.5 (cấp I), ×2.5 (cấp II)
+  REGEN_INTERVAL_S: [2.5, 1.25], // Hồi phục: +1 máu mỗi khoảng này (cấp I, II)
+  INSTANT_HEAL: 4, // Hồi máu tức thì: 4 máu × 2^(cấp − 1)
+  INSTANT_DAMAGE: 6, // Sát thương tức thì: 6 × 2^(cấp − 1), bỏ qua giáp
+  SLOW_FALL_GRAVITY: 0.125, // Rơi chậm: trọng lực khi rơi × hệ số này, không tính quãng rơi
+  SLOW_FALL_TERMINAL: 2, // Rơi chậm: tốc độ rơi tối đa (block/giây)
+  LEVITATION_SPEED: 0.9, // Bay lên: bay lên với tốc độ này × cấp (block/giây), tiến dần như game gốc
+  LEVITATION_ACCEL: 4, // hệ số tiến tới tốc độ bay lên (1/giây)
+  NIGHT_VISION_LIGHT: 1, // Nhìn đêm: ánh sáng tối thiểu (client)
+  NIGHT_VISION_FLICKER_S: 10, // 10 giây cuối: nhấp nháy
+  INFESTED_CHANCE: 0.1, // Nhiễm mọt: bị đánh 10% sinh 1–2 mọt đá
+  OOZING_SLIMES: 2, // Nhầy: chết thì sinh 2 khối nhầy vừa
+  WEAVING_WEBS: [2, 3], // Dệt: chết thì sinh 2–3 mạng nhện
+  INVIS_DETECT: 0.07, // Tàng hình: quái chỉ thấy trong 7% tầm thường (+10% mỗi món giáp đang mặc)
+  INVIS_ARMOR: 0.1,
 } as const;
 
 /** Thức ăn có trong Giai đoạn 4 (thịt thêm ở Giai đoạn 7 theo MECHANICS.md 3). */
@@ -59,6 +84,7 @@ export const FOODS: Readonly<Record<string, FoodDef>> = {
   beetroot_soup: { hunger: 6, saturation: 7.2, returns: "bowl", single: true },
   melon_slice: { hunger: 2, saturation: 1.2 },
   golden_apple: { hunger: 4, saturation: 9.6, alwaysEdible: true, heal: 4, healTimeS: 5, absorb: 4, absorbS: 120 },
+  golden_carrot: { hunger: 6, saturation: 14.4 }, // (11p) cũng là nguyên liệu thuốc Nhìn đêm
   // Giai đoạn 7a: thịt (MECHANICS.md 3), xô sữa
   beef: { hunger: 3, saturation: 1.8 },
   cooked_beef: { hunger: 8, saturation: 12.8 },
@@ -80,9 +106,9 @@ export const FOODS: Readonly<Record<string, FoodDef>> = {
   tropical_fish: { hunger: 1, saturation: 0.2 },
   pufferfish: { hunger: 1, saturation: 0.2, effects: [{ fx: "poison", chance: 1, s: 60, lvl: 2 }, { fx: "hunger", chance: 1, s: 15 }, { fx: "nausea", chance: 1, s: 15 }] },
   milk_bucket: { hunger: 0, saturation: 0, alwaysEdible: true, cures: true, returns: "bucket", single: true },
+  chorus_fruit: { hunger: 4, saturation: 2.4, alwaysEdible: true, teleport: true }, // (11b) Cõi Hư Không
   // (10d1) thuốc uống (đổi vàng với người lợn): chai nước không có tác dụng; thuốc kháng lửa 3 phút (= POTION.FIRE_RES_S)
-  water_bottle: { hunger: 0, saturation: 0, alwaysEdible: true, returns: "glass_bottle", single: true },
-  fire_resistance_potion: { hunger: 0, saturation: 0, alwaysEdible: true, returns: "glass_bottle", single: true, effects: [{ fx: "fire_resistance", chance: 1, s: 180 }] },
+  // (11p) chai nước / thuốc kháng lửa / mọi thuốc uống: đăng ký từ bảng thuốc (potions.ts, items.ts)
 };
 
 /** Giáp: độ cứng mỗi món (chỉ kim cương) và giới hạn công thức giảm sát thương. */

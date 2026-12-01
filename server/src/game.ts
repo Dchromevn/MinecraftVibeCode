@@ -7,8 +7,8 @@
 // Các thuộc tính w, items, life... là của thế giới chính (giữ như trước cho bộ kiểm tra); người chơi dùng realmOf(p).
 import { join } from "node:path";
 import {
-  B, BastionLocator, COMBAT, locateOverworld, type LocateKind, DIM, FortressLocator, HUNGER, NetherBiomes, NET, PLAYER, SAVE, STARTER_KIT, TerrainSampler, WORLDGEN_VERSION, BIN, applyInvAction, binType, decodeInput, dismount,
-  fixedSpawn, mulberry32, netherSeed, randomSpawn, restoreInv, seedFromString, stack, type ClientMsg,
+  BastionLocator, COMBAT, END, EndCities, EndTerrain, locateOverworld, type LocateKind, DIM, FortressLocator, HUNGER, NetherBiomes, NET, PLAYER, SAVE, STARTER_KIT, TerrainSampler, WORLDGEN_VERSION, BIN, applyInvAction, binType, decodeInput, dismount,
+  fixedSpawn, mulberry32, netherSeed, randomSpawn, restoreInv, seedFromString, stack, type ClientMsg, fxActive, SCULK, VIBRATION,
 } from "../../shared/src/index.js";
 import { loadStructures } from "./structFile.js";
 import { Chat } from "./chat.js";
@@ -20,7 +20,11 @@ import type { ServerConfig } from "./config.js";
 import { ServerPlayer, type Conn } from "./player.js";
 import { anchorSpawn } from "./anchors.js";
 import { Realm, type RealmHost } from "./realm.js";
+import { fxDeath } from "./mobs/mobEffects.js";
 import { Portals, lightPortal } from "./portals.js";
+import { standY } from "./endWorld.js";
+import { unburyPlayer } from "./regenDeepDark.js";
+import { unburyEndPlayer } from "./regenEndCity.js";
 const NAME_RE = new RegExp(`^[A-Za-z0-9_]{1,${NET.NAME_MAX}}$`);
 
 export class Game {
@@ -30,6 +34,7 @@ export class Game {
   readonly chat: Chat;
   readonly clock: Clock;
   readonly customs: CustomStructs; // (8a) nhà tự lưu
+  private cities: EndCities | null = null;
   private fortresses: FortressLocator | null = null; // (10c) /locate fortress
   private sampler: TerrainSampler | null = null; // /locate công trình thế giới chính
   private bastions: BastionLocator | null = null; private netherBiomes: NetherBiomes | null = null; // (10d2) /locate bastion
@@ -80,9 +85,9 @@ export class Game {
     const host: RealmHost = {
       cfg, online: () => this.online(), time: () => this.clock.time, respawnPos: (p) => this.respawnOf(p), died: (p) => this.died(p),
       bed: (p, x, y, z, cell) => {
-        if (p.dim === DIM.NETHER) { // (10a) giường ở Vực Lửa nổ (sức nổ 5)
+        if (p.dim !== DIM.OVERWORLD) { // (10a) giường ở Vực Lửa / (11b) Cõi Hư Không nổ (sức nổ 5, có lửa)
           this.realmOf(p).w.setCell(x, y, z, 0, 0);
-          return this.realmOf(p).explosions.explode(x + 0.5, y + 0.5, z + 0.5, 5, { by: "bed", grief: true });
+          return this.realmOf(p).explosions.explode(x + 0.5, y + 0.5, z + 0.5, END.BED_POWER, { by: "bed", grief: true, fire: true });
         }
         this.clock.useBed(p, x, y, z, cell);
       },
@@ -91,9 +96,10 @@ export class Game {
     this.realms = [
       new Realm(host, DIM.OVERWORLD, this.seed, this.storage, mulberry32(this.seed ^ 0x5eed), safe),
       new Realm(host, DIM.NETHER, this.seed, new WorldStorage(dir ? join(dir, "nether") : null), mulberry32(this.seed ^ 0x6e7468), { x: 0, z: 0, r: 0 }),
+      new Realm(host, DIM.END, this.seed, new WorldStorage(dir ? join(dir, "end") : null), mulberry32(this.seed ^ 0x656e64), { x: 0, z: 0, r: 0 }), // (11b)
     ];
-    this.portals = new Portals({ realms: this.realms, online: () => this.online() });
-    for (const r of this.realms) r.actions.onIgnite = (x, y, z) => lightPortal(r.w, x, y, z); // khung đá vỏ chai → cổng
+    this.portals = new Portals({ realms: this.realms, online: () => this.online(), respawnPos: (p) => this.clock.respawnPos(p) });
+    for (const r of this.realms) r.actions.onIgnite = (x, y, z) => r.dim !== DIM.END && lightPortal(r.w, x, y, z); // khung đá vỏ chai → cổng ((11b) trừ Cõi Hư Không)
     this.customs = new CustomStructs(this.storage, this.w, () => this.w.pool);
     this.clock = new Clock({
       w: this.w, online: () => this.realms[0]!.players(this), worldSpawn: this.spawn, info: (key, args) => this.chat.info(key, args),
@@ -121,7 +127,12 @@ export class Game {
       },
       structure: (p, name, a, b) => this.customs.save(p, name, a, b, this.online()), // (8a)
       dim: (p) => this.portals.travel(p), // (10a) quản trị viên: /nether — sang cõi kia như qua cổng
+      end: (p) => (p.dim === DIM.END ? this.portals.transfer(p, DIM.OVERWORLD, this.clock.respawnPos(p)) : this.portals.toEnd(p)), // (11b) /end
       locate: (p, kind) => { // (10c) /locate fortress, (10d2) /locate bastion
+        if (kind === "end_city") { // chỗ đứng trong nhà đầu của thành phố gần nhất
+          const c = (this.cities ??= new EndCities(new EndTerrain(this.seed))).nearest(p.x, p.z);
+          return c && { x: c.entry[0], y: c.entry[1], z: c.entry[2] };
+        }
         const k = p.dim === DIM.NETHER ? 1 : 1 / 8, ns = netherSeed(this.seed);
         if (kind !== "fortress" && kind !== "bastion") // công trình thế giới chính: dò quanh vị trí tương ứng ở thế giới chính
           return locateOverworld((this.sampler ??= new TerrainSampler(this.seed)), kind as LocateKind, p.x * 8 * k, p.z * 8 * k);
@@ -130,8 +141,8 @@ export class Game {
       },
     });
     // nạp thế giới đã lưu (chunk lưu bằng bộ sinh cũ đã chuyển: lưu ngay, lần sau khởi động nhanh)
-    for (const r of this.realms) if (r.load()) r.storage.saveChunks(r.w.takeSaves());
-    if (!meta) this.storage.saveWorld(this.worldMeta());
+    for (const r of this.realms) if (r.load()) r.save(false);
+    if (!meta || meta.worldgen !== WORLDGEN_VERSION) this.storage.saveWorld(this.worldMeta());
   }
 
   /** Điểm hồi sinh: (10d2) cạnh mỏ neo hồi sinh còn nạp ở Vực Lửa; không thì về thế giới chính (giường / điểm của thế giới). */
@@ -147,10 +158,14 @@ export class Game {
   /** Người chơi vừa chết: rải đồ, thông báo chết. */
   private died(p: ServerPlayer): void {
     const r = this.realmOf(p);
+    p.lastDeath = { x: p.x, y: p.y, z: p.z, dim: p.dim };
+    p.send({ t: "lastDeath", location: p.lastDeath });
     r.archery.cancel(p);
     this.clock.wake(p);
     p.awakeS = 0;
     r.actions.died(p);
+    r.sculk.emit(p, VIBRATION.DEATH_OR_BLAST, p);
+    fxDeath((fx) => fxActive(p.state, fx), p.x, p.y, p.z, r.life.fxSpawn); // (11p) Nhầy / Dệt
     this.chat.death(p);
   }
 
@@ -244,9 +259,17 @@ export class Game {
     const back = this.storage.loadPlayer(name);
     if (back) {
       restoreInv(p.inv, back.inv);
+      p.lastDeath = back.lastDeath ?? null;
+      p.keepInventory = back.keepInventory === true;
+      p.sculkWarning = Math.min(SCULK.WARNING_MAX, Math.max(0, Math.floor(back.sculkWarning ?? 0)));
+      p.sculkWarningS = Math.min(SCULK.WARNING_DECAY_S, Math.max(0, back.sculkWarningS ?? 0));
+      p.sculkCooldownS = Math.min(SCULK.WARNING_COOLDOWN_S, Math.max(0, back.sculkCooldownS ?? 0));
+      back.enderChest?.slice(0, p.enderChest.length).forEach((slot, i) => { p.enderChest[i] = slot; });
       Object.assign(p, { x: back.x, y: back.y, z: back.z, health: back.health, hunger: back.hunger, saturation: back.saturation, spawnPoint: back.spawn, awakeS: back.awake ?? 0, xpSeed: back.xpSeed ?? p.xpSeed });
       p.state.xp = back.xp ?? 0;
-      p.dim = back.dim === DIM.NETHER ? DIM.NETHER : DIM.OVERWORLD;
+      p.dim = back.dim === DIM.NETHER || back.dim === DIM.END ? back.dim : DIM.OVERWORLD; // (11b) thoát game ở Cõi Hư Không: vào lại vẫn ở đó
+      if (p.dim === DIM.OVERWORLD) unburyPlayer(this.w, this.sampler ??= new TerrainSampler(this.seed), p, this.spawn);
+      else if (p.dim === DIM.END) unburyEndPlayer(this.realms[DIM.END]!.w, p); // (11d) bố cục Thành phố End mới có thể lấp chỗ cũ
       if (typeof back.admin === "boolean" && !this.cfg.adminAll) p.admin = back.admin; // (9a)
     } else {
       Object.assign(p, this.spawn);
@@ -256,6 +279,7 @@ export class Game {
     p.send({
       t: "welcome", id: p.id, name: p.name, seed: this.seed, debug: this.cfg.debug, admin: p.admin, dim: p.dim,
       spawn: { x: p.x, y: p.y, z: p.z }, respawn: this.clock.respawnPos(p),
+      lastDeath: p.lastDeath,
       health: p.health, hunger: p.hunger, saturation: p.saturation, safe: this.realms[0]!.safe, time: this.clock.time, customs: this.customs.forClient(),
     });
     this.chat.info("join", [p.name]);
@@ -282,9 +306,3 @@ export class Game {
   }
 }
 
-/** (10a) /tp x z ở Vực Lửa: chỗ đứng (2 ô trống trên khối đặc) thấp nhất trên biển dung nham. */
-function standY(r: Realm, x: number, z: number): number {
-  const fx = Math.floor(x), fz = Math.floor(z), id = (y: number): number => r.w.cellLoading(fx, y, fz) & 255;
-  for (let y = 33; y < 120; y++) if (id(y) === 0 && id(y + 1) === 0 && id(y - 1) !== 0 && id(y - 1) !== B.LAVA) return y + 0.01;
-  return 100;
-}

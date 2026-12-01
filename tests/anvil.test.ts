@@ -12,7 +12,7 @@ const book = (ench: Record<string, number>): ItemStack => ({ ...stack("enchanted
 { // hình đe: không phải khối đầy (khối cạnh vẫn vẽ mặt tiếp giáp, không nhìn xuyên ra trời), mặt đe dài vuông góc hướng nhìn
   const d = BLOCKS[B.ANVIL]!, noCube = [B.ANVIL, B.CHIPPED_ANVIL, B.DAMAGED_ANVIL].every((id) => !BLOCKS[id]!.opaque && BLOCKS[id]!.render === "anvil");
   const top = (m: number) => anvilBoxes(m)[3]!, len = (b: readonly number[], a: number) => b[a + 3]! - b[a]!;
-  const sel = selectionBoxes(B.ANVIL | (0 << 8), 0, 0, 0, () => 0), col = collisionBoxes(B.ANVIL | (1 << 8), 0, 0, 0, () => 0);
+  const sel = selectionBoxes(B.ANVIL | (0 << 16), 0, 0, 0, () => 0), col = collisionBoxes(B.ANVIL | (1 << 16), 0, 0, 0, () => 0);
   check("đe vẽ đúng hình (4 hộp, không đặc); hướng 0 → mặt đe dọc trục X, hướng 1 → dọc trục Z; nhắm / va chạm theo hình đe",
     noCube && !isFullSolid(B.ANVIL) && d.falls === true && len(top(0), 0) === 1 && len(top(0), 2) === 10 / 16 && len(top(1), 2) === 1 &&
     sel.length === 4 && col.length === 4 && Math.max(...col.map((b) => b[4])) === 1);
@@ -81,7 +81,7 @@ game.life.mobs.list.splice(0);
   const sword = p.inv.main.find((s) => s?.item === "diamond_sword");
   check("lấy kết quả ở đe: kiếm Sắc bén V tên mới vào túi, tốn cấp, hai ô trống", sword?.ench?.sharpness === 5 && sword.name === "Kiếm" &&
     xpLevel(p.state.xp).level === 10 - 6 && !p.inv.ext[0] && !p.inv.ext[1], `cấp ${xpLevel(p.state.xp).level}`);
-  check("đe sứt sau khi dùng (12%)", (game.w.getCell(X + 2, Y, Z) & 255) === B.CHIPPED_ANVIL);
+  check("đe sứt sau khi dùng (12%)", (game.w.getCell(X + 2, Y, Z) & 0xffff) === B.CHIPPED_ANVIL);
   p.inv.ext[0] = stack("diamond_sword");
   p.inv.ext[1] = book({ sharpness: 5 });
   p.state.xp = 0;

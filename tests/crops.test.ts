@@ -15,8 +15,8 @@ function mkWorld(lightVal = 15) {
     light: () => lightVal,
     drop: (id) => void dropped.push(id),
   };
-  const id = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 255;
-  const meta = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) >> 8;
+  const id = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) & 0xffff;
+  const meta = (x: number, y: number, z: number) => (m.get(`${x},${y},${z}`) ?? 0) >> 16;
   return { m, w, id, meta, dropped };
 }
 const farm = (w: TickWorld) => { for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) w.setCell(x, 9, z, B.FARMLAND, 1); };

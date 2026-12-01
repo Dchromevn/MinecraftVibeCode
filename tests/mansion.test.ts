@@ -31,7 +31,7 @@ const seedText = "dat-moi-mbgwo2", seed = seedFromString(seedText), s = new Terr
   const cells = new Map<string, number>();
   const w: TickWorld = {
     getCell: (x, y, z) => cells.get(`${x},${y},${z}`) ?? (y < 64 ? B.DIRT : 0),
-    setCell: (x, y, z, id, m) => void cells.set(`${x},${y},${z}`, id | (m << 8)),
+    setCell: (x, y, z, id, m) => void cells.set(`${x},${y},${z}`, id | (m << 16)),
     light: () => 15, drop: () => undefined,
   };
   cells.set("0,64,0", B.DARK_OAK_SAPLING);
@@ -39,7 +39,7 @@ const seedText = "dat-moi-mbgwo2", seed = seedFromString(seedText), s = new Terr
   for (const [x, z] of [[1, 0], [0, 1], [1, 1]]) cells.set(`${x},64,${z}`, B.DARK_OAK_SAPLING);
   const four = growTree(w, 1, 64, 1, mulberry32(2), "dark_oak");
   check("cây non sồi tối: một cây không lớn, đủ 4 cây xếp 2 × 2 thì lớn thành cây thân 2 × 2",
-    !one && four && [[0, 0], [1, 0], [0, 1], [1, 1]].every(([x, z]) => (cells.get(`${x},64,${z}`)! & 255) === B.DARK_OAK_LOG));
+    !one && four && [[0, 0], [1, 0], [0, 1], [1, 1]].every(([x, z]) => (cells.get(`${x},64,${z}`)! & 0xffff) === B.DARK_OAK_LOG));
 }
 
 // ---- lưới phòng ----
@@ -54,8 +54,8 @@ const seedText = "dat-moi-mbgwo2", seed = seedFromString(seedText), s = new Terr
   }
   check("lưới phòng dinh thự: sảnh vào + hành lang + nhiều phòng (theo thuật toán Minecraft)", ok === 50 && rooms > 50 * 15, `${rooms / 50} phòng / dinh thự`);
   check("lật mẫu: bậc hướng Bắc lật trục Z thành hướng Nam và đổi góc trái ↔ phải; cửa đổi bản lề",
-    mirrorCell(B.OAK_STAIRS | ((2 | (1 << 3)) << 8), 1) === (B.OAK_STAIRS | ((0 | (2 << 3)) << 8)) &&
-    mirrorCell(B.DOOR | (1 << 8), 2) === (B.DOOR | ((3 | 16) << 8)) && mirrorCell(B.STONE, 1) === B.STONE);
+    mirrorCell(B.OAK_STAIRS | ((2 | (1 << 3)) << 16), 1) === (B.OAK_STAIRS | ((0 | (2 << 3)) << 16)) &&
+    mirrorCell(B.DOOR | (1 << 16), 2) === (B.DOOR | ((3 | 16) << 16)) && mirrorCell(B.STONE, 1) === B.STONE);
 }
 
 // ---- dinh thự trong thế giới ----

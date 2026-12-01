@@ -36,19 +36,35 @@ Trạng thái: `chưa làm` · `đang làm` · `chờ người dùng test` · `x
 | 8b2 | Kinh nghiệm (chết không mất — người dùng chọn), mía, sách, giá sách, lưu ly, bàn phù phép + phù phép (người dùng yêu cầu 2026-11-15) | xong (người dùng xác nhận 2026-11-15) |
 | 8b3 | Đe, sách phù phép, đá mài (người dùng yêu cầu 2026-11-15) | xong (người dùng xác nhận 2026-11-15) |
 | 8c | Rừng sồi tối, dinh thự rừng, đao phủ, pháp sư, tiểu quỷ, allay, vật tổ bất tử (người dùng yêu cầu 2026-11-15; 1–2 cái cả thế giới) | xong (người dùng xác nhận 2026-11-15) |
-| 8d–8h | (Tùy chọn) Công trình lớn: đền rừng rậm, đền đại dương, khảo cổ + tàn tích đường mòn, phòng thử thách, thành phố cổ | chỉ làm khi người dùng yêu cầu |
-| 9a | Menu chính (danh sách server), menu Esc (thoát), ẩn bảng thông số, lệnh /admin cho mọi người (GĐ 9 chia 9a–9e, không âm thanh, có bản đồ nhỏ, chạy máy nhà + Cloudflare — người dùng chọn 2026-11-16; + /admin off, cuộn chat) | chờ người dùng test |
-| 9b | Độ bền: tự kết nối lại, giới hạn gói tin, sao lưu, log lỗi | chưa làm |
-| 9c | Tối ưu: greedy meshing, tick server, lưu file vùng, băng thông | chưa làm |
-| 9d | Cảm giác game + cài đặt: hạt, mây, tọa độ, bản đồ nhỏ, cài đặt, đổi phím | chưa làm |
-| 9e | Phát hành: Dockerfile, DEPLOY.md, README, CREDITS | chưa làm |
+| 8d–8g | (Tùy chọn) Công trình lớn: đền rừng rậm, đền đại dương, khảo cổ + tàn tích đường mòn, phòng thử thách | chỉ làm khi người dùng yêu cầu |
+| 8h1 | Vùng Tối Sâu, khối sculk, bản sinh 15 và lệnh giữ đồ khi chết | xong (người dùng xác nhận làm tiếp 8h2) |
+| 8h2 | Rung động, sculk gào, Bóng tối, xúc tác lan | chờ xác nhận chơi thử (đã có yêu cầu làm tiếp 8h3) |
+| 8h3 | Kẻ Canh Giữ | chờ người dùng test |
+| 8h4 | Thành phố cổ | chờ người dùng test |
+| 9a | Menu chính (danh sách server), menu Esc (thoát), ẩn bảng thông số, lệnh /admin cho mọi người (GĐ 9 chia 9a–9e, không âm thanh, có bản đồ nhỏ, chạy máy nhà + Cloudflare — người dùng chọn 2026-11-16; + /admin off, cuộn chat) | xong (người dùng: "phần 9 xong hết", 2026-11-23) |
+| 9b | Độ bền: tự kết nối lại, giới hạn gói tin, sao lưu, log lỗi | xong (người dùng: "phần 9 xong hết", 2026-11-23) |
+| 9c | Tối ưu: greedy meshing, tick server, lưu file vùng, băng thông | xong (người dùng: "phần 9 xong hết", 2026-11-23) |
+| 9d | Cảm giác game + cài đặt: hạt, mây, tọa độ, bản đồ nhỏ, cài đặt, đổi phím | xong (người dùng: "phần 9 xong hết", 2026-11-23) |
+| 9e | Phát hành: Dockerfile, DEPLOY.md, README, CREDITS | xong (người dùng: "phần 9 xong hết", 2026-11-23) |
 | 10a | Vực Lửa: thế giới thứ hai, cổng, hoang mạc Vực Lửa (người dùng yêu cầu 2026-11-15, làm trước GĐ 9; sinh vật client.jar, đầy đủ như Minecraft) | xong (người dùng xác nhận 2026-11-15) |
 | 10b | Vực Lửa: 4 biome còn lại, sinh vật cơ bản | xong (người dùng xác nhận 2026-11-16) |
 | 10c | Vực Lửa: pháo đài, quỷ lửa, bộ xương héo (+ giáp ngựa, bóng tuyết, /locate) | xong (người dùng xác nhận 2026-11-16) |
 | 10d1 | Vực Lửa: người lợn, đổi vàng (+ thuốc, Tốc độ linh hồn), người lợn vệ binh, lợn rừng xác sống (người dùng chọn chia 10d, 2026-11-16) | xong (người dùng xác nhận 2026-11-16) |
 | 10d2 | Vực Lửa: tàn tích pháo đài lợn, phế tích cổ, netherite, bàn rèn 1.20 (+ /locate bastion, mỏ neo hồi sinh, đá nam châm) | xong (người dùng xác nhận 2026-11-16: "10 coi như xong hết") |
 | 10e | Vực Lửa: Quỷ héo, Ma bay hiền | bỏ (người dùng chọn 2026-11-16) |
-| 11 | (Tùy chọn) Cõi Hư Không | chỉ làm khi người dùng yêu cầu |
+| 11p | Pha chế thuốc: giá ủ, 256 công thức (client.jar), thuốc uống / ném, vạc, 13 hiệu ứng mới, nguyên liệu (đá đỏ, nấm, khối nhầy...) — làm trước Cõi Hư Không (người dùng chọn 2026-11-23) | xong (người dùng: "đã xong 11p", 2026-11-24) |
+| 11a | Mắt ender, pháo đài (stronghold — dựng đúng thuật toán Minecraft đọc từ client.jar), khung cổng End, cổng End (+ id block 2 byte) | xong (người dùng: "đã xong 11a", 2026-11-24) |
+| 11b | Cõi Hư Không: cõi thứ ba, địa hình đảo + quần đảo, 5 biome, cột obsidian, bệ cổng thoát, cây / hoa / quả chorus, bầu trời + lóe tím, luật cõi, khoảng không | xong (người dùng xác nhận 2026-11-24) |
+| 11c1 | Rồng hư không (bay, 4 trạng thái, đánh, hồi máu, thanh máu trùm, cầu lửa, hơi thở), tinh thể ender, rồng chết → XP + cổng thoát + trứng rồng | xong (người dùng xác nhận 2026-11-26) |
+| 11c2 | Cổng dịch chuyển và gọi lại rồng | xong (người dùng xác nhận 2026-11-26) |
+| 11d | Thành phố End, sò hư không và cánh bay (ghép lại theo EndCityPieces của jar 2026-11-27) | chờ người dùng test |
+| 12a | Mạch đá đỏ: dây, đuốc đá đỏ, khối đá đỏ, đèn; nút, cần gạt, tấm áp lực, cửa và TNT chạy bằng mạch thật | chờ người dùng test |
+| 12b | Bộ lặp, bộ so sánh (đọc khối chứa) | chờ người dùng test |
+| 12c | Pít-tông, pít-tông dính, khối nhầy dính, quan sát viên | chờ người dùng test |
+| 12d | Phễu, máy phân phát, máy thả, rương bẫy | chờ người dùng test |
+| 12e | Cảm biến ánh sáng ngày, khối mục tiêu, móc bẫy dây, cảm biến sculk phát điện | chưa làm |
+| 12f | (Tùy chọn) Xe goòng, đường ray điện / dò / kích hoạt | chỉ làm khi người dùng yêu cầu |
+| 11e | Hơi thở rồng / thuốc đọng | chưa làm |
 
 ### Ghi chú chuyển hướng: phần "1b" cũ dùng lại được gì cho Giai đoạn 2a/2b
 
@@ -1881,3 +1897,469 @@ tạo được nhiều thế giới (trước chỉ có một).
 - Đã kiểm (app thật qua CDP, thư mục dữ liệu riêng): danh sách một mình có world1; tạo "Thế giới 2" seed hello → server đổi
   sang thế giới mới seed hello, tự vào game; Tạo server → danh sách trống → "Server 1" (thế giới mới) → hiện địa chỉ; danh sách
   một mình không có Server 1; xóa Thế giới 2 → khỏi danh sách, thư mục vào Thùng rác. typecheck, build đạt.
+
+### Lập kế hoạch Giai đoạn 11 — Cõi Hư Không (2026-11-23) — chưa làm, chờ người dùng chốt LỰA CHỌN
+
+Người dùng gửi trang minecraft.wiki/w/The_End, yêu cầu lên kế hoạch làm như Vực Lửa. minecraft.wiki chặn đọc tự động (403), bản
+Fandom cũng chặn (402) → số liệu lấy từ client.jar (dimension_type the_end, worldgen end/*, 20 mẫu structure/end_city, loot
+end_city_treasure / shulker, recipe ender_eye / end_crystal, texture) + hiểu biết về bản Java (đánh dấu (tk), kiểm lại khi làm).
+- PLAN.md: Giai đoạn 11 thêm kế hoạch 11a (mắt ender, pháo đài dựng bằng code — jar không có mẫu, cổng End), 11b (cõi thứ ba: địa
+  hình đảo + khoảng không, 4 biome, cột obsidian, cây chorus, bầu trời / luật cõi), 11c (rồng, tinh thể, cổng thoát, cổng dịch chuyển),
+  11d (thành phố End từ mẫu jar, tàu, sò hư không, purpur, hộp sò, cánh bay), 11e tùy chọn; NGHIỆM THU từng phần; 6 LỰA CHỌN.
+- Vướng lớn: game cao 128 block, Cõi Hư Không gốc cao 256 → LỰA CHỌN 1 (đề xuất hạ cõi xuống, giới hạn tầng thành phố).
+- Cập nhật cùng ngày: đọc được minecraft.wiki qua Chrome của người dùng (Claude in Chrome) — The End, Stronghold, Eye of Ender, End
+  Spike, Ender Dragon, End Crystal, End Gateway, Chorus Plant, End City, Shulker, Elytra, terrain features; kế hoạch GĐ 11 trong PLAN đã
+  thay số (tk) bằng số (wiki): vòng pháo đài + các mảnh phòng, tọa độ / bán kính / độ cao 10 cột, 4 trạng thái rồng + công thức giảm
+  sát thương, tinh thể (hồi 1 máu / 0.5 giây trong 32 block, nổ 6), 20 vị trí cổng dịch chuyển + thuật toán cổng đôi, thành phố / tàu,
+  sò hư không, cánh bay (độ bền 432, sát thương đâm tường, pháo hoa 33.5 block/giây).
+- Người dùng chốt LỰA CHỌN GĐ 11 (2026-11-23): hạ Cõi Hư Không xuống (giữ 128); làm hệ thống pha chế thuốc TRƯỚC → thêm phần
+  11p (giá ủ dùng được, 279 công thức nhập từ client.jar, thuốc uống / ném, vạc, ~13 hiệu ứng mới; đọc wiki Brewing / Brewing Stand /
+  Splash Potion / Lingering Potion); 11e thành bắt buộc (hơi thở rồng, thuốc đọng, tên tẩm); cánh bay CÓ pháo hoa; KHÔNG màn hình kết
+  thúc; 11a / 11b tách; rồng đủ cơ chế. Thứ tự: 11p → 11a → 11b → 11c → 11d → 11e. Còn hỏi khi bắt đầu 11p: P1 rùa / Bậc thầy rùa, P2 thuốc Gió.
+  MECHANICS bảng mục 13 thêm dòng 11p, 11a–11e.
+
+## Giai đoạn 11p — Pha chế thuốc (2026-11-23)
+
+Trạng thái: xong (người dùng: "đã xong 11p", 2026-11-24). (Không git commit.) Người dùng chọn (2026-11-23): làm hệ thống thuốc trước Cõi Hư Không, bỏ thuốc Bậc thầy
+rùa và thuốc Gió; Giai đoạn 9 coi như xong hết. Số liệu: minecraft.wiki (Brewing, Brewing Stand, Splash Potion, Lingering Potion — đọc qua
+Chrome của người dùng) + client.jar.
+
+- Giá ủ dùng được (shared/brewing.ts: luật ô, mẻ 20 giây, bột quỷ lửa 20 mẻ; block entity "brewing" lưu cùng rương / lò; server
+  containers.ts mở + gửi tiến độ "brewing"; client ui/brewingView.ts). 256 công thức nhập từ client.jar bằng scripts/import-brewing.ts →
+  shared/brewingData.ts (npm run import-brewing).
+- Thuốc (shared/potions.ts): 41 loại × uống / ném (thuốc đọng: 11e); khóa cũ water_bottle / fire_resistance_potion / fire_resistance_splash_potion
+  giữ nguyên; icon chai tô màu theo hiệu ứng tạo bằng import-mc (mc-texture-map.json: icons/{drink,splash,lingering}_potion_<màu>); tên
+  tiếng Việt ghép "Thuốc ném Tốc độ II (1:30)" (client/stringsPotions.ts).
+- Hiệu ứng (shared/effects.ts — bảng FX_FIELDS thay chuỗi if cũ; trường số phẳng nên tự đồng bộ qua gói trạng thái): Tốc độ, Sức mạnh, Nhảy
+  cao, Bay lên, Hồi phục (thuốc), Nhìn đêm, Tàng hình, Thở dưới nước, Rơi chậm, Nhầy, Dệt, Nhiễm mọt, Hồi máu / Sát thương tức thì. Vật lý
+  (physics.ts): tốc độ, nhảy, rơi chậm, bay lên, không mất dưỡng khí, khối nhầy nảy. Chiến đấu: Sức mạnh cộng đòn. Client: Nhìn đêm (ánh sáng
+  tối thiểu 1, 10 giây cuối nhấp nháy), Tàng hình (người khác không thấy model — PlayerView.invis), quái chỉ phát hiện trong 7% tầm (+10% mỗi
+  món giáp). Icon HUD 13 hiệu ứng mới.
+- Thuốc ném (server/splash.ts) trúng người + sinh vật theo luật wiki; sinh vật có hiệu ứng (server/mobs/mobEffects.ts: độc / héo / hồi phục,
+  tốc độ / chậm, sức mạnh / yếu, nhầy / dệt / nhiễm mọt; xác sống đảo Hồi máu / Sát thương — isUndeadMob). Phù thủy ném thuốc thật.
+- Vạc (server/cauldron.ts; mesh vách + mặt nước; dữ liệu phụ kiểu "level"), chai thủy tinh múc nguồn nước (trước đây chưa có cách lấy chai
+  nước ngoài đổi vàng).
+- Nguyên liệu / block mới (blockIds11p.ts, blockTable11p.ts, recipes11p.ts, worldgen/mushrooms.ts): quặng đá đỏ (+ đá sâu), bụi đá đỏ, nấm
+  nâu / đỏ, khối nhầy, đường, mắt nhện lên men, lát dưa vàng, cà rốt vàng; công thức giá ủ, vạc. Phù thủy rơi thêm đá đỏ / đường / chai / bụi
+  đá phát sáng.
+- Kiểm tra: tests/brewing.test.ts (30 mục), tests/brewingServer.test.ts (9 mục: mở giá ủ, ủ 20 giây, vạc, múc nước, ném Hồi máu vào xác sống,
+  ném Độc vào lợn). typecheck, build, npm test 708 mục đạt. ITEMS.md tạo lại (588 vật phẩm).
+- Tồn tại / chưa kiểm bằng tay: giao diện giá ủ (bố cục), hạt màu quanh người có hiệu ứng (chưa làm — chỉ có hạt khi thuốc vỡ), sinh vật tàng
+  hình vẫn hiện (chỉ người chơi tàng hình), Kháng lửa / Bay lên chưa tác động lên sinh vật, quặng đá đỏ không phát sáng khi chạm, nấm không tự
+  lan. Thế giới đã sinh trước 11p: chunk cũ không có quặng đá đỏ / nấm (chỉ chunk mới).
+
+## Giai đoạn 11a — Mắt ender, pháo đài (stronghold), cổng End (2026-11-24)
+
+Trạng thái: xong (người dùng: "đã xong 11a", 2026-11-24). (Không git commit.) Người dùng gửi trang minecraft.wiki/w/Stronghold + ảnh sơ đồ pháo đài; đã đọc wiki qua Chrome
+và đọc thẳng mã dựng pháo đài trong client.jar (javap: StrongholdPieces + 13 lớp mảnh, StructurePiece, EyeOfEnder) — dựng theo mã jar, đối chiếu
+wiki khớp. Thông số: DESIGN.md mục 11a. Đã chạy lại import-textures, list-items (591 vật phẩm), list-places.
+
+- Pháo đài (shared/worldgen): strongholdRings.ts (128 chỗ trên 8 vòng + dời theo biome), strongholdPlan.ts (chọn / nối mảnh y hệt
+  StrongholdPieces: trọng số, giới hạn, lớp tối thiểu, hành lang lấp, làm lại khi thiếu phòng cổng, dời dưới mực nước biển; StrongholdLocator
+  tìm theo vùng / rương / gần nhất), strongholdPaint.ts (công cụ dựng theo hướng mảnh, gạch rêu / nứt / nhiễm mọt, cửa nhỏ 4 kiểu, rương quay lưng
+  vào tường), strongholdRooms.ts (12 mảnh dịch từ bytecode postProcess: cầu thang xoắn / thẳng, hành lang thẳng / rương, rẽ, ngã năm, nhà tù, phòng
+  lớn 4 kiểu, thư viện 1–2 tầng, phòng cổng, hành lang lấp). chunkGen.ts dựng pháo đài sau hầm mỏ / hầm quái. WORLDGEN_VERSION 12 → 13: chunk đã
+  lưu được chuyển một lần, giữ nguyên nội dung (pháo đài không đè lên chỗ đã đào / xây; chỉ chunk chưa lưu mới có pháo đài).
+- Block mới (blockIds11a.ts, blockTable11a.ts; id 245–248): gạch đá nhiễm mọt, tấm đá nhẵn, khung cổng End (dữ liệu phụ: hướng + bit mắt), cổng End.
+  Client vẽ khung (cao 13/16 + mắt) và cổng (mặt ở 12/16 và 6/16) — mesh/specialBlocks.ts. Ảnh mới trong mc-texture-map.json (khung, đá End, đá
+  nhẵn, cổng End cắt từ entity/end_portal, icon mắt ender).
+- Mắt ender: vật phẩm + công thức (ngọc hư không + bột quỷ lửa); shared/enderEye.ts (đường bay EyeOfEnder); server archery.ts (loại đạn "eye",
+  cờ 256), client clientArrows.ts (bay xuyên block, vệt hạt tím). server/endFrames.ts: đặt mắt vào khung, đủ 12 thì mở cổng + báo cả server, mắt
+  rơi / vỡ, bước vào cổng → "Cõi Hư Không chưa mở". shared/endPortal.ts (vòng 12 khung, chạm cổng).
+- Khác: lồng sinh mọt đá (SPAWNER_MOBS thêm silverfish), phá gạch nhiễm mọt ra mọt đá, mọt đá gọi bạn cả trong gạch nhiễm mọt, mọt đá chui vào
+  gạch đá; rương pháo đài theo 3 bảng (structureLoot.ts); /locate stronghold (end_portal, portal_room); list-places thêm 10 pháo đài gần nhất
+  kèm tọa độ lòng cổng; chữ tiếng Việt ở client/stringsEnd.ts.
+- File mới: shared strongholdConstants.ts, enderEye.ts, endPortal.ts, blockIds11a.ts, blockTable11a.ts, worldgen/strongholdRings.ts,
+  strongholdPlan.ts, strongholdPaint.ts, strongholdRooms.ts; server endFrames.ts; client stringsEnd.ts; tests/stronghold11a.test.ts (28 mục).
+- File sửa: shared blocks.ts, blockTable.ts, items.ts, recipes.ts, structureLoot.ts, mobTypes.ts, protocol.ts (2 khóa chat), floraConstants.ts
+  (WORLDGEN_VERSION 13), index.ts, worldgen/chunkGen.ts, locate.ts, index.ts, fortressPaint.ts (chỉ thêm export turn + nới kiểu fortWorld);
+  server archery.ts, actions.ts (1 dòng: mắt vào khung), realm.ts, mobs/cages.ts; client mesh/specialBlocks.ts, net/clientArrows.ts,
+  interact/interaction.ts (gửi ô nhắm khi cầm mắt), ui/itemNames.ts, strings.ts (trợ giúp /locate); scripts list-places.ts,
+  mc-texture-map.json; tests/run.ts; docs PLAN, DESIGN, ITEMS, DIA-DIEM.
+- Đã kiểm: typecheck, build đạt; npm test 736 mục đạt (708 cũ + 28 mới: vòng đặt, kế hoạch đủ 13 loại mảnh / đúng giới hạn / không chồng /
+  dưới mực nước biển / sinh lại y hệt, 12 khung + lồng mọt đá + rương đúng chỗ, tỉ lệ gạch 48 / 28 / 19 / 5%, công thức, đường bay mắt, ném mắt
+  trên server, 11 khung chưa mở / 12 khung mở, bước vào cổng, gạch nhiễm mọt, /locate, rương có đồ). Sinh chunk có pháo đài ~8 ms / chunk.
+  Chụp màn hình bằng server thử riêng (NO_SAVE, cổng 8799, không đụng server/data): phòng cổng (12 khung, 1 khung có mắt, cầu thang, lồng mọt
+  đá, song sắt, dung nham) và thư viện 2 tầng (lan can, đèn chùm, mạng nhện) giống mẫu.
+- Còn tồn tại / chưa chắc: ảnh cổng End gần như đen (cắt 16 × 16 từ ảnh sao của Minecraft — bản gốc vẽ bằng shader nhiều lớp); mắt ender
+  không xoay mặt về người xem; đặt khung cổng bằng /give không cần quay vào trong; chưa tự dò mọi pháo đài — biome dời chỉ dò lưới 16 block;
+  lần đầu ném mắt / /locate ở xa gốc có thể khựng ~0.5 giây (tính chỗ đặt 128 pháo đài). (Hết chỗ id block → đã đổi id sang 2 byte, mục dưới.)
+
+### Id block 2 byte + sửa mẫu công trình cũ (2026-11-24, người dùng chọn: "đánh sang 2 byte", "công trình cũ thì sửa cho đúng")
+
+Trạng thái: xong cùng 11a. (Không git commit.)
+- Id block là số 2 byte (0–65535): mảng id của chunk Uint16Array; ô (cell) = id | dữ liệu phụ << 16 (trước: << 8). Đổi toàn bộ chỗ tách / ghép ô
+  (`& 255` → `& 0xffff`, `>> 8` → `>> 16`, `<< 8` → `<< 16`; ~500 dòng trong ~90 file, bằng script có chặn các chỗ không phải ô: tách chỉ số
+  `i >> 8`, noise, gói sinh vật, hầm mỏ — mã nội bộ riêng), bảng tra theo id cỡ BLOCK_ID_LIMIT (chunk.ts), luồng sinh chunk / ánh sáng / dựng hình
+  dùng Uint16Array, gói sinh vật gửi loài phụ 2 byte (khối kẻ hư không cầm). PROTOCOL_VERSION 21 (tải lại trang), SAVE.FORMAT_VERSION 2.
+- Đổi dữ liệu cũ (tự động khi đọc, không xóa gì): file vùng "VXR1" (id 1 byte, ô 2 byte) đọc được và đổi sang dạng mới; lần lưu sau ghi "VXR2"
+  (id 2 byte, ô 4 byte). Nhà tự lưu (/structure save, <thế giới>/structures.json) dạng cũ đổi khi đọc, ghi lại kèm "cells: 2". Mẫu công trình
+  client/public_mc/structures.json: bản 2 (đã nhập lại); bản 1 cũ vẫn nạp được (tự đổi). Đã thử trên BẢN SAO server/data (world, world1, world2 +
+  Vực Lửa: 14.758 chunk, ~875.000 ô đã sửa): không ô nào sai, ghi VXR2 rồi đọc lại giống hệt; đọc 1,8 giây, ghi 7,7 giây (thế giới lớn nhất).
+- Mẫu công trình cũ sửa cho đúng (scripts/mcBlockMap.ts, nhập lại): gạch đá nhiễm mọt thật (6 ô — trước thay bằng gạch đá thường), tấm đá
+  nhẵn thật (252 ô ở nhà làng — trước thay bằng tấm đá). Gạch nhiễm mọt rêu / nứt / chạm, đá cuội nhiễm mọt vẫn thay bằng khối trông giống
+  (game chưa có các khối đó). WORLDGEN_VERSION 13 → 14 (chunk đã lưu giữ nguyên nội dung).
+- File mới: tests/blockIds16.test.ts (8 mục). File sửa chính: shared chunk.ts, blockMeta.ts, light.ts, structures.ts, mobCodec.ts, constants.ts,
+  floraConstants.ts, blocks.ts, blockIds11a.ts + các file tách / ghép ô; server storage.ts, genPool.ts; client mesh/mesher.ts, connectivity.ts,
+  specialBlocks.ts, world/chunkManager.ts; scripts mcBlockMap.ts; client/public_mc/structures.json (nhập lại); DESIGN.md (mục dữ liệu phụ).
+- Đã kiểm: typecheck, build, npm test 744 mục đạt; dựng hình chunk phòng cổng chạy ngoài trình duyệt (mesher đọc mảng 2 byte). Chưa chụp màn
+  hình lại trong trình duyệt (Chrome mất kết nối).
+- Lưu ý: lần đầu mở thế giới "world" sau bản này server chuyển ~11.800 chunk đã lưu sang bộ sinh mới (sinh lại từng chunk để so) — có thể mất
+  1–2 phút, chỉ một lần. Chưa có block nào id ≥ 256 trong game (sẽ có từ 11b); đường đi id ≥ 256 mới kiểm ở mức ô / chunk / file lưu.
+
+- Đóng gói app (2026-11-24, người dùng yêu cầu; từ nay là bước cố định trong AGENTS.md): `npm run dist-desktop` → desktop/release/VoxelSurvival-Setup-0.0.2.exe + Portable (có 11a + id 2 byte).
+
+## Giai đoạn 11b — Cõi Hư Không: địa hình, bầu trời, luật cõi (2026-11-24)
+
+Trạng thái: xong — người dùng xác nhận test đạt 2026-11-24 (gồm cả bản sửa kẻ hư không giật). (Không git commit.) Không cần web: số wiki đã có trong PLAN; còn lại đọc thẳng client.jar (javap: EndIslandFunction,
+TheEndBiomeSource, EndSpikeFeature, EndPodiumFeature, EndPlatformFeature, EndIslandFeature, ChorusFlowerBlock / ChorusPlantBlock, EndFlashState;
+JSON: dimension_type/the_end, noise_settings/end, density_function/end/*, biome/end_*). Thông số: DESIGN.md mục 11b.
+
+- Cõi thứ ba DIM.END (= 2) chạy song song (realm.ts), lưu ở <thế giới>/end; seed riêng băm từ seed thế giới. Cả cõi hạ 24 block (đã chốt số
+  trong PLAN): bệ tới nơi y 24, đảo chính ~y 7–38, cột đỉnh y 52–79.
+- Địa hình (shared/worldgen/endIslands.ts, endGen.ts): đảo chính + quần đảo ngoài (công thức jar), 5 biome, đảo nhỏ lơ lửng, 10 cột obsidian
+  (đá nền + lửa cháy mãi trên đỉnh, 2 cột có lồng 73 song sắt), bệ cổng thoát chưa mở (đuốc trên cột), bệ obsidian tới nơi, rừng chorus ở cao
+  nguyên (dựng cây trong thế giới ảo rồi vẽ phần trong chunk — vắt qua chunk vẫn liền). Sinh chunk ~1 ms (đảo chính) / ~5 ms (quần đảo).
+- Cổng End → sang ngay, dựng lại bệ (khối chắn rơi ra), quay mặt về tây (gói "dim" thêm yaw). Rời: chết / quản trị viên /end, /nether, /tp.
+- Luật: giường nổ (sức 5, lửa), mỏ neo nổ (đã có), mắt ender không ném, cổng Vực Lửa không châm, lửa trên đá nền cháy mãi, chỉ sinh kẻ hư
+  không (mọi độ sáng), khoảng không dưới y −64: mất 4 máu / tick ("rơi khỏi thế giới"), vật phẩm / sinh vật biến mất.
+- Bầu trời (client/game/endSky.ts + dayNight.ts): trời đen + hộp trời end_sky.png, sương #181318, ánh sáng nền đều, lóe tím mỗi 30 giây (ảnh
+  end_flash + ánh sáng trời tím — shader chunk thêm uSkyTint). F3 hiện tên biome Cõi Hư Không.
+- Block / đồ mới (id 249–252): đá End, gạch đá End, cây chorus (nối 6 hướng, chặt khúc dưới cả cây đổ, rơi 0–1 quả), hoa chorus (mọc theo
+  random tick, tàn ở tuổi 5); quả chorus (ăn: dịch chuyển ≤ 8 block, chờ 1 giây), quả chorus nổ (nung). Công thức gạch đá End. Ảnh mới trong
+  mc-texture-map.json (đã chạy lại import-textures, list-items: 597 vật phẩm).
+- File mới: shared endConstants.ts, chorus.ts, blockIds11b.ts, blockTable11b.ts, worldgen/endIslands.ts, worldgen/endGen.ts; server endWorld.ts;
+  client game/endSky.ts; tests/end11b.test.ts (29 mục).
+- File sửa: shared netherConstants.ts (DIM.END), blocks.ts (kiểu vẽ chorus / chorusflower, dữ liệu phụ "age"), blockTable.ts, blockRules.ts,
+  blockShapes.ts, randomTick.ts (hoa chorus, lửa cháy mãi theo cõi), explosion.ts, itemEntity.ts, items.ts, recipes.ts, smelting.ts,
+  survival.ts (nguồn sát thương "void"), survivalConstants.ts, protocol.ts, index.ts, worldgen/index.ts, dimGen.ts; server game.ts, realm.ts,
+  portals.ts (toEnd, cổng End), endFrames.ts (bỏ thông báo "chưa mở"), ticker.ts, movement.ts (quả chorus), player.ts, chat.ts (/end,
+  /locate), mobs/mobSystem.ts, mobs/netherSpawn.ts, mobs/mobs.ts; client mesh/specialBlocks.ts, world/chunkShader.ts, chunkMeshes.ts,
+  game/dayNight.ts, main.ts, net/netClient.ts, player/playerController.ts, ui/debugHud.ts, stringsEnd.ts, strings.ts, stringsMenu.ts;
+  scripts mc-texture-map.json; tests run.ts, stronghold11a.test.ts (bước vào cổng giờ sang Cõi Hư Không), nether.test.ts (3 cõi);
+  docs PLAN, DESIGN, ITEMS.
+- Đã kiểm: typecheck, build đạt; npm test 773 mục đạt (744 cũ + 29 mới: địa hình / biome / quần đảo, 10 cột đúng chỗ + lồng, bệ cổng thoát,
+  bệ tới nơi, sinh lại y hệt, rừng chorus đứng được cả ở mép chunk, chặt cây đổ, hoa mọc rồi tàn, công thức, cổng End → bệ + quay về tây, dựng
+  lại bệ, /locate, mắt ender, cổng Vực Lửa, quả chorus + chờ 1 giây, giường nổ, khoảng không, hồi sinh về thế giới chính, chỉ kẻ hư không,
+  khởi động lại không mất gì ở cả ba cõi). Dựng hình chunk (bệ, cột, lồng, rừng chorus) chạy ngoài trình duyệt không lỗi. Server thử riêng
+  (NO_SAVE, cổng 8799, có luồng phụ — không đụng server/data): /end → cõi 2 ở (100.5, 25, 0.5), nhận chunk, kẻ hư không xuất hiện.
+- Chưa kiểm bằng mắt (không dùng Chrome theo yêu cầu): bầu trời / lóe tím, độ sáng nền (0.42 — chỉnh END_SKY.AMBIENT_LIGHT nếu quá tối / sáng),
+  hình cây / hoa chorus, hình đảo.
+- Còn tồn tại / khác Minecraft: noise 3D là simplex thay old_blended_noise (đảo cùng dáng, không trùng khối); đáy đảo dồn lên (vì hạ 24 block);
+  cây chorus nối hình theo ô kề (Minecraft lưu nối trong dữ liệu khối — hai cây chạm nhau sẽ nối hình); chưa có cổng về (end_gateway_return)
+  — làm ở 11c; hoa chorus không vỡ khi bị bắn (chưa có).
+- Đóng gói app: `npm run dist-desktop` → desktop/release/VoxelSurvival-Setup-0.0.2.exe + Portable (có 11b).
+
+### Sửa lỗi 11b: kẻ hư không ở Cõi Hư Không giật / nhảy liên tục (2026-11-24, người dùng báo)
+
+- Nguyên nhân (đo bằng server giả, đứng ở đảo chính 120 giây, ~30 con): server tính "độ tối trời" theo giờ thế giới cho cả Cõi Hư Không →
+  ban ngày kẻ hư không tưởng đứng dưới nắng, cứ ~10 giây mỗi con lại dịch chuyển: 281 lần (ban đêm chỉ 8). Phía client nội suy cú dịch chuyển
+  thành một cú trượt vèo 100 ms (chân đá loạn) nên càng giật.
+- Sửa: END.NO_SKY_DARKEN = 15 (shared endConstants.ts) — Cõi Hư Không không có ban ngày (như MC: isDay luôn sai); mobSystem.ts dùng giá trị
+  này thay skyDarken; mobs.ts: không cháy nắng ở đó. Client clientMobs.ts: hai gói lệch > 4 block thì hiện thẳng ở chỗ mới. Sau sửa: 8 lần
+  / 120 giây cả ban ngày.
+- Đã kiểm: typecheck, build, npm test 773 mục đạt; đóng gói lại app.
+
+### Thêm: bản đồ thế giới cho quản trị viên, mức "nhẹ" (2026-11-24, người dùng yêu cầu — ngoài giai đoạn)
+
+Trạng thái: chờ người dùng test. (Không git commit.)
+- Phím M (đang ở chế độ quản trị, đang chơi): bản đồ nhìn từ trên xuống, tính theo seed ngay trên máy (luồng phụ mapWorker — không tốn
+  server / mạng) cho cả 3 cõi: biome + bóng đồi theo độ cao, nước tối dần theo độ sâu, đỉnh núi tuyết; ghi chú làng (kèm loại), tiền đồn,
+  nhà phù thủy, công trình độc nhất, cổng đổ nát (chỉ khi phóng gần), pháo đài (chỗ phòng cổng End), pháo đài Vực Lửa, tàn tích pháo đài
+  lợn, bệ cổng thoát / bệ tới nơi / 10 cột obsidian, điểm hồi sinh; người chơi khác (gói "mapPlayers", server chỉ trả cho quản trị viên,
+  1 giây / lần) và mũi tên hướng nhìn của mình. Kéo / lăn chuột (8 mức: 4 điểm ảnh / block → 32 block / điểm ảnh) / nhấp đúp = /tp tới đó
+  (cùng cõi) / Tab đổi cõi / C về chỗ mình / M, Esc đóng. Rê chuột: tọa độ, biome, độ cao / độ sâu, tên ghi chú.
+- Ô 128 × 128 điểm ảnh: thế giới chính 20–250 ms, Vực Lửa ~10 ms, Cõi Hư Không 13–80 ms (phóng gần ≤ 2 block / điểm ảnh: dò đúng từng cột
+  ~60–360 ms; thu nhỏ: ước lượng mép đảo bằng mật độ 2D, khớp ~92%). Đệm 600 ô; ô đang vẽ tạm hiện ô thô hơn.
+- Không hiện chỗ người chơi đã xây / đào (chỉ theo seed).
+- File mới: shared worldgen/worldMap.ts, worldMapEnd.ts; client ui/worldMap.ts, ui/mapTiles.ts, workers/mapWorker.ts, stringsMap.ts;
+  tests/worldMap.test.ts (10 mục). File sửa: shared worldgen/index.ts, endIslands.ts (noiseAt thành public), protocol.ts (gói mapPlayers —
+  không đổi PROTOCOL_VERSION: client cũ không gửi, server cũ bỏ qua); server handlers.ts; client main.ts, net/netClient.ts, strings.ts
+  (trợ giúp /help của quản trị viên); tests run.ts.
+- Đã kiểm: typecheck, build, npm test 783 mục đạt (địa hình / nước / độ cao khớp bộ sinh từng điểm, ghi chú làng khớp, Vực Lửa, Cõi Hư Không
+  phóng gần khớp 100% / thu nhỏ ≥ 85%, gói vị trí chỉ cho quản trị viên). Đóng gói lại app. Chưa xem bằng mắt (không dùng Chrome): màu,
+  bóng đồi, chữ ghi chú.
+
+## Giai đoạn 11c1 — Rồng hư không, tinh thể ender, cổng thoát, trứng rồng (2026-11-24)
+
+Trạng thái: xong (người dùng xác nhận 2026-11-26). Người dùng chọn: tách 11c thành 11c1 / 11c2; giữ lồng song sắt như gốc; trứng rồng Shift +
+bấm để nhặt; thế giới đã vào Cõi Hư Không thì rồng sinh lần tới có người vào. Số đọc thẳng client.jar (javap: EnderDragon, phases/*, EndCrystal,
+DragonFireball, EnderDragonModel, EndCrystalModel, EnderDragonRenderer). Thông số: DESIGN.md mục 11c1.
+
+- Rồng + tinh thể là sinh vật (MOB_DEFS "ender_dragon", "end_crystal", cờ special) nhưng tự xử lý qua Mobs.special (server/src/dragon): không
+  vật lý / AI / môi trường thường; dùng lại đánh, tên, vụ nổ, gửi mạng, lưu. Rồng gửi cho người trong 192 block; máu gửi trong biến thể (thanh
+  máu trùm), trạng thái trong byte riêng.
+- Bay theo aiStep của jar (đổi hệ góc), 24 nút trên 3 vòng; trạng thái: canh giữ, lao bắn (cầu lửa rồng), hạ cánh, đậu (nhìn quanh → gầm →
+  phun hơi thở, tối đa 4 lần), cất cánh, húc, chết. Đơn giản hóa: bay thẳng giữa các nút (jar tìm đường A* trên đồ thị nút).
+- Đánh: hất cánh (đẩy văng + 5 máu), húc đầu / cổ 10 máu; phá block khi bay xuyên (trừ khối miễn); hồi máu từ tinh thể gần nhất (tia trắng).
+- Nhận đòn: hộp 8 phần (client chọn mục tiêu + server đánh tay + tên), trúng đầu đủ sát thương, chỗ khác / 4 + 1; miễn lửa / rơi / ...; đậu
+  thì tên bật ra; > 50 máu khi đậu thì cất cánh; tinh thể bị đánh nổ sức 6, rồng mất 10 máu.
+- Đám hơi tím (server/dragon/clouds.ts, gói "clouds" → hạt tím): cầu lửa rồng 3 → 7, 12 máu/giây; hơi thở 5, 6 máu/giây; bỏ qua giáp.
+- Chết: bay về bệ, bay lên, quay, tia sáng (client), XP 12000 / 500 (cục XP tối đa 500 để không sinh hàng trăm vật phẩm); bệ cổng thoát mở
+  (lòng = cổng End), trứng rồng lần đầu. Cổng thoát ở Cõi Hư Không → về điểm hồi sinh thế giới chính.
+- Đồ / khối mới: tinh thể ender (công thức 7 kính + mắt ender + nước mắt ma bay; đặt trên obsidian / đá nền), trứng rồng (id 253, rơi như cát,
+  bấm: dịch chuyển, Shift + bấm: nhặt). Ảnh mới trong mc-texture-map.json (rồng, mắt rồng, tinh thể, tia, cầu lửa, trứng, thanh máu trùm);
+  đã chạy import-textures, list-items (599 vật phẩm).
+- Client: model rồng khai báo tay theo số jar (đầu + hàm, 5 khúc cổ, thân, 2 cánh 2 đoạn, 4 chân 3 đoạn, 12 khúc đuôi; mắt phát sáng), cổ / đuôi
+  uốn theo lịch sử bay như setupAnim của jar, cánh vỗ theo animTime; tinh thể nhấp nhô, 3 lớp xoay, tia hồi máu; thanh máu trùm; tia sáng khi chết.
+- File mới: shared dragonConstants.ts, dragonParts.ts; server dragon/dragons.ts, dragonAI.ts, dragonAttack.ts, clouds.ts, endFight.ts,
+  crystalItem.ts; client mobs/mobModels11c.ts, mobPose11c.ts, mobExtras7b.ts (tách từ clientMobs.ts), ui/dragonHud.ts; tests/dragon11c.test.ts
+  (28 mục).
+- File sửa: shared mobTypes.ts, blockIds11b.ts, blockTable11b.ts, blocks.ts (kiểu vẽ "egg"), items.ts, recipes.ts, protocol.ts (gói clouds),
+  index.ts, worldgen/endGen.ts (paintPodium xuất ra, bản đã mở), worldgen/index.ts; server realm.ts, mobs/mobs.ts (điểm móc special, chuyển
+  eatGrass sang mobCtx.ts), mob.ts (spec), mobSync.ts, mobEnv.ts, mobInteract.ts, archery.ts (cầu lửa rồng, hộp nhiều phần, tên bật), actions.ts
+  (1 dòng), portals.ts (cổng thoát), storage.ts (endFight); client mobs/clientMobs.ts, mobModels10b.ts, net/clientArrows.ts, net/netClient.ts,
+  mesh/specialBlocks.ts, main.ts, stringsEnd.ts, strings.ts (trợ giúp /summon); scripts mc-texture-map.json; tests run.ts, end11b.test.ts
+  (bỏ rồng / tinh thể khỏi mục "chỉ kẻ hư không"); docs PLAN (ghi chú lựa chọn), DESIGN, ITEMS.
+- Đã kiểm: typecheck, build đạt; npm test 811 mục đạt (783 + 28 mới: hộp nhiều phần, công thức, sinh rồng + 10 tinh thể, bay vòng không rời đảo,
+  hồi máu + tia, luật sát thương, tinh thể nổ / biến mất, hạ cánh → đậu → gầm → phun, tên khi đậu, cất cánh, phá block, đám hơi bỏ qua giáp,
+  cầu lửa, lao bắn, hất cánh, chết → 12000 XP + cổng + trứng, không tự sinh lại, trứng dịch chuyển / nhặt, /summon + 500 XP, cổng thoát, đặt tinh
+  thể, lưu / nạp). Server thử 2 phút có rồng: tick p99 3 ms. Dựng model rồng / tinh thể ngoài trình duyệt: dài ~16 block, đầu đúng hướng.
+- Chưa kiểm bằng mắt (không dùng Chrome): hình rồng / cánh vỗ / cổ đuôi uốn, tinh thể + tia, thanh máu trùm, tia sáng khi chết, hạt đám hơi.
+- Còn tồn tại / khác Minecraft: hộp đầu / cổ nâng 1.5 block cho khớp hình; đường bay thẳng giữa nút (không A*); chưa có sương tối khi đánh rồng,
+  âm thanh; đám hơi chỉ hại người chơi (Minecraft hại cả sinh vật); trứng không vỡ khi rơi trúng đuốc; trứng không dịch chuyển khi bị đánh (chỉ
+  khi bấm). Cổng dịch chuyển, gọi lại rồng: 11c2.
+- Đóng gói app: `npm run dist-desktop` → desktop/release/VoxelSurvival-Setup-0.0.2.exe + Portable (có 11c1).
+- Sửa (2026-11-25, người dùng báo "trứng chưa tương tác được"): client chỉ gửi gói dùng khi cầm đồ / bấm khối dùng được → tay không bấm trứng
+  không gửi gì (test cũ gọi thẳng onSpecial nên không bắt được). Sửa: client/src/interact/interaction.ts — chuột phải vào trứng luôn gửi
+  (kể cả Shift); server/src/actions.ts — chuột trái (digStart) vào trứng cũng dịch chuyển như Minecraft, Shift + chuột trái / phải nhặt.
+  tests/dragon11c.test.ts đi qua đúng digStart / use. npm test 812 mục đạt, build + dist-desktop lại.
+- Sửa ngày 2026-11-26 khi người chơi bấm trứng rồi không thấy đâu. Tái hiện được trứng dịch chuyển ra không trung và Shift + bấm bị hiểu là
+  bấm thường nếu tick di chuyển chưa cập nhật. Nay hai nút chuột gửi trạng thái Shift cùng thao tác dùng trứng, kể cả khi bay. Server chọn ô có
+  khối đỡ, báo tọa độ vào chat riêng cho người bấm và giữ trứng ở chỗ cũ nếu không tìm được ô. Shift + bấm nhặt vào túi.
+  Các tệp đã sửa gồm client/src/interact/interaction.ts, client/src/stringsEnd.ts, server/src/actions.ts, server/src/realm.ts,
+  server/src/dragon/crystalItem.ts, shared/src/dragonConstants.ts, shared/src/protocol.ts, tests/dragon11c.test.ts và docs/DESIGN.md.
+  Typecheck, build và 814/814 mục kiểm thử đạt (11c1 đạt 31/31). Đã kiểm riêng 8 tổ hợp nút trái/phải, có/không Shift, đứng/bay ở client.
+  Đã đóng gói Setup và Portable 0.0.2. Người dùng xác nhận 11c1 đạt trước khi bắt đầu 11c2.
+
+## Giai đoạn 11c2 — Cổng dịch chuyển và gọi lại rồng (2026-11-26)
+
+- Cổng đảo chính mở theo số lần thắng, tối đa 20. Cặp cổng được tạo ở lượt đi đầu và lưu trên server. Trong thế giới cũ đã thắng rồng, cổng đầu xuất hiện ở lần vào End tiếp theo. Cổng về tự nhiên sinh độc lập theo seed và chunk.
+- Bốn tinh thể đặt đúng bệ khởi động nghi thức 604 tick, dựng lại 10 cột, phát tia và vụ nổ. Hỗ trợ hủy giữa chừng và lưu / mở lại. Lần thắng sau giữ mức 500 XP và mở cổng kế tiếp.
+- File mới gồm `shared/src/worldgen/endGateways.ts`, `server/src/dragon/{gateways,gatewayLanding,resummon}.ts`, `client/src/fx/gatewayBeams.ts`, `client/public_mc/environment/end_gateway_beam.png` và `tests/gateways11c2.test.ts`.
+- File sửa trong shared gồm `archery.ts`, `blockIds11b.ts`, `blockTable11b.ts`, `constants.ts`, `dragonConstants.ts`, `protocol.ts`, `worldgen/{endGen,index}.ts`. Server gồm `archery.ts`, `realm.ts`, `serverWorld.ts`, `dragon/{dragons,endFight}.ts`. Client gồm `main.ts`, `net/netClient.ts`, `mobs/{clientMobs,mobPose11c}.ts`, `stringsEnd.ts`. Cập nhật `scripts/list-places.ts`, `scripts/mc-texture-map.json`, `tests/run.ts`, `docs/{DESIGN,DIA-DIEM,PROGRESS}.md`.
+- Typecheck và build đạt. `npm test` đạt 828/828, trong đó 14/14 thuộc 11c2. `npm run dist-desktop` đã tạo Setup và Portable 0.0.2; bản đóng gói có mã cổng và ảnh tia. Đã kiểm cả trường hợp phải sinh đảo nhỏ giữa khoảng không và chu kỳ lóe tia hai phút.
+- Đã thử hai người cùng kích hoạt một cổng lần đầu với hai worker sinh chunk thật. Cả hai đến cùng một cổng đôi. Thử vòng tick đầy đủ sau nghi thức cho đúng một rồng và mười tinh thể trên cột. Cần chơi thử trực tiếp để xác nhận hình tia, chỗ đáp và cảm giác ném ngọc qua khe.
+
+## Giai đoạn 11d — Thành phố End, sò hư không và cánh bay (2026-11-26)
+
+- Sinh thành phố theo seed và chunk, gồm tháp phân tầng, cầu, que End, rương và tàu buồm bay có kho cánh, mặt nạ đầu rồng và giá ủ chứa hai bình Hồi máu. Cập nhật `/locate end_city` và bảng tọa độ theo seed. Bố cục, mô hình và ảnh của 11d được tạo riêng cho dự án.
+- Sò hư không bám tường và trần, hé vỏ, bắn đạn truy đuổi gây Bay lên, miễn lửa, có thể dịch chuyển và nhân bản. Khối purpur và que End có công thức. Hộp sò có 27 ô, nhuộm và phá giữ đồ bên trong. Rương Ender lưu riêng theo người chơi.
+- Cánh dùng ô áo và bắt đầu lượn khi bấm Space trên không. Server và client dùng chung vật lý. Có va chạm, độ bền, phù phép, sửa bằng màng ma đêm và pháo hoa hỗ trợ lượn. Khung trưng bày giữ độ mòn và phù phép của cánh.
+- File mới trong shared gồm `blockTable11d.ts`, `endCity{Constants,Items,Loot}.ts`, `wings.ts`, `worldgen/endCity{,Paint}.ts`. Server thêm `endProjectiles.ts`, `wingFrame.ts` và `mobs/voidShells.ts`. Client thêm `mobs/voidShellModel.ts`, `player/wingModel.ts`, `stringsCity.ts` và ảnh gốc trong `client/public_mc`. Thêm `tests/endCity11d.test.ts`.
+- Mã đã nối vào bộ sinh End, phiên bản lưu chunk End, bảng khối/vật phẩm, công thức, dữ liệu block, túi đồ, giao thức di chuyển, hệ thống đạn, AI, màn hình rương và hiển thị nhân vật. Cập nhật `scripts/list-places.ts`, `tests/run.ts`, `docs/PLAN.md`, `docs/DESIGN.md`, `docs/DIA-DIEM.md`, `docs/ITEMS.md`. Thế giới đã lưu ở 11c2 áp lại các ô sửa lên bộ sinh mới.
+- File shared sửa gồm `blockIds11b.ts`, `blockTable.ts`, `blockEntities.ts`, `blockRules.ts`, `items.ts`, `recipes.ts`, `inventory.ts`, `inventoryOps.ts`, `crafting.ts`, `anvil.ts`, `enchantments.ts`, `physics.ts`, `survival.ts`, `mobTypes.ts`, `combat.ts`, `netCodec.ts`, `constants.ts`, `protocol.ts`, `index.ts` và `worldgen/{endGen,index}.ts`.
+- File server sửa gồm `actions.ts`, `containers.ts`, `storage.ts`, `serverWorld.ts`, `player.ts`, `game.ts`, `chat.ts`, `movement.ts`, `realm.ts`, `combat.ts`, `archery.ts`, `sync.ts`, `explosions.ts`, `portals.ts`, `dragon/{dragonAttack,gateways}.ts` và `mobs/{mob,mobDrops}.ts`.
+- File client sửa gồm `main.ts`, `stringsEnd.ts`, `game/session.ts`, `net/{clientArrows,remotePlayers}.ts`, `mesh/specialBlocks.ts`, `mobs/clientMobs.ts`, `player/{playerController,prediction,playerModel,armorModel,thirdPerson}.ts` và `ui/{itemNames,survivalHud}.ts`.
+- Đã soát bằng code 145 thành phố, 42 tàu và 724 vị trí sò trong vùng quanh gốc của seed bản web. Sàn dịch chuyển của `/locate` có khoảng đứng và các vị trí sò có mặt bám cùng khoảng mở vỏ. Chờ chơi thử để đánh giá bố cục, mô hình, đường đạn và cảm giác lượn.
+- Typecheck, build và 845/845 mục test đạt, gồm 17 mục của 11d. Đã kiểm thêm việc nạp chunk 11c2 giữ ô người chơi đã sửa. Đóng gói lại Setup và Portable 0.0.2 từ bản cuối.
+
+### Cập nhật theo phản hồi về End Highlands (2026-11-26)
+
+- Nhập đủ 20 mẫu End City và các texture liên quan từ `assets-src/minecraft/client.jar` do người dùng cung cấp. Thành phố dùng tầng nền, tháp, cầu và tàu từ các mẫu NBT, ghép theo seed hiện tại. Giữ tọa độ thành phố của `/locate end_city`, giữ các ô đã sửa trong save, và giữ dữ liệu rương/giá ủ đã mở ở vị trí cũ. Cờ treo chưa có khối tương ứng trong game.
+- Que End giữ hướng từ mẫu. Tàu có đủ ba sò gác theo dấu Sentry, đầu rồng, hai rương, khung cánh bay và giá ủ với hai bình Hồi máu II. Sò và cánh dùng texture từ jar.
+- Bản đồ quản trị viên `M` có Thành phố End, Tàu End, cổng về tự nhiên và các cặp cổng đã mở. Rê chuột xem tọa độ, nhấp đúp dùng đúng tọa độ đứng đã đánh dấu. Đã tạo lại `docs/DIA-DIEM.md` với cột tọa độ boong tàu.
+- Thêm `shared/src/worldgen/endCityTemplates.ts`. Cập nhật `scripts/{import-structures,mcBlockMap,list-places}.ts`, `scripts/mc-texture-map.json`, `client/public_mc`, `shared/src/worldgen/{endCity,endCityPaint,endGen,worldMap}.ts`, định nghĩa khối và giao thức, `server/src/{serverWorld,realm,handlers}.ts`, `server/src/{dragon/gateways,mobs/voidShells}.ts`, `client/src/{main,stringsMap,net/netClient,ui/worldMap,mesh/specialBlocks,mobs/voidShellModel,mobs/mobModels,player/wingModel}.ts`, `tests/{endCity11d,worldMap}.test.ts` và `docs/{PLAN,DESIGN,DIA-DIEM}.md`.
+- Typecheck, build, 850/850 mục kiểm thử và đóng gói Setup/Portable 0.0.2 đạt. Soát 42 tàu trong 145 thành phố quanh gốc seed hiện tại, cả 42 đều có đủ ba sò và điểm đứng trên boong. Đã xem tháp và tàu trong client chạy thật. Kiểm bằng mã giao diện cho nhãn, tọa độ khi rê chuột và lệnh nhấp đúp đúng boong. Chờ người dùng chơi thử bố cục, nhãn trên bản đồ, sò và cảm giác lượn.
+
+### Sửa hiển thị Shulker và đầu rồng trên tàu End (2026-11-26)
+
+- Sửa lớp trong suốt của vỏ Shulker để các vùng rỗng không thành mảng đen. Nắp nhấc cao hơn khi hé hoặc bắn, khuôn mặt bên trong nhô lên và quay về phía người đang nhìn. Đã nhìn thấy hai mắt của sò đang bắn trong client dùng texture từ jar.
+- Đầu rồng đặt dưới dạng khối dùng chung các phần đầu, sừng, mõm, hàm và vùng ảnh với model rồng 11c1. Mesh, vùng nhắm và va chạm cùng xoay theo hướng khối. Đặt lên vách quay ra ngoài, đặt trên mặt ngang quay về người chơi. Đã xem đúng đầu rồng ở mũi tàu tại (386, 53, 1016) trên seed `9za21equoa`.
+- File thêm/sửa gồm `shared/src/{dragonHead,blockShapes,placement}.ts`, `client/src/{atlas,main}.ts`, `client/src/mesh/{boxTexture,dragonHead,mesher,specialBlocks}.ts` và `client/src/mobs/{clientMobs,mobModels,mobModels11c,voidShellModel}.ts`.
+- Typecheck, build và 850/850 kiểm thử đạt. Kiểm thêm vỏ đóng, hé, mở và hướng nhìn của Shulker, cùng mesh, mặt ảnh và vùng nhắm đầu rồng ở cả bốn hướng. Đã đóng gói lại Setup và Portable 0.0.2. Giai đoạn 11d chờ người dùng chơi thử.
+
+## Giai đoạn 8h1 — Vùng Tối Sâu, sculk và lệnh giữ đồ khi chết (2026-11-26)
+
+- Sinh biome 3D theo seed dưới núi. Từ y 1 tới trần biến thiên quanh y 48 có đá sâu, hang khô, sculk và mạch trên nền, vách và trần. Có cảm biến, xúc tác, sculk gào tự nhiên, bốn loại quặng đá sâu và khối đá sâu gia cố. Dùng ảnh từ `assets-src/minecraft/client.jar`. Quái và dơi tự nhiên tránh biome, lồng sinh quái vẫn chạy. Cảm biến và sculk gào có hình dạng và metadata cho giai đoạn tiếp theo.
+- `/locate deep_dark` dùng được cho người chơi thường. HUD quản trị nhận diện theo độ cao. Cập nhật tọa độ gần hồi sinh trong DIA-DIEM.md và danh sách vật phẩm. Với seed `9za21equoa`, tọa độ gần điểm hồi sinh trong file là `-931 34 -37`.
+- Chuyển riêng chunk thế giới chính từ bản sinh cũ sang 15. Tái sinh phần trong biome, giữ ô ở ngoài, khối chứa có đồ và cả hai nửa rương đôi. Kiểm với save thử thấy đồ rơi và người chơi bị lấp được chuyển lên trên. Người chơi giữ túi, giáp, XP và rương Ender. Luồng chuyển đổi được kiểm tra bằng thư mục tạm.
+- Thêm `/keepinventory on`, `/keepinventory off` và `/keepinventory` vào chat và trợ giúp. Server lưu riêng cho mỗi người chơi, mặc định tắt. Đã kiểm bật/tắt, chết, đăng nhập lại và tài khoản khác.
+- File mới gồm `shared/src/{deepDarkConstants,blockIds8h,blockTable8h}.ts`, `shared/src/worldgen/deepDark{,Features,Locate}.ts`, `server/src/regenDeepDark.ts`, `client/src/mesh/sculkMesh.ts`, ảnh sculk và quặng mới trong `client/public_mc/textures` và `tests/deepDark8h1.test.ts`. Nối vào bộ sinh chunk/hang/quặng, vị trí hầm mỏ, chỗ bám/đặt/phá khối, sinh quái, lưu và chat của server, atlas/mesh/HUD của client, `scripts/{list-places,mc-texture-map.json}`, bộ chạy test và tài liệu.
+- Kiểm thử 8h1 đạt 11/11, gồm 143 mạch sculk sát rìa chunk có chỗ bám hợp lệ trong vùng thử. Đã xem hang và thử lệnh qua client thật trên server RAM. Chờ người dùng chơi thử cách tìm hang và đào sculk trong bản desktop. Giai đoạn kế tiếp trong chuỗi này là 8h2.
+- Typecheck, build, toàn bộ 861/861 kiểm thử và đóng gói Setup/Portable 0.0.2 đều đạt. Kiểm thêm quái và dơi tự nhiên bị chặn trong Vùng Tối Sâu.
+
+## Giai đoạn 8h2 — Rung động, sculk gào, Bóng tối và xúc tác lan sculk (2026-11-26)
+
+- Cảm biến nhận rung động từ các hành động sinh tồn và bước chân sinh vật. Len chặn đường truyền, bước trên len/thảm và đi lẻn làm im các nhóm tương ứng. Hạt bay tới cảm biến, tua sáng khi nhận. Cảm biến chuyển tín hiệu của người chơi sang sculk gào gần đó.
+- Sculk gào tự nhiên phát vòng hạt, tăng mức cảnh báo cho nhóm gần đó và gây Bóng tối 12 giây khi gào xong. Giẫm trực tiếp có tác dụng cả khi đi lẻn. Lưu cảnh báo theo người chơi. Quản trị viên dùng `/warning [tên] [0–4]` để xem hoặc đặt mức. Sculk gào đặt lại hoặc mọc từ xúc tác chỉ phát vòng hạt. Gọi Kẻ Canh Giữ thuộc 8h3.
+- Sinh vật có XP chết trên nền đặc trong phạm vi xúc tác thì xúc tác hấp thụ XP, nở và lan khối/mạch sculk từ chỗ chết. Sculk có thể mọc cảm biến hoặc sculk gào nhân tạo. Lan sculk thay đổi khối, biome tại tọa độ vẫn do bộ sinh địa hình quyết định.
+- Thêm `server/src/sculk/{sculkIndex,vibrations,catalysts,sculkSystem,connectSculk}.ts`, `client/src/fx/sculkFx.ts` và `tests/sculk8h2.test.ts`. Nối với cập nhật chunk, sự kiện sinh tồn, sinh vật, XP, chat và lưu người chơi của server. Cập nhật `shared/src/{deepDarkConstants,effects,survivalConstants,protocol,netCodec}.ts`, hiển thị sculk, HUD và sương mù phía client, `scripts/mc-texture-map.json`, DESIGN và MECHANICS.
+- Nhập lại từ `assets-src/minecraft/client.jar`. Ảnh mới gồm `particle/vibration.png` (nguyên khung đầu 18 × 18 của chuỗi ảnh), `particle/shriek.png`, `particle/sculk_soul_0.png` và `mob_effect/darkness.png`. Cảm biến và xúc tác dùng texture trạng thái đã nhập ở 8h1. Đối chiếu pixel các ảnh này với jar đều khớp.
+- Đã chạy 15 kiểm thử riêng của 8h2, gồm đường truyền, thời gian của cảm biến, cảnh báo nhóm, Bóng tối, sculk gào nhân tạo và XP của bò trong/ngoài tầm xúc tác. Đã giẫm sculk gào tự nhiên trong client thật ở `-964 21 -19` trên server RAM với seed `9za21equoa` và thấy phụ đề, vòng hạt, Bóng tối.
+- Kiểm thêm cảnh báo tự nhiên tăng tới mức 4, giữ mức và thời gian hồi khi đăng nhập lại trên save thử, cùng giới hạn hai khối mọc từ xúc tác. Typecheck, build và toàn bộ 876/876 kiểm thử đạt.
+- Đã đóng gói Setup và Portable 0.0.2 với ảnh rung động đúng kích thước. Chờ người dùng chơi thử trên desktop, gồm hạt và tua cảm biến, Bóng tối khi giẫm sculk gào tự nhiên và xúc tác lan khi giết bò gần đó.
+
+## Giai đoạn 8h3 — Kẻ Canh Giữ (2026-11-26)
+
+- Sculk gào tự nhiên ở mức 4 tìm điểm sinh sau 90 tick hoặc ngay khi khối đang gào bị phá. Có 20 cột thử trong hộp 11 × 13 × 11, cần nền đặc và ba ô cho thân. Có thể gọi Warden bằng `/summon warden` trong chế độ quản trị. Đã kiểm sculk gào tự nhiên ở `-964 21 -19` trên bản sao RAM của seed `9za21equoa`.
+- Warden điều tra vị trí rung động hoặc nơi đạn va vào, có ngửi và giận theo từng mục tiêu, ưu tiên người chơi. Có cận chiến 30, vô hiệu khiên 5 giây và sóng âm 10 xuyên khối, giáp, phù phép Bảo vệ và khiên. Bóng tối lặp mỗi 6 giây. Khi yên lặng 60 giây và vắng mục tiêu để ngửi, Warden đào xuống rồi biến mất. Có 500 máu, miễn lửa và dung nham, rơi một xúc tác và 5 XP khi người chơi giết.
+- Dùng bộ trích sẵn đọc 11 phần hình học, điểm xoay và UV của `WardenModel` từ `client.jar` 26.3. Nhập skin 128 × 128, bốn lớp sáng và 16 khung `sonic_boom`. Đối chiếu pixel cả 21 ảnh với jar. Client có hoạt ảnh trồi, đào, gầm, ngửi, đánh, nạp sóng âm và phụ đề. Tim đập 30 hoặc 120 lần/phút tùy mức giận.
+- Thêm `server/src/mobs/{brainWarden,wardenAnger}.ts`, `server/src/sculk/wardenSpawn.ts`, `client/src/mobs/mobModels8h.ts` và `tests/warden8h3.test.ts`. Nối với `sculk`, quản lý sinh vật, cung tên và `Combat` của server, gói `MOBS`, hiệu ứng client, trình nhập ảnh và hình học, DESIGN và MECHANICS. Giao thức 27.
+- 28/28 kiểm thử riêng đạt, gồm sinh từ sculk gào, hình hộp khi trồi/đào, tín hiệu qua len, tiếng đạn, ngửi, gầm, khiên, sóng âm, Bóng tối từ giây thứ sáu, đồ rơi, chất lỏng và đào xuống. Kiểm thêm bằng luồng ném bóng tuyết thật, đổi cõi khi đang bị nhắm và nạp vị trí/máu từ dữ liệu lưu thử.
+- Đã xem model Warden và bốn lớp phát sáng hiện trong client nối server RAM. Typecheck, build và toàn bộ 904/904 kiểm thử đạt.
+- Đã đóng gói Setup và Portable 0.0.2. Chờ người dùng chơi thử lần gọi từ sculk gào, ngửi/điều tra, cận chiến và sóng âm, nhịp tim/Bóng tối và lúc đào xuống trên app desktop.
+
+### Bóng tối, ánh sáng sculk và thanh máu Warden
+
+- Bóng tối dùng sương mù ở xa và giữ vùng gần 4 block nhìn rõ nguồn sáng. Xúc tác và sculk gào luôn phát mức 7. Ô không khí kề bên nhận mức 6 kể cả qua rìa chunk. Bật `/admin on` xóa Bóng tối đang còn, chế độ quản trị miễn đợt áp mới.
+- Thêm thanh máu Kẻ Canh Giữ theo kiểu thanh của rồng. Hiện trong tầm 48 block và đồng bộ theo máu server qua giao thức 28. Xác nhận sau khi giết, lần kích sculk gào tự nhiên hợp lệ ở mức 4 gọi lại sau 90 tick nếu có chỗ phù hợp. Hồi cảnh báo cá nhân 10 giây tính từ lần kích trước.
+- Sửa `shared/src/{blockTable8h,deepDarkConstants,mobCodec,constants}.ts`, `server/src/{chat,mobs/mobSync}.ts`, `client/src/{main,player/viewEffects,mobs/clientMobs,mobs/mobModels,ui/dragonHud}.ts`, hai bộ kiểm thử 8h1 và 8h3, cùng PLAN, DESIGN và MECHANICS.
+- Kiểm trực tiếp sculk gào tự nhiên trên seed `9za21equoa` thấy mức 7 tại khối và 6 ở ô ngay trên. Client nối server RAM hiện Bóng tối với vùng gần 4 block, xóa sương khi bật quản trị, cập nhật thanh từ 500 xuống 499 sau cú đánh và ẩn thanh khi ra xa.
+- Typecheck, build và 912/912 kiểm thử đạt. Hai bộ 8h1 và 8h3 lần lượt đạt 13/13 và 34/34.
+- Đã đóng gói lại Setup và Portable 0.0.2 với giao thức 28. Chờ người dùng thử ánh sáng và thanh máu trong app desktop.
+
+## Giai đoạn 8h4 — Thành phố cổ (2026-11-26)
+
+- Đối chiếu kiến trúc trên [Minecraft Wiki](https://minecraft.wiki/w/Ancient_City) và nhập toàn bộ 58 mẫu NBT Thành phố cổ có trong `client.jar` 26.3, bảy nhóm ghép và ba bộ xử lý xuống cấp. Có khung đá sâu gia cố và tầng hầm, đường len xám, tháp, các phòng đổ nát, phòng xông hơi và hộp băng. Các phòng phụ tùy biến thể. Một tham chiếu đến `intact_horizontal_wall_stairs_5` của nhóm tường không có NBT trong jar. Dùng ảnh gốc của jar cho các khối mới và 32 khung kim la bàn.
+- Thêm `shared/src/worldgen/ancientCity{Plan,Paint}.ts`, `shared/src/{ancientCityLoot,recipes8h}.ts`, `client/src/stringsAncientCity.ts` và `tests/ancientCity8h4.test.ts`. Sửa trình nhập `scripts/{import-structures,mcBlockMap,mc-texture-map.json}`, dữ liệu `client/public_mc`, bảng khối và vật phẩm, cơ chế phù phép và vật lý lẻn, bản đồ, danh sách địa điểm, sinh quái, lưu người chơi và chuyển vùng sinh lại của thế giới chính. Nối la bàn hồi tưởng với gói nơi chết trên giao thức 29.
+- Bản sinh 16 tái sinh hộp mảnh cộng hai block ở chunk cũ. Đã kiểm với dữ liệu lưu tạm từ bản 15, giữ rương có đồ và ô ngoài vùng. Với seed `9za21equoa`, điểm đứng thành phố gần hồi sinh là `-1157 20 -248`. Thành phố ở `-520 20 2139` có cả phòng xông hơi và hộp băng. Các mục nghiệm thu chơi tay gồm đi qua hành lang và khám phá tầng hầm, thử sculk gào gọi Warden, mở rương hai loại, thử la bàn sau khi chết và mặc quần Lẻn nhanh III.
+- Đã kiểm 20/20 mục riêng. Ảnh trong bản build xác nhận lối đứng nhìn được khung gia cố và bản đồ `M` hiển thị nhãn và đúng cả ba tọa độ. Đối chiếu ảnh của 36 texture và khung kim với jar, khớp pixel. Trên server RAM, giẫm sculk gào tự nhiên tại `-1207 18 -296` ở mức cảnh báo 3 đã gọi Warden 500 máu sau 90 tick.
+- Kiểm thêm 27 điểm đứng trên seed thử đều có nền và hai ô trống. Mở qua gói tương tác của người chơi, rương thường ở `-1173 21 -205` có mảnh vang, sách và quần phù phép. Rương hộp băng ở `-548 15 2097` có bóng tuyết và băng nén.
+- Typecheck, build, 932/932 kiểm thử toàn dự án và đóng gói Setup/Portable 0.0.2 đều đạt. Ảnh kiểm tra nằm trong `desktop/release`, gồm `ancient-city-entry-8h4.png` và `ancient-city-map-8h4.png`. Chờ người dùng chơi thử bản desktop.
+
+### Lập kế hoạch Giai đoạn 12 — Mạch đá đỏ (2026-11-26) — chưa làm, chờ người dùng chốt LỰA CHỌN
+
+Người dùng gửi trang minecraft.wiki/w/Redstone_circuits, yêu cầu lên kế hoạch mạch đá đỏ là "phần 12". Đọc wiki (Redstone circuits,
+Redstone mechanics, Redstone Dust / Torch / Repeater / Comparator, Piston, Observer) + rà code hiện có.
+- PLAN.md: thêm Giai đoạn 12 (cuối file) + dòng trong bảng giai đoạn: kiến trúc chung (máy đá đỏ phía server theo mạng dây, hàng đợi hẹn
+  giờ theo tick game, không đổi định dạng lưu, lưới vẽ riêng cho khối đá đỏ, công cụ thử `scripts/test-redstone.ts`, F3 hiện mức điện);
+  12a dây / đuốc / khối đá đỏ / đèn + nguồn và cơ cấu chạy bằng mạch thật; 12b bộ lặp, bộ so sánh; 12c pít-tông, khối nhầy, quan sát viên;
+  12d phễu, máy phân phát / thả, rương bẫy; 12e cảm biến ánh sáng ngày, khối mục tiêu, móc bẫy dây, cảm biến sculk phát điện; 12f tùy
+  chọn xe goòng. Mỗi phần có danh sách mạch trong wiki để kiểm + NGHIỆM THU.
+- Phải thay: luật cửa sắt "nút trong bán kính 2 ô" (`decor.ts` `refreshIronDoors`) và móc bẫy TNT kim tự tháp (`ticker.onPlate`).
+- MECHANICS.md: mục 14 sửa (mạch đá đỏ nay có làm), thêm mục 18 (luật + số liệu đá đỏ), bảng mục 13 thêm dòng 12a–12f.
+- LỰA CHỌN chờ người dùng (PLAN cuối Giai đoạn 12): R1 bỏ luật cửa sắt cũ, R2 quasi-connectivity, R3 khối nhạc, R4 cửa sập gỗ + cổng
+  rào, R5 khối mật ong, R6 giới hạn cập nhật mỗi tick.
+- Chưa sửa code, chưa đóng gói (chỉ lập kế hoạch).
+
+## Giai đoạn 12a — Dây, nguồn và cơ cấu đá đỏ (2026-11-26)
+
+- Người dùng chốt toàn bộ đề xuất R1–R6. Cửa sắt cần điện tới thật, có cửa sập sồi và cổng rào sồi, giới hạn 20.000 lượt cập nhật mỗi tick mỗi cõi. Chốt kích hoạt từ ô trên cho 12c/12d, dùng khối nhầy, bỏ mật ong và khối nhạc. Các phần 12b trở đi chờ xác nhận chơi thử theo thứ tự.
+- Thêm bộ truyền tín hiệu `shared/src/redstone/power.ts` và máy cập nhật trong `server/src/redstone/`. Nối nút, cần gạt, tấm áp lực, cửa, đuốc, đèn và TNT vào mỗi cõi. Thay luật cũ của cửa sắt và bẫy TNT. Giữ gói rung động khi tấm áp lực bật. Dùng ID và meta hiện có để lưu, giao thức mạng 30.
+- Thêm ID, bảng khối và công thức trong `shared/src/{blockIds12a,blockTable12a,recipes12a,redstoneConstants}.ts`. Nhập 11 ảnh từ `client.jar` 26.3, dùng hình học cổng gỗ từ mẫu fence gate và công thức từ các tệp recipe trong jar. Dây có mesh riêng trong `client/src/{mesh/dustGeometry,world/wireMeshes}.ts`. Mức dây và cấp mạnh/yếu hiện trên HUD quản trị. Đồng bộ thay đổi dây, ánh sáng và gỡ mesh theo chunk. Cập nhật tên tiếng Việt và ITEMS.md.
+- Thêm `npm run test-redstone` qua `scripts/test-redstone.ts` và `tests/redstone12a.test.ts`. 29/29 mục đạt, gồm cổng NOT, OR, NOR, AND, NAND, XOR, XNOR, chốt RS, đồng hồ ba đuốc cháy hỏng, tháp đuốc, dây 20 ô, chỗ đặt dây, tấm áp lực, tên giữ nút gỗ và nạp lại thế giới. Bốn nút ở cửa sắt sinh sẵn trong pháo đài và bẫy TNT của kim tự tháp chạy qua mạch. Kiểm riêng mạng 7.200 đoạn thấy phần việc dời sang tick sau và cả đoạn gần nguồn mất điện đúng lúc ổn định.
+- Cần chơi thử trên desktop với mạch tự xây. Thử dây qua kính và bậc, so HUD mức 15 tới 0, bật đèn bằng cần gạt, giữ chốt sau khi nhả nút, thử cửa và khói đuốc. Cửa sắt cũ phụ thuộc nút cách hai ô có thể cần nối dây. Thứ tự cập nhật trong cùng tick theo hàng đợi của game, nên mạch dựa vào thứ tự cập nhật riêng của Java có thể chạy khác.
+- Đối chiếu pixel 11 ảnh vừa nhập với jar đều khớp. Trình duyệt nối server thử hiện dãy mức 15, 8, 1, 0, 0 tại ô 1, 8, 15, 16, 20, HUD hiện mức 12 khi nhắm đoạn thứ tư. Gạt cần tắt trong client thì dây về 0 và đèn tắt. Ảnh nằm trong `desktop/release/redstone-12a.png` và `redstone-f3-12a.png`.
+- Typecheck, build, 961/961 kiểm thử toàn dự án và đóng gói Setup/Portable 0.0.2 đạt. Chờ người dùng thử 12a trên desktop trước khi làm 12b.
+
+## Giai đoạn 12b — Bộ lặp và bộ so sánh (2026-11-27)
+
+- Người dùng chọn làm 12b trước. Bộ lặp chạy một chiều, chỉnh 1–4 tick đá đỏ và khóa ở cạnh. Bộ so sánh có chế độ so sánh và trừ, đọc tín hiệu và độ đầy của rương, lò, giá ủ, hộp sò, vạc, thùng ủ phân, mỏ neo và khung vật phẩm.
+- Mạch và tương tác ở `server/src/redstone/{engine,diodes,analog,realmRedstone}.ts`, `server/src/{actions,containers,ticker,composting,wingFrame,sync,handlers,realm,explosions}.ts`. ID, công thức, quy tắc đặt/phá, dữ liệu phụ và giao thức ở `shared/src/{blockIds12b,blockTable12b,blocks,blockTable,blockTable8a,blockTable11d,blockRules,blockShapes,blockMeta,blockEntities,compost,placement,recipes,recipes12a,items,drops,liquids,constants,protocol,redstoneConstants}.ts`, `shared/src/redstone/power.ts`, `shared/src/worldgen/structPaint.ts` và `shared/src/index.ts`.
+- Nhập model từ `client.jar` 26.3 qua `scripts/{import-mc,import-redstone-models}.ts` và texture qua `scripts/mc-texture-map.json` vào `client/public_mc`. Client vẽ mạch ở `client/src/mesh/{nativeRedstoneModels,redstoneModels,mesher,specialBlocks}.ts` và `client/src/world/wireMeshes.ts`. Vật phẩm trong khung dùng `client/src/world/frameItems.ts` cùng `client/src/net/{netClient,worldSync}.ts`. Cập nhật `client/src/{main,stringsRedstone}.ts`, `client/src/interact/interaction.ts`, `client/src/ui/debugHud.ts`, `DESIGN.md` và `ITEMS.md`.
+- Mạch kiểm gồm đường dây hơn 40 ô, khóa D, đồng hồ bộ lặp và bộ so sánh, kéo dài và rút ngắn xung, bắt hai cạnh, dò độ dài xung, bộ đếm analog và T flip-flop. Kiểm thử rương đôi xuyên ranh giới chunk khi hai người mở cùng lúc, dữ liệu khung khi đăng ký chunk và xác nhận khi client đã dự đoán đào khung. Bộ kiểm thử nằm ở `tests/redstone12b.test.ts`, `tests/redstone/{circuits12b,analog12b}.ts`, chạy qua `scripts/test-redstone.ts` và `tests/run.ts`.
+- `npm run test-redstone` đạt 58/58 mục, trong đó 29 mục 12b. Chín ảnh vừa nhập khớp từng pixel với jar. Trong trình duyệt nối server cục bộ, F3 hiện đầu ra 8 ở chế độ so sánh, đổi xuống 5 ở chế độ trừ. Chuột phải đổi vạch trễ của bộ lặp, ngắt cần gạt làm bộ lặp và đèn tắt. Quan sát được thanh khóa và vật phẩm trong khung.
+- Kiểm lại trên trình duyệt với khung đã lưu trong thế giới thử. Vật phẩm xuất hiện khi tải chunk và biến mất khi server xác nhận thao tác đào do client đã dự đoán. `npm run typecheck` và `npm run build` đạt, kiểm thử toàn dự án đạt 990/990 mục.
+- `npm run dist-desktop` đã tạo lại `VoxelSurvival-Setup-0.0.2.exe` và `VoxelSurvival-Portable-0.0.2.exe`. Đã chạy server từ `win-unpacked` ở chế độ thử và đối chiếu giao thức 31, bundle client cùng tài nguyên 12b được phục vụ trong gói.
+- Chờ người dùng thử trong app desktop theo mục NGHIỆM THU 12b của `PLAN.md`. Mở F3 trong chế độ quản trị để đối chiếu mức ra và trạng thái, thử nút với bộ lặp 4 vạch, khóa bộ lặp bằng tín hiệu cạnh, kiểm tra rương và xoay khung. Chơi thử hai máy nếu dùng chung thế giới.
+
+## Giai đoạn 12c — Pít-tông, khối nhầy và quan sát viên (2026-11-27)
+
+- Người dùng yêu cầu tiếp tục 12c trong khi 12b vẫn chờ chơi thử. Server xử lý đẩy, kéo, khối dính, khối bị phá, quasi-connectivity, xung quan sát viên và rung động sculk. Hai tick chuyển động dùng trạng thái cuối và dành chỗ cho các ô liên quan.
+- Mô phỏng trong `server/src/redstone/{engine,pistons,pistonStructure,pistonBodies,realmRedstone}.ts` và kết nối qua `server/src/{actions,movement,realm,sync}.ts`. Quy tắc chung và kiểu giao thức ở `shared/src/redstone/{piston,pistonMotion,power}.ts`, `shared/src/{blockIds12c,blockTable12c,blocks,blockTable,blockTable11p,blockRules,blockMeta,blockShapes,placement,items,recipes,recipes12a,netCodec,constants,protocol,index}.ts` và `shared/src/worldgen/structPaint.ts`.
+- Từ `client.jar` 26.3 đã nhập mười texture mới vào `client/public_mc/textures`, dùng lại texture khối nhầy và nhập mười model pít-tông, quan sát viên, khối nhầy. Bộ nhập ở `scripts/import-redstone-models.ts` và `scripts/mc-texture-map.json`. Client vẽ phần chuyển động trong `client/src/world/{pistonMeshes,pistonMask,chunkShader,chunkMeshes,chunkManager,wireMeshes}.ts`, model tại `client/src/mesh/{nativeRedstoneModels,redstoneModels,specialBlocks}.ts`, đồng bộ và điều khiển tại `client/src/{main,net/netClient,interact/interaction,player/prediction,player/playerController,stringsRedstone}.ts`. Cập nhật `DESIGN.md` và `ITEMS.md`.
+- Kiểm thử ở `tests/redstone12c.test.ts` và `tests/redstone/{pistonCircuits,pistonServer}.ts`, chạy từ `scripts/test-redstone.ts` và `tests/run.ts`. Dựng cửa 2×2, cầu ẩn, đồng hồ quan sát viên, BUD, T flip-flop, máy bay nhầy dừng trước đá vỏ chai và mạch thu hoạch mía. Kiểm thêm giới hạn 12 khối, đuốc và hoa rơi, đẩy ba loại thực thể, kích hoạt sculk và gói chuyển động nhận bởi người chơi thứ hai qua biên chunk.
+- `npm run typecheck` và `npm run build` đạt. `npm run test-redstone` đạt 81/81 mục, gồm 23/23 mục 12c. Đối chiếu 11 PNG mới và dùng lại với jar khớp từng pixel. Hai trình duyệt nối cùng server thử đều nhận lượt đẩy và rút, ghi được độ dời trung gian của mesh, bỏ mặt nạ khi ghép về mesh chunk và chạy sạch lỗi shader.
+- `npm test` trên mã cuối đạt 1013/1013 mục.
+- Thư mục đóng gói mặc định báo `EBUSY` do Voxel Survival đang chạy từ `desktop/release/win-unpacked`. Đã tạo cả Setup và Portable 0.0.2 ở `desktop/release/12c` bằng `npm run dist-desktop -- --config.directories.output=desktop/release/12c`. Server trong `12c/win-unpacked` chạy được và phục vụ đúng giao thức 32, bundle client và texture pít-tông, quan sát viên, khối nhầy.
+- Chờ chơi thử theo nghiệm thu 12c trong `PLAN.md`. Cần xem độ mượt của cửa, máy bay và hoạt ảnh trên hai máy thật. Thử cả trường hợp đứng trước đầu pít-tông và đứng trên khối nhầy khi bị đẩy lên.
+
+## Rà soát 11d, 8h1–8h4, 12a–12c theo client.jar + wiki và sửa (2026-11-27, người dùng yêu cầu "cả 3")
+
+Rà soát: typecheck, `npm test` 1013/1013, `npm run test-redstone` 81/81 đạt trước khi sửa. 183 texture liên quan khớp pixel với jar.
+Thành phố cổ ghép đúng pool / processor / jigsaw của jar. Phát hiện lệch (đọc class trong jar bằng `javap` của JDK 25 có sẵn trên máy):
+
+**(a) Ba số lệch với jar — đã sửa**
+- Pít-tông phát rung động: đẩy `block_activate` = 10, rút `block_deactivate` = 9 (trước: 11 / 10) — `shared/src/redstone/piston.ts`.
+- Warden: hồi cận chiến 18 tick (`WardenAi.MELEE_ATTACK_COOLDOWN`, trước 36). Sóng âm: chờ 40 tick sau cận chiến, mỗi lần 60 tick
+  hành động + hồi 40 (`SonicBoom.COOLDOWN`, trước 100 / 100) — `shared/src/deepDarkConstants.ts`, `server/src/mobs/brainWarden.ts`.
+- Test pít-tông trước chỉ so hằng số với chính nó → nay so giá trị 10 / 9 của jar; thêm test nhịp đánh Warden theo jar.
+- Cập nhật PLAN (8h3, 12c), DESIGN (8h3), MECHANICS (mục 18).
+
+**(b) Thành phố End ghép lại theo `EndCityPieces` của jar**
+- Mới: `shared/src/worldgen/endCityPieces.ts` (chép bộ ghép: nhà / tháp / cầu / tháp lớn, va chạm theo genDepth, tàu 1/(10 − độ sâu)).
+  Viết lại `shared/src/worldgen/{endCity,endCityPaint}.ts`, bỏ `endCityTemplates.ts` và bố cục tự chế (thang, cột purpur, tàu vẽ tay).
+  `CityPlan` mới: `entry` (chỗ đứng trong nhà đầu), `boxes`, `box`, `hasShip`, `shipEntry`. Hằng số `CITY` (MIN_Y 36, REACH 128,
+  LEGACY_REACH 64, LAYOUT_VERSION 2) trong `shared/src/endCityConstants.ts`.
+- `/locate end_city` và bản đồ `M` dùng `entry` (`server/src/{game,chat}.ts`, `shared/src/worldgen/worldMap.ts`, `scripts/list-places.ts`).
+- Chuyển bản lưu: `server/src/regenEndCity.ts` + nối ở `server/src/{realm,serverWorld,storage,game}.ts`; `END_WORLDGEN_VERSION` 14 + 0x400.
+  Thực thể Cõi Hư Không ghi `endCityLayout: 2` → chỉ chuyển một lần. Người chơi lưu ở End bị lấp thì được đẩy lên.
+- Số liệu seed `9za21equoa` ±4000: 63 thành phố, trung bình 54 mảnh (tối đa 148), 21 có tàu; nền y ≥ 36, đỉnh ≤ y 125; dựng ~10 ms / thành phố.
+- `docs/DIA-DIEM.md` tạo lại (tọa độ Thành phố End đổi theo bố cục mới).
+
+**(c) Test bổ sung**
+- 11d (`tests/endCity11d.test.ts`): nhà đầu đúng chuỗi mẫu jar, dùng đủ 19 mẫu, ≤ 1 tàu / thành phố, giới hạn độ cao / tầm, xoay 90° đúng
+  Rotation của jar, chỗ đứng /locate; sò dịch chuyển dưới nửa máu, nhân bản khi trúng đạn sò lúc mở vỏ, rơi vỏ 50% (+6,25%/cấp Cướp
+  đoạt), đạn sò bị đánh vỡ; cánh ngóc 60° thất tốc.
+- Chuyển bản lưu (`tests/endCityRegen11d.test.ts`, 6 mục): giữ rương có đồ, bỏ khối đặt trong vùng, giữ ô ngoài vùng, gỡ sò cũ, đẩy đồ
+  rơi lên, chỉ chuyển một lần.
+- 8h1 + 8h4 (`tests/ancientCity8h4.test.ts`): không quái tự sinh trong Vùng Tối Sâu / hộp thành phố cổ (492 con sinh ngoài vùng, 0 trong
+  vùng; đối chứng nền y 100 vẫn sinh); hang không cắt ô đặc nào của thành phố (14 343 ô quanh lối vào); mọi mảnh có ≥ 6 block đá phủ.
+- Kết quả: typecheck, build, `npm test` 1033/1033, `npm run test-redstone` 81/81, `npm run dist-desktop` (Setup + Portable 0.0.2) đạt.
+
+Cần người dùng chơi thử: `/locate end_city` (tọa độ mới) — nhà 3 tầng, tháp, cầu có bậc, nhà phụ / tháp lớn, tàu treo tách ở cuối cầu;
+thế giới cũ đã vào End: rương có đồ còn tại chỗ, thành phố cũ được thay. Warden đánh nhanh gấp đôi trước. Còn lại: sò / cánh như 11d.
+Lưu ý: trong 20 mẫu jar chỉ tàu có thang (cột buồm, 14 ô); bản trước tự thêm thang + cột purpur ở nhà và tháp, nay bỏ — đi lại theo
+đúng mẫu jar.
+
+## Giai đoạn 12d — Phễu, máy phân phát, máy thả, rương bẫy (2026-11-28)
+
+- Người dùng bảo "làm tiếp 12" khi 12a–12c còn chờ chơi thử (giống lúc làm 12c). Số liệu đọc thẳng từ `client.jar` 26.3 bằng javap:
+  `HopperBlockEntity` (MOVE_ITEM_SPEED 8, 5 ô), `DispenserBlock` (TRIGGER_DURATION 4), `TrappedChestBlock` (mức = số người mở, mạnh xuống
+  dưới), danh sách `DispenseItemBehavior`; công thức `hopper/dispenser/dropper/trapped_chest/tripwire_hook.json`; model `hopper`,
+  `hopper_side`; texture phễu, mặt trước máy phân phát / thả (ngang + đứng), `entity/chest/trapped*`, icon `item/hopper`, `block/tripwire_hook`.
+- Mới: `shared/src/{blockIds12d,blockTable12d}.ts`, `server/src/redstone/{inventories,hoppers,dispensers,machines}.ts`,
+  `tests/redstone12d.test.ts`. Sửa shared `blocks, blockTable, blockMeta (CHEST_TRAPPED, chestViewers), blockEntities (HopperEntity,
+  DispenserEntity), blockRules, placement, drops, items, recipes, recipes12a, redstoneConstants (MACHINE), constants (giao thức 33),
+  redstone/{power,piston}`; server `containers, realm, redstone/{engine,analog,realmRedstone}`; client `main, game/session,
+  mesh/{mesher,redstoneModels,nativeRedstoneModels}, ui/{containerViews,styles,itemIcons}, stringsRedstone`; `scripts/{import-redstone-models.ts,
+  mc-texture-map.json}`, `scripts/test-redstone.ts`, `tests/run.ts`; `client/public_mc` (12 ảnh mới); `docs/{PLAN,DESIGN,MECHANICS,ITEMS}.md`.
+- Rương bẫy là rương thường thêm bit TRAPPED trong dữ liệu phụ (mask rương 15 → 255), dùng lại toàn bộ rương đôi / giao diện / lưu / bộ so
+  sánh; số người đang mở lưu 3 bit nên mức tối đa 7. Mở / đóng ghi lại số người; quan sát viên không bắt thay đổi này (như jar). Nạp chunk
+  thì xóa số người còn sót. Móc bẫy dây có trước dưới dạng vật phẩm để chế rương bẫy, đặt được ở 12e.
+- **Sửa lỗi từ 12a (phát hiện khi làm 12d):** khối dẫn điện bị coi là có điện khi kề khối đá đỏ, mặt bên đuốc hoặc cần gạt / nút không gắn
+  vào nó. Nay theo `Level.getDirectSignalTo`: chỉ tín hiệu trực tiếp + dây trỏ vào. Hai mạch thử 12a dựng sai theo Java nên sửa cách dựng:
+  NAND đọc ở đường dây (OR của hai đầu vào đảo), XOR gắn cần gạt vào khối thay vì đặt trên sàn cạnh khối. Thêm test hồi quy. Mạch người chơi
+  tự dựng dựa vào hành vi cũ (ví dụ đèn cạnh khối kề đuốc) sẽ không còn sáng — đúng như Minecraft.
+- Kiểm tra: `npm run test-redstone` 102/102 (12d 20/20: công thức, đặt, rương bẫy ghép / rơi, phễu 2,5 món/s, khóa bằng điện, hút đồ rơi,
+  lò tự động, ngưỡng bộ so sánh của phễu lọc 2 → 3, phễu lọc chỉ hút món gộp được, hai phễu đối nhau, máy thả 1 món / xung + nhả ra, máy
+  phân phát: tên, thuốc ném, đổ / múc nước, TNT, bột xương, mặc giáp, nhả món khác; rương bẫy bật đèn dưới khối và đèn cạnh). `npm test`
+  1054/1054, typecheck + build đạt; đã đóng gói Setup + Portable 0.0.2. Chạy thử mesher client với phễu 5 hướng, máy 6 hướng, rương bẫy đơn / đôi.
+- Chưa xem bằng mắt trong client (không có trình duyệt trong phiên). Cần chơi thử theo NGHIỆM THU 12d: phễu dưới rương, khóa bằng cần gạt,
+  lò tự động, máy phân phát nối nút (tên, thuốc ném, xô nước, TNT, bột xương), máy thả, rương bẫy + đèn, máy phân loại đồ, đồng hồ phễu.
+  Thùng ủ phân chưa nối với phễu; pháo hoa trong máy phân phát chỉ nhả ra.
+
+## Sổ công thức kiểu Minecraft (2026-11-28, người dùng yêu cầu — ngoài giai đoạn)
+
+- Người dùng gửi ảnh sách công thức Minecraft: tìm kiếm, tab theo mục, viền trắng / đỏ theo chế được hay chưa, bấm thì hiện cách xếp trên lưới
+  3 × 3 (có trắng, thiếu đỏ). Thay sổ công thức dạng danh sách chữ cũ.
+- Mới: `client/src/ui/recipeBookData.ts`, `client/src/stringsBook.ts`, `scripts/import-recipe-categories.ts` (+ lệnh `npm run
+  import-recipe-categories`, ghi vào AGENTS.md), `shared/src/recipeCategories.ts` (tạo tự động), `tests/recipeBook.test.ts` (7 mục).
+  Viết lại `client/src/ui/recipeBook.ts`; sửa `client/src/ui/{inventoryScreen,styles}.ts`, `shared/src/crafting.ts` (`ghostLayout`),
+  `shared/src/index.ts`, `scripts/mc-texture-map.json` (15 ảnh `gui/sprites/recipe_book/*`, `icon/search`), `client/public_mc/ui/recipe_book`,
+  `tests/run.ts`, `package.json`, `docs/DESIGN.md`.
+- Kiểm: typecheck, build, `npm test` 1061/1061. Chụp màn hình bằng Electron nối server thử (không lưu): sổ hiện bên phải bàn chế tạo, 5 tab, nút
+  lọc, ô xám / đỏ, bấm khối purpur khi thiếu quả chorus nổ → 4 ô đỏ hình mờ trên lưới + hình mờ ở ô kết quả, tìm "ruong" ra rương / rương bẫy /
+  rương Ender. Game chưa có khối gạch nung nên icon tab Khối xây dựng dùng gạch đá.
+- Chờ người dùng thử: mở bàn chế tạo, tìm kiếm, đổi tab, lọc, bấm món đủ / thiếu nguyên liệu, nút nhiều loại (giường, len, ván).
+
+## Dọn file thừa + phát hành 0.0.3 (2026-12-01, người dùng yêu cầu — ngoài giai đoạn)
+
+- Rà toàn dự án bằng script (đồ thị import từ mọi entry: client, worker, server, desktop, scripts trong package.json, tests;
+  so `client/public_mc` với `scripts/mc-texture-map.json`; đếm tên export; `tsc --noUnusedLocals`).
+  Kết quả: không có module TS mồ côi (`scripts/gen-mob-models.ts`, `mc-model-dump.ts`, `mc-fortress-dump.ts`, `tools/*.mjs` là công cụ sinh
+  mã / thử, giữ); 1406 ảnh trong public_mc khớp đúng map, không ảnh thừa.
+- Đã xóa trong code: `tests/tmp_scratch/cats.ts` (file nháp); 12 export không ai dùng (`SPLASH_VIEW`, `colorIndex`, `ColorName`, `effectiveSky`,
+  `END_BIOMES` (chuyển thành chú thích của `EB`), `WITHER_SKELETON` và `BRUTE` (trùng số trong `mobTypes.ts`), `isMonster`, `Dim`, `isPlanks`,
+  `SAPLING_ITEMS`, `POTION` cũ của 10d1 (đã thay bằng hệ thống pha chế 11p)); import không dùng trong `shared/src/{decor,worldgen/deepDark}.ts`,
+  `server/src/{archery,player,ticker,splash}.ts`, `server/src/mobs/{mobs,mobSystem,spawner,brainWarden}.ts`, `server/src/redstone/pistons.ts`,
+  `client/src/game/session.ts`, `client/src/interact/interaction.ts`, `client/src/mobs/{clientMobs,mobModelDefs}.ts`, `client/src/ui/itemIcons.ts`,
+  `tests/combat.test.ts`. Bộ xương héo ở pháo đài vẫn sinh như cũ (`FORTRESS_SPAWNS`, số trong `mobTypes.ts`).
+- Đã xóa ngoài git (người dùng chọn): `desktop/release/12c`, bản 0.0.2 (.exe), ảnh chụp kiểm thử + `builder-debug.yml` trong `desktop/release`,
+  `assets-src/REFI_Textures`, trang wiki tải về trong `assets-src` (giữ client.jar). Khoảng 850 MB.
+- Phiên bản: `package.json` + `package-lock.json` 0.0.3 (giao thức mạng vẫn 33).
+- Kiểm: typecheck, build, `npm test` 1061/1061, `npm run test-redstone` 102/102; `npm run dist-desktop` → `VoxelSurvival-Setup-0.0.3.exe`
+  (~118 MB) + `VoxelSurvival-Portable-0.0.3.exe` (~108 MB); chạy server trong `win-unpacked` ở cổng thử, không lưu: `/status` trả giao thức 33,
+  phục vụ client + texture.
+- Còn để nguyên (đổi chữ ký hàm, không đáng): tham số không dùng `world` (session.ts), `brain` (brainIllager.ts), vài tham số callback.

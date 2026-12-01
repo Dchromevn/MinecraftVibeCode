@@ -2,10 +2,14 @@
 // cửa (hướng, mở, nửa trên/dưới), ray (dạng + góc xoay), giường (đầu/chân), cây trồng theo
 // giai đoạn, thân dưa / bí (cao theo tuổi, đã ra quả thì cong về phía quả). Riêng hàng rào nối theo ô kề (giống hộp va chạm trong /shared).
 import {
-  B, BED_PARTS, BLOCKS, STEM_RIPE, anvilAlongX, facingDir, anvilBoxes, bedColor, bedDir, bedHead, buttonBoxes, doorSide, doorUpper, isFence, lanternBoxes, leverBoxes,
-  paneBoxes, plateBox, railKind, railRot, slabBox, stairBoxes, stemAttachedDir, torchWall, wallBoxes, type BlockBox,
+  BLOCK_ID_LIMIT, DEEP_DARK,
+  B, BED_PARTS, BLOCKS, STEM_RIPE, anvilAlongX, facingDir, anvilBoxes, bedColor, bedDir, bedHead, buttonBoxes, doorSide, doorUpper, isFence, lanternBoxes, leverBoxes, trapdoorBox,
+  chorusBoxes, cityFixtureBox, endRodBoxes, gateBoxes, paneBoxes, plateBox, railKind, railRot, slabBox, stairBoxes, stemAttachedDir, torchWall, wallBoxes, type BlockBox,
 } from "../../../shared/src/index.js";
 import { LANTERN_UV, addBoxRegion } from "./decorShapes.js";
+import { addDragonHead } from "./dragonHead.js";
+import { addSculk } from "./sculkMesh.js";
+import { drawRedstoneModel } from "./redstoneModels.js";
 import type { TileUV } from "../atlas.js";
 import type { GeomBuilder } from "./geomBuilder.js";
 import {
@@ -25,9 +29,20 @@ export interface SpecialUv {
   farmlandWet: TileUV;
   colored: (TileUV[][] | undefined)[]; // [id][màu][trên, dưới, bên, trước] (Giai đoạn 4f)
   beds: Record<(typeof BED_PARTS)[number], TileUV>[]; // [màu]
+  cauldronWater: TileUV; // (11p) mặt nước trong vạc
+  dragonHead?: TileUV;
+  sculk: Record<string, TileUV>;
+  redstone: Record<string, TileUV>;
 }
 
-const OPAQUE = new Uint8Array(256);
+const OPAQUE = new Uint8Array(BLOCK_ID_LIMIT);
+const P = (n: number): number => n / 16;
+/** (11p) Vạc: chân 4 góc, đáy, 4 vách dày 2/16 (như Minecraft). */
+const CAULDRON_BOXES: [number, number, number, number, number, number][] = [
+  [0, 0, 0, P(4), P(3), P(4)], [P(12), 0, 0, 1, P(3), P(4)], [0, 0, P(12), P(4), P(3), 1], [P(12), 0, P(12), 1, P(3), 1],
+  [P(2), P(3), P(2), P(14), P(4), P(14)],
+  [0, P(3), 0, P(2), 1, 1], [P(14), P(3), 0, 1, 1, 1], [P(2), P(3), 0, P(14), 1, P(2)], [P(2), P(3), P(14), P(14), 1, 1],
+];
 for (const b of BLOCKS) OPAQUE[b.id] = b.opaque ? 1 : 0;
 
 type At = (x: number, y: number, z: number) => number;
@@ -63,6 +78,28 @@ export function addSpecial(
 ): boolean {
   const t = BLOCKS[id]!.colorTex ? uv.colored[id]![meta & 15]! : uv.blocks[id]!;
   const def = BLOCKS[id]!;
+  if (def.render === "diode" || id === B.OBSERVER) return true;
+  if (def.render === "composter" || def.render === "mechanical" || id === B.SLIME_BLOCK) {
+    drawRedstoneModel(b, id, meta, x, y, z, light, uv.redstone, at);
+    return true;
+  }
+  if (id === B.SCULK_VEIN || id === B.SCULK_SENSOR || id === B.SCULK_SHRIEKER || (id === B.SCULK_CATALYST && (meta & DEEP_DARK.BLOOM))) {
+    addSculk(b, id, meta, x, y, z, at, t, uv.sculk, light);
+    return true;
+  }
+  if (id === B.END_ROD) {
+    addBoxes(b, x, y, z, endRodBoxes(meta), { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
+    return true;
+  }
+  if (id === B.DRAGON_MASK && uv.dragonHead) {
+    addDragonHead(b, x, y, z, meta & 3, uv.dragonHead, light);
+    return true;
+  }
+  if (id >= B.WING_DISPLAY && id <= B.ITEM_FRAME) {
+    const base = id === B.WING_DISPLAY && (meta & 28) ? uv.blocks[B.ITEM_FRAME]! : t;
+    addBoxes(b, x, y, z, [cityFixtureBox(id, meta)], { top: base[0]!, bottom: base[1]!, side: base[2]! }, light, at);
+    return true;
+  }
   switch (def.render) {
     case "cross":
       addCross(b, x, y, z, t[2]!, light);
@@ -83,7 +120,7 @@ export function addSpecial(
       return true;
     }
     case "fence": {
-      const joins = (n: number): boolean => isFence(n) || OPAQUE[n] === 1; // rào mọi loài gỗ nối nhau
+      const joins = (n: number): boolean => isFence(n) || n === B.OAK_FENCE_GATE || OPAQUE[n] === 1;
       const conn = (joins(at(x + 1, y, z)) ? 1 : 0) | (joins(at(x - 1, y, z)) ? 2 : 0)
         | (joins(at(x, y, z + 1)) ? 4 : 0) | (joins(at(x, y, z - 1)) ? 8 : 0);
       addFence(b, x, y, z, t[2]!, light, conn);
@@ -143,7 +180,7 @@ export function addSpecial(
       return true;
     }
     case "plate":
-      addBoxes(b, x, y, z, [plateBox(meta)], { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
+      addBoxes(b, x, y, z, [plateBox(def.meta === "weighted_plate" ? (meta ? 8 : 0) : meta)], { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
       return true;
     case "button":
       addBoxes(b, x, y, z, buttonBoxes(meta), { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
@@ -160,17 +197,52 @@ export function addSpecial(
       addBoxes(b, x, y, z, boxes.slice(3), { ...body, top: t[0]! }, light, at, anvilAlongX(meta));
       return true;
     }
+    case "cauldron": { // (11p) mặt nước cao (6 + 3 × mức) / 16
+      addBoxes(b, x, y, z, CAULDRON_BOXES, { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
+      const lvl = meta & 3, w = uv.cauldronWater;
+      if (lvl) addBox(b, x, y, z, 2, 14, 4, 6 + 3 * lvl, 2, 14, { top: w, bottom: w, side: w }, light, 1);
+      return true;
+    }
     case "skull": { // (10c) sọ: hộp 8 × 8 × 8 giữa ô; mặt trước (mặt sọ) theo hướng — bit mặt: 4 +X, 8 −X, 16 +Z, 32 −Z
       const front = [16, 8, 32, 4][facingDir(meta)]!, body: BoxTex = { top: t[0]!, bottom: t[1]!, side: t[2]! };
       addBox(b, x, y, z, 4, 12, 0, 8, 4, 12, body, light, 63 & ~front);
       addBox(b, x, y, z, 4, 12, 0, 8, 4, 12, { ...body, side: t[3] ?? t[2]! }, light, front);
       return true;
     }
+    case "frame": { // (11a) khung cổng End cao 13/16; có mắt (bit 2): thêm hộp 8 × 3 × 8 trên đỉnh (ảnh mắt — t[3])
+      addBoxes(b, x, y, z, [[0, 0, 0, 1, 13 / 16, 1]], { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
+      if (meta & 4) addBox(b, x, y, z, 4, 12, 13, 16, 4, 12, { top: t[3]!, bottom: t[3]!, side: t[3]! }, light, 61);
+      return true;
+    }
+    case "endportal": // (11a) cổng End: hai mặt ngang ở độ cao 12/16 (nhìn từ trên) và 6/16 (nhìn từ dưới), như Minecraft
+      if (at(x, y + 1, z) !== id) addBox(b, x, y, z, 0, 16, 6, 12, 0, 16, { top: t[0]!, bottom: t[0]!, side: t[0]! }, light, 1);
+      if (at(x, y - 1, z) !== id) addBox(b, x, y, z, 0, 16, 6, 12, 0, 16, { top: t[0]!, bottom: t[0]!, side: t[0]! }, light, 2);
+      return true;
+    case "egg": // (11c1) trứng rồng (model dragon_egg): 6 hộp chồng nhỏ dần
+      for (const [a, y0, y1] of [[6, 15, 16], [5, 14, 15], [4, 13, 14], [3, 0, 13], [2, 1, 11], [1, 3, 8]] as const)
+        addBox(b, x, y, z, a, 16 - a, y0, y1, a, 16 - a, { top: t[0]!, bottom: t[0]!, side: t[0]! }, light, 63);
+      return true;
+    case "chorus": // (11b) cây chorus: lõi 8 × 8 × 8 + tay nối tới cây / hoa / đá End bên dưới (như model chorus_plant_side)
+      addBoxes(b, x, y, z, chorusBoxes(x, y, z, at, 4 / 16), { top: t[0]!, bottom: t[0]!, side: t[0]! }, light, at);
+      return true;
+    case "chorusflower": { // (11b) hoa chorus (template_chorus_flower): thân 12/16, 5 mặt hoa nhô 2/16; tuổi 5 = hoa tàn (t[3])
+      const f = (meta & 7) >= 5 ? t[3]! : t[0]!, pl = t[1]!, P: BoxTex = { top: pl, bottom: pl, side: pl }, F: BoxTex = { top: f, bottom: f, side: f };
+      addBox(b, x, y, z, 2, 14, 0, 14, 2, 14, P, light, 63);
+      addBox(b, x, y, z, 2, 14, 14, 16, 2, 14, F, light, 1); addBox(b, x, y, z, 2, 14, 14, 16, 2, 14, P, light, 60);
+      for (const [x0, x1, z0, z1, out] of [[0, 2, 2, 14, 8], [14, 16, 2, 14, 4], [2, 14, 0, 2, 32], [2, 14, 14, 16, 16]] as const) {
+        addBox(b, x, y, z, x0, x1, 2, 14, z0, z1, F, light, out);
+        addBox(b, x, y, z, x0, x1, 2, 14, z0, z1, P, light, 63 & ~out);
+      }
+      return true;
+    }
     case "stairs":
       addBoxes(b, x, y, z, stairBoxes(meta), { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
       return true;
-    case "slab":
-      addBoxes(b, x, y, z, [slabBox(meta)], { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
+    case "slab": case "trapdoor":
+      addBoxes(b, x, y, z, [def.render === "slab" ? slabBox(meta) : trapdoorBox(meta)], { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
+      return true;
+    case "gate":
+      addBoxes(b, x, y, z, gateBoxes(meta), { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);
       return true;
     case "wall":
       addBoxes(b, x, y, z, wallBoxes(x, y, z, at, 1, 14 / 16), { top: t[0]!, bottom: t[1]!, side: t[2]! }, light, at);

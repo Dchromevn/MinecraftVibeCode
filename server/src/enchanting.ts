@@ -14,7 +14,7 @@ export function countShelves(w: ServerWorld, x: number, y: number, z: number): n
     for (let dz = -2; dz <= 2; dz++) {
       if (Math.max(Math.abs(dx), Math.abs(dz)) !== 2) continue;
       for (const dy of [0, 1]) {
-        if ((w.getCell(x + dx, y + dy, z + dz) & 255) !== B.BOOKSHELF) continue;
+        if ((w.getCell(x + dx, y + dy, z + dz) & 0xffff) !== B.BOOKSHELF) continue;
         const mx = x + Math.trunc(dx / 2), mz = z + Math.trunc(dz / 2); // ô giữa bàn và giá sách phải trống
         if (w.getCell(mx, y + dy, mz) === 0 && w.getCell(mx, y, mz) === 0) n++;
       }

@@ -8,6 +8,8 @@ const WATER_TINT = "rgba(24, 64, 150, 0.38)";
 const LAVA_TINT = "rgba(210, 80, 10, 0.7)";
 const WATER_FOG = { color: new THREE.Color(0x14306a), near: 0.5, far: 18 };
 const LAVA_FOG = { color: new THREE.Color(0xc04008), near: 0.1, far: 2.5 };
+const DARK_FOG = new THREE.Color(0x020308);
+const DARK_NEAR = 4, DARK_FAR = 18, DARK_PULSE_RANGE = 8;
 
 export class ViewEffects {
   private readonly overlay: HTMLDivElement;
@@ -38,7 +40,7 @@ export class ViewEffects {
   }
 
   /** zoom: lực kéo cung (0..1) — góc nhìn hẹp lại như Minecraft (6b). */
-  update(dt: number, sprinting: boolean, zoom = 0, nausea = false): void {
+  update(dt: number, sprinting: boolean, zoom = 0, nausea = false, darkS = 0): void {
     this.t += dt;
     const wobble = nausea ? 1 + Math.sin(this.t * 2.5) * 0.15 : 1; // (7b) buồn nôn: góc nhìn co giãn
     const target = settings.fov * (sprinting ? PLAYER.SPRINT_FOV_FACTOR : 1) * (1 - ARCHERY.ZOOM * zoom * zoom) * wobble;
@@ -51,7 +53,7 @@ export class ViewEffects {
     const inside = this.eyeIn();
     const fog = this.scene.fog as THREE.Fog | null;
     if (!fog) return;
-    if (!inside) {
+    if (!inside && darkS <= 0) {
       if (this.wasInside) {
         fog.color.copy(this.normalFog.color);
         fog.near = this.normalFog.near;
@@ -70,6 +72,15 @@ export class ViewEffects {
       this.normalFog.far = fog.far;
     }
     this.wasInside = true;
+    if (darkS > 0 && !inside) {
+      const pulse = (1 + Math.cos(this.t * Math.PI * 0.95)) * 0.5;
+      const fade = Math.min(1, darkS);
+      fog.color.copy(this.normalFog.color).lerp(DARK_FOG, fade);
+      fog.near = THREE.MathUtils.lerp(this.normalFog.near, DARK_NEAR, fade);
+      fog.far = THREE.MathUtils.lerp(this.normalFog.far, DARK_FAR - DARK_PULSE_RANGE * pulse, fade);
+      this.overlay.style.display = "none";
+      return;
+    }
     const f = inside === "water" ? WATER_FOG : LAVA_FOG;
     fog.color.copy(f.color);
     fog.near = f.near;

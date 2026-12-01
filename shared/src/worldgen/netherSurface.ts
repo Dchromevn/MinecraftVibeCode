@@ -15,7 +15,7 @@ const at = (lx: number, y: number, lz: number): number => blockIndex(lx, y, lz);
  * Khối mặt của một cột (sau khi đã có hình hang, trước quặng). noise: 2 giá trị noise mảng (−1..1) ở cột này.
  * Hoang mạc giữ cách cũ (bãi cát linh hồn / sỏi quanh mực dung nham — netherGen.ts).
  */
-export function biomeSurface(data: Uint8Array, lx: number, lz: number, b: NetherBiome, n1: number, n2: number): void {
+export function biomeSurface(data: Uint16Array, lx: number, lz: number, b: NetherBiome, n1: number, n2: number): void {
   if (b === NB.WASTES) return;
   for (let y = TOP; y > NETHER.BEDROCK_FLOOR; y--) {
     const i = at(lx, y, lz);
@@ -44,7 +44,7 @@ export function biomeSurface(data: Uint8Array, lx: number, lz: number, b: Nether
 }
 
 /** Ô trống trên mặt sàn đầu tiên dò xuống từ y0 (trên mực dung nham), hoặc −1. */
-function floorFrom(data: Uint8Array, lx: number, lz: number, y0: number): number {
+function floorFrom(data: Uint16Array, lx: number, lz: number, y0: number): number {
   for (let y = Math.min(y0, TOP); y > NETHER.LAVA_LEVEL + 1; y--) {
     const below = data[at(lx, y - 1, lz)]!;
     if (data[at(lx, y, lz)] === B.AIR && below !== B.AIR && below !== B.LAVA) return y;
@@ -53,7 +53,7 @@ function floorFrom(data: Uint8Array, lx: number, lz: number, y0: number): number
 }
 
 /** Thung lũng cát linh hồn: cột bazan, hóa thạch, lửa linh hồn (bio: biome từng cột của chunk). */
-export function soulValleyFeatures(data: Uint8Array, bio: Uint8Array, rng: Rng): void {
+export function soulValleyFeatures(data: Uint16Array, bio: Uint8Array, rng: Rng): void {
   const F = NETHER_FEATURES, isSV = (lx: number, lz: number): boolean => bio[lx * 16 + lz] === NB.SOUL_VALLEY;
   for (let t = 0; t < F.BASALT_PILLAR.TRIES; t++) { // cột bazan rủ từ trần xuống tới sàn
     const x = randInt(rng, 1, 14), z = randInt(rng, 1, 14);
@@ -81,7 +81,7 @@ export function soulValleyFeatures(data: Uint8Array, bio: Uint8Array, rng: Rng):
 }
 
 /** Hóa thạch: sống lưng khối xương nằm ngang, các cặp xương sườn cong xuống hai bên, vùi một phần trong sàn. */
-function fossil(data: Uint8Array, rng: Rng, ok: (lx: number, lz: number) => boolean): void {
+function fossil(data: Uint16Array, rng: Rng, ok: (lx: number, lz: number) => boolean): void {
   const len = randInt(rng, 5, 9), alongX = rng() < 0.5, x = randInt(rng, 3, alongX ? 15 - len : 12), z = randInt(rng, 3, alongX ? 12 : 15 - len);
   if (!ok(x, z)) return;
   const fy = floorFrom(data, x, z, randInt(rng, NETHER.LAVA_LEVEL + 6, TOP - 6));
@@ -107,7 +107,7 @@ function fossil(data: Uint8Array, rng: Rng, ok: (lx: number, lz: number) => bool
 }
 
 /** Đồng bằng bazan: cục bazan / đá đen, cột bazan, vũng dung nham viền magma. */
-export function basaltFeatures(data: Uint8Array, bio: Uint8Array, rng: Rng, veins: (id: BlockId, tries: number, size: number) => void): void {
+export function basaltFeatures(data: Uint16Array, bio: Uint8Array, rng: Rng, veins: (id: BlockId, tries: number, size: number) => void): void {
   const F = NETHER_FEATURES, isB = (lx: number, lz: number): boolean => bio[lx * 16 + lz] === NB.BASALT;
   if (!isB(8, 8) && !isB(2, 2) && !isB(13, 13)) return;
   veins(B.BASALT, F.BLOBS.TRIES, F.BLOBS.SIZE);

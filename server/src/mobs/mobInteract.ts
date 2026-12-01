@@ -2,7 +2,7 @@
 // trễ bằng vị trí 1 giây gần nhất), chuột phải (cho ăn → phối giống / con non lớn nhanh, tỉa lông cừu bằng kéo, vắt sữa
 // bò bằng xô), trứng ném trúng thì 1/8 nở gà con.
 import {
-  ANIMALS, BREED, COMBAT, HUNGER, addExhaustion, attackStrength, isCrit, itemDef, lineBlocked, mobBox, randInt, rayBox, stack,
+  ANIMALS, BREED, COMBAT, DRAGON_EXTRA, HUNGER, addExhaustion, attackStrength, isCrit, itemDef, lineBlocked, mobRay, randInt, stack,
   weaponStats, COLORS, meleeBonus, type Rng,
 } from "../../../shared/src/index.js";
 import type { ServerPlayer } from "../player.js";
@@ -47,15 +47,15 @@ export class MobInteract {
     return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k };
   }
 
-  /** Tia nhìn của p trúng hộp sinh vật (vị trí lúc `at` hoặc hiện tại) trong tầm `range`, không bị tường chắn. */
-  private reaches(p: ServerPlayer, m: Mob, at: number, range: number): boolean {
+  /** Tia nhìn của p trúng sinh vật (vị trí lúc `at` hoặc hiện tại) trong tầm `range`, không bị tường chắn; (11c1) rồng: theo phần (trúng đầu?). */
+  private reaches(p: ServerPlayer, m: Mob, at: number, range: number): { head: boolean } | null {
     const eye = p.eye(), d = p.lookDir(), dir = [d.x, d.y, d.z];
-    let best = Infinity;
+    let best: { t: number; head: boolean } | null = null;
     for (const c of [this.posAt(m, at), m]) {
-      const t = rayBox(eye, dir, mobBox(m.def, c.x, c.y, c.z, m.scale, COMBAT.HIT_BOX_PAD));
-      if (t !== null && t <= range) best = Math.min(best, t);
+      const r = mobRay(m.def, c.x, c.y, c.z, m.scale, m.yaw, m.spec & DRAGON_EXTRA.SITTING ? -1 : 0, COMBAT.HIT_BOX_PAD, eye, dir, m.extra());
+      if (r && r.t <= range && (!best || r.t < best.t)) best = r;
     }
-    return best < Infinity && !lineBlocked((x, y, z) => this.w.getCell(x, y, z), eye, dir, best);
+    return best && !lineBlocked((x, y, z) => this.w.getCell(x, y, z), eye, dir, best.t) ? best : null;
   }
 
   /** Người chơi p đánh sinh vật id; lag = độ trễ hình sinh vật trên máy người đánh (ms). */
@@ -65,15 +65,16 @@ export class MobInteract {
     const held = p.inv.held?.item, stats = weaponStats(held);
     const strength = attackStrength((now - p.lastAttackAt) / 1000 + COMBAT.ATTACK_TIMING_SLACK_S, stats.speed);
     p.lastAttackAt = now;
-    if (!this.reaches(p, m, now - Math.max(0, Math.min(COMBAT.LAG_COMP_MAX_MS, lag)), COMBAT.MELEE_RANGE_SERVER)) return;
+    const hit = this.reaches(p, m, now - Math.max(0, Math.min(COMBAT.LAG_COMP_MAX_MS, lag)), COMBAT.MELEE_RANGE_SERVER);
+    if (!hit) return;
     if (this.ignite(p, m)) return; // đánh quái nổ bằng bật lửa: nổ luôn (người dùng yêu cầu 2026-11-15)
     const crit = isCrit(p.state, strength, p.sprinting), ench = p.inv.held?.ench; // (8b2) phù phép vũ khí
     const strong = strength >= COMBAT.CRIT_MIN_STRENGTH;
     const damage = stats.damage * strength * (crit ? COMBAT.CRIT_MULTIPLIER : 1) + meleeBonus(ench, m.def.key) * strength;
     const kb = (p.sprinting && strong ? COMBAT.SPRINT_KNOCKBACK_MULT : 1) + (ench?.knockback ?? 0);
     m.looting = ench?.looting ?? 0;
-    if (!this.mobs.hurt(m, damage, "player", { by: p, from: { x: p.x, z: p.z }, kb, crit })) return;
-    if (ench?.fire_aspect && !m.dead) m.burnS = Math.max(m.burnS, 4 * ench.fire_aspect); // Lửa: cháy 4 giây mỗi cấp
+    if (!this.mobs.hurt(m, damage, "player", { by: p, from: { x: p.x, z: p.z }, kb, crit, head: hit.head })) return;
+    if (ench?.fire_aspect && !m.dead && !m.warden) m.burnS = Math.max(m.burnS, 4 * ench.fire_aspect); // Lửa: cháy 4 giây mỗi cấp
     if (stats.wear > 0) p.inv.damageSlot("main", p.inv.selected, stats.wear);
     p.invDirty = true;
     addExhaustion(p.state, HUNGER.ATTACK);

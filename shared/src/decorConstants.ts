@@ -20,8 +20,6 @@ export const LANTERN_LIGHT = 15;
 export const SWITCHES = {
   STONE_BUTTON_S: 1, // nút đá bật 1 giây rồi tự tắt
   WOOD_BUTTON_S: 1.5,
-  /** Cửa sắt mở khi có nút / cần gạt đang bật cách một nửa cửa tối đa từng này ô (cộng các trục). */
-  POWER_RANGE: 2,
   /** Tấm áp lực tắt sau khi không còn gì đè lên trong khoảng này. */
   PLATE_RELEASE_S: 1,
   /** Bị đè khi chân người / vật phẩm thấp hơn mặt dưới ô + khoảng này. */

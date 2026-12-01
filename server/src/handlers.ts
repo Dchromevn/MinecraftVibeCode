@@ -1,6 +1,6 @@
 // Gói tin JSON từ người chơi đã vào game (tách từ game.ts ở Giai đoạn 7a để file dưới 300 dòng): kiểm tra kiểu dữ
 // liệu rồi chuyển tới đúng bộ phận.
-import { applyInvAction, itemDef, stack, type ClientMsg } from "../../shared/src/index.js";
+import { DIM, VIBRATION as V, applyInvAction, itemDef, stack, type ClientMsg } from "../../shared/src/index.js";
 import { subscribe } from "./sync.js";
 import type { Game } from "./game.js";
 import type { ServerPlayer } from "./player.js";
@@ -15,7 +15,7 @@ export function handleMessage(g: Game, p: ServerPlayer, m: ClientMsg): void {
       return;
     case "sub":
       if ((m.d ?? 0) !== p.dim) return; // (10a) gói của cõi cũ (gửi trước khi client biết đã chuyển cõi): bỏ
-      return subscribe(r.w, p, m.add, m.remove);
+      return subscribe(r.w, p, m.add, m.remove, r.entities);
     case "attack":
       if (num(m.id) && num(m.lag)) r.combat.attack(p, m.id, m.lag);
       return;
@@ -23,7 +23,15 @@ export function handleMessage(g: Game, p: ServerPlayer, m: ClientMsg): void {
       if (num(m.id) && num(m.lag)) r.life.interact.attack(p, m.id, m.lag);
       return;
     case "useMob":
-      if (num(m.id)) r.life.interact.use(p, m.id);
+      if (num(m.id)) {
+        const animal = r.life.mobs.list.find(o => o.id === m.id), love = animal?.loveS, shaved = animal?.sheared;
+        r.life.interact.use(p, m.id);
+        if (animal && (animal.loveS !== love || animal.sheared !== shaved)) r.sculk.emit(animal, V.MOUNT_OR_INTERACT, p);
+      }
+      return;
+    case "mapPlayers": // bản đồ quản trị viên
+      if (p.admin) p.send({ t: "mapPlayers", list: g.online().map((o) => ({ name: o.name, x: Math.round(o.x), z: Math.round(o.z), dim: o.dim })),
+        gates: g.realms[DIM.END]?.fight?.gateways.mapGates() });
       return;
     case "rideInv": // (7d) phím túi đồ khi đang cưỡi thú có rương
       return r.life.riding.openRidden(p);
@@ -66,7 +74,10 @@ export function handleMessage(g: Game, p: ServerPlayer, m: ClientMsg): void {
         r.combat.heldChanged(p); // đổi đồ: đặt lại hồi đòn, thôi kéo cung
         r.archery.cancel(p);
       }
+      const armor = p.inv.armor.slice();
       for (const s of applyInvAction(p.inv, m.a)) r.items.throwFrom(s, p);
+      if (armor.some((s, i) => !!s && !p.inv.armor[i])) r.sculk.emit(p, V.UNEQUIP, p);
+      if (p.inv.armor.some((s, i) => !!s && s !== armor[i])) r.sculk.emit(p, V.EQUIP_OR_DISMOUNT, p);
       if (m.a.t === "close") r.containers.close(p);
       p.invDirty = true;
       r.containers.changed(p);

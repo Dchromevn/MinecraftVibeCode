@@ -1,8 +1,6 @@
-// Sinh vật phía server (Giai đoạn 7a): danh sách sinh vật đang hoạt động trong chunk đã tải, mỗi tick chạy AI (brain.ts)
-// + vật lý (mobPhysics) + môi trường (rơi, dung nham, lửa, xương rồng, nắng đốt); nhận sát thương, chết thì rơi đồ;
-// động vật ở chunk vừa gỡ được "cất" lại theo chunk, chunk tải lại thì hoạt động tiếp; gửi sinh vật cho từng người chơi.
+// Vòng đời sinh vật trên server: AI, vật lý, môi trường, sát thương, lưu theo chunk và đồng bộ với người chơi.
 import {
-  B, BLOCKS, COLORS, MOB_AI, TAME, armorReduce, itemDef, chunkKey, lavaSolid, maxDurability, mobDef, randInt, stack, stepMobBody, sunBurnsAt,
+  B, END, MOB_AI, TAME, armorReduce, cellId, chunkKey, isLiquidId, lavaSolid, mobDef, stepMobBody, sunBurnsAt, wardenLow,
   type MobKey, type Rng, type ServerMsg,
 } from "../../../shared/src/index.js";
 import type { ServerPlayer } from "../player.js";
@@ -19,8 +17,9 @@ import { foalKind, initFoal, initMount } from "./riding.js";
 import type { PotionKind } from "./brainSpecial.js";
 import { PathFinder } from "./pathfind.js";
 import { netherHurt } from "./netherSpawn.js";
+import { WardenBrain } from "./brainWarden.js";
 
-export type MobDamage = "player" | "arrow" | "fall" | "lava" | "fire" | "cactus" | "explosion" | "magic" | "other";
+export type MobDamage = "player" | "mob" | "arrow" | "fall" | "lava" | "fire" | "cactus" | "explosion" | "magic" | "other";
 
 export interface HurtOpts {
   by?: ServerPlayer | null;
@@ -28,6 +27,7 @@ export interface HurtOpts {
   kb?: number; // hệ số đẩy lùi (0 = không)
   crit?: boolean;
   byMob?: Mob | null; // (8a) sinh vật gây sát thương (xác sống giết dân làng)
+  head?: boolean; // (11c) trúng đầu rồng
 }
 
 export interface MobHost {
@@ -38,12 +38,13 @@ export interface MobHost {
   time(): number;
   /** Sinh vật đánh / bắn người chơi (Combat.mobHit, Archery). */
   meleeHit(m: Mob, p: ServerPlayer): void;
+  wardenHit(m: Mob, p: ServerPlayer, sonic: boolean): void;
   shoot(m: Mob, p: ServerPlayer): void;
   // (7b) quái nổ nổ, phù thủy ném bình, quái được sửa block ở cột (x, z) không, mọt đá bị đánh gọi bạn
   explode(m: Mob): void;
   potion(m: Mob, p: ServerPlayer, kind: PotionKind): void;
   canGrief(x: number, z: number): boolean;
-  silverfishHurt(m: Mob): void;
+  silverfishHurt(m: Mob, by: ServerPlayer | null): void;
   // (7c) sinh vật đánh người chơi với sát thương / hệ số đẩy riêng (lạc đà nhổ, dê húc); hiệu ứng (cá nóc, cá heo)
   hitPlayer(m: Mob, p: ServerPlayer, dmg: number, kb: number): void;
   effect(p: ServerPlayer, fx: "poison" | "grace", s: number): void;
@@ -51,7 +52,7 @@ export interface MobHost {
   leashPull(m: Mob): { x: number; y: number; z: number } | null;
   // (8a) người sắt đánh người chơi; sinh vật bị đánh / chết (người sắt giận, dân làng thành xác sống)
   strike(m: Mob, p: ServerPlayer, dmg: number): void;
-  hurtBy(m: Mob, by: ServerPlayer | null): void;
+  hurtBy(m: Mob, by: ServerPlayer | null, byMob: Mob | null): void;
   died(m: Mob, by: Mob | null): void;
   fangs(m: Mob, p: ServerPlayer): void; summonVex(m: Mob): void; // (8c) phép của pháp sư: nanh, gọi tiểu quỷ
   fireball(m: Mob, p: ServerPlayer): void; toss(m: Mob, p: ServerPlayer, dmg: number, vy: number): void; blazeFire(m: Mob, p: ServerPlayer): void; // (10b, 10c)
@@ -64,6 +65,7 @@ export class Mobs {
   /** Động vật ở chunk chưa tải: khóa chunk → dữ liệu lưu. */
   readonly parked = new Map<number, MobSave[]>();
   readonly paths: PathFinder;
+  readonly warden: WardenBrain;
   private readonly brain: Brain;
   private readonly ctx: BrainCtx;
   private readonly env: EnvHost;
@@ -72,6 +74,8 @@ export class Mobs {
   get darken(): number { return this.darkenNow; }
   private nextId = 1;
   private tickNo = 0;
+  /** (11c) Rồng / tinh thể (server/src/dragon): tick riêng (true = đã xử lý, bỏ vật lý / AI / gỡ theo chunk); sát thương thật (≤ 0: không trúng). */
+  special: { tick(m: Mob): boolean; hurt(m: Mob, amount: number, src: MobDamage, o: HurtOpts): number } | null = null;
   private readonly dt = 1 / 20;
 
   constructor(private readonly host: MobHost) {
@@ -79,10 +83,11 @@ export class Mobs {
     this.paths = new PathFinder(cell);
     this.ctx = brainContext(this, host, this.paths, this.dt);
     this.brain = new Brain(this.ctx);
+    this.warden = new WardenBrain(this, host, this.brain);
     this.env = {
       dt: this.dt, rng: host.rng, hurt: (m, a, s) => this.hurt(m, a, s), teleport: (m) => this.teleport(m),
       lightRaw: (x, y, z) => host.w.world.lightRaw(x, y, z),
-      isWater: (x, y, z) => (host.w.getCell(x, y, z) & 255) === B.WATER,
+      isWater: (x, y, z) => (host.w.getCell(x, y, z) & 0xffff) === B.WATER,
     };
   }
 
@@ -94,8 +99,9 @@ export class Mobs {
   }
 
   /** Tạo sinh vật mới. */
-  spawn(key: MobKey, x: number, y: number, z: number, opt: { baby?: boolean; variant?: number } = {}): Mob {
+  spawn(key: MobKey, x: number, y: number, z: number, opt: { baby?: boolean; variant?: number; emerge?: boolean } = {}): Mob {
     const m = new Mob(this.nextId++, key, x, y, z);
+    if (m.warden && isLiquidId(cellId(this.host.w.getCell(Math.floor(x), Math.floor(y), Math.floor(z))))) return m;
     m.yaw = this.host.rng() * Math.PI * 2;
     m.variant = opt.variant ?? (m.def.sized ? 1 : 0);
     if (m.def.sized) m.health = m.maxHealth = m.def.health * m.variant * m.variant; // khối nhầy: máu 1 / 4 / 16
@@ -108,6 +114,7 @@ export class Mobs {
     initMount(m, rng); // (7d) ngựa / lừa / la / lạc đà
     m.idleS = this.host.rng() * 3;
     this.list.push(m);
+    if (m.warden) this.warden.spawn(m, opt.emerge !== false);
     return m;
   }
 
@@ -130,20 +137,13 @@ export class Mobs {
     this.parked.delete(k);
     for (const s of l) {
       if (!mobDef(s.key)) continue;
-      const m = this.spawn(s.key, s.x, s.y, s.z, { variant: s.variant });
-      Object.assign(m, { yaw: s.yaw, health: s.health, growS: s.growS, sheared: s.sheared, breedCdS: s.breedCdS, eggS: s.eggS,
-        maxHealth: s.maxHealth ?? m.maxHealth, owner: s.owner ?? null, sitting: !!s.sitting, collar: s.collar ?? 14, armorDur: s.armorDur ?? 0, held: s.held ?? null, persistent: m.persistent || !!s.kept });
-      if (s.rideSpeed) Object.assign(m, { temper: s.temper ?? 0, saddled: !!s.saddled, chest: s.chest ?? null, rideSpeed: s.rideSpeed, jumpH: s.jumpH ?? 0, strength: s.strength ?? 0, horseArmor: s.horseArmor ?? 0 });
-      if (s.leashAt) m.leash = { x: s.leashAt[0], y: s.leashAt[1], z: s.leashAt[2] };
-      if (s.vill) Object.assign(m, { vill: s.vill, cureS: s.cureS ?? 0, lifeS: s.lifeS ?? 0 }); // (8a)
-      if (s.home) m.home = s.home;
-      if (s.bag) m.bag = s.bag;
+      this.spawn(s.key, s.x, s.y, s.z, { variant: s.variant, emerge: false }).restore(s);
     }
   }
 
   /** Mọi động vật cần lưu (đang hoạt động + đã cất). */
   saves(): MobSave[] {
-    const out = this.list.filter((m) => m.persistent && !m.dead).map((m) => m.toSave());
+    const out = this.list.filter((m) => m.persistent && !m.dead).map((m) => m.toSave()); // (11c) rồng: lưu như sinh vật (máu, chỗ)
     for (const l of this.parked.values()) out.push(...l);
     return out;
   }
@@ -161,11 +161,12 @@ export class Mobs {
 
   /** (7c) Sói thuần của owner đánh foe. */
   rally(owner: ServerPlayer, foe: Mob | ServerPlayer): void { this.brain.animals.rally(owner, foe, this.list); }
-  remove(m: Mob): void { const i = this.list.indexOf(m); if (i >= 0) this.list.splice(i, 1); }
+  remove(m: Mob): void { const i = this.list.indexOf(m); if (i >= 0) this.list.splice(i, 1); this.warden.active.delete(m); }
 
   /** Gây sát thương. Trả về true nếu trúng (không đang miễn sát thương). */
   hurt(m: Mob, amount: number, src: MobDamage, o: HurtOpts = {}): boolean {
-    if (m.dead || amount <= 0) return false;
+    if (m.dead || amount <= 0 || (m.warden && wardenLow(m.warden.pose)) ||
+      (m.def.special && (amount = this.special?.hurt(m, amount, src, o) ?? amount) <= 0)) return false;
     if (m.armorDur > 0 && src !== "fall") { // (7c) giáp sói chịu thay tới khi hỏng
       if (m.invulnS > 0) return false;
       m.invulnS = MOB_AI.HURT_INVULN_S;
@@ -185,7 +186,7 @@ export class Mobs {
     }
     m.lastHurt = amount;
     m.sinceHurtS = 0;
-    if (o.from && (o.kb ?? 0) > 0) {
+    if (o.from && (o.kb ?? 0) > 0 && !m.warden) {
       const dx = m.x - o.from.x, dz = m.z - o.from.z, len = Math.hypot(dx, dz) || 1, h = MOB_AI.KNOCKBACK_H * o.kb! * (1 - (m.def.kbResist ?? 0));
       m.body.vx = m.body.vx / 2 + (dx / len) * h;
       m.body.vz = m.body.vz / 2 + (dz / len) * h;
@@ -193,8 +194,9 @@ export class Mobs {
     }
     const by = o.by && !o.by.flying ? o.by : null;
     if (by) this.rally(by, m);
-    this.host.hurtBy(m, by);
-    if (m.def.hostile && by) Object.assign(m, { target: by, angryS: 30 });
+    this.host.hurtBy(m, by, o.byMob ?? null);
+    if (m.warden) this.warden.hurt(m, m.warden, src, o);
+    else if (m.def.hostile && by) Object.assign(m, { target: by, angryS: 30 });
     netherHurt(this.list, m, by, o.byMob ?? null, this.host.rng); // (10b) người lợn xác sống cả bầy tức; (10d1) người lợn tức / đánh trả
     if (!m.def.hostile && !this.brain.onHurt(m, by)) {
       m.panicS = MOB_AI.PANIC_S;
@@ -203,13 +205,14 @@ export class Mobs {
     }
     this.broadcast(m, { t: "mobHurt", id: m.id, crit: !!o.crit });
     if (m.health <= 0) this.die(m, o.byMob ?? null);
-    else if (m.def.key === "silverfish" && by) this.host.silverfishHurt(m);
+    else this.host.silverfishHurt(m, by); // mọt đá gọi bạn; (11p) Nhiễm mọt
     return true;
   }
 
   private die(m: Mob, by: Mob | null): void {
     m.health = 0;
     m.dyingS = MOB_AI.DEATH_ANIM_S;
+    if (m.warden) this.warden.active.delete(m);
     m.target = null;
     m.path = null;
     this.host.died(m, by);
@@ -228,14 +231,6 @@ export class Mobs {
     if (a.owner) Object.assign(c, { owner: a.owner, maxHealth: TAME.WOLF_HEALTH, health: TAME.WOLF_HEALTH }); // sói con: của chủ bố mẹ
   }
 
-  /** Cừu đã tỉa ăn cỏ dưới chân: cỏ thành đất, lông mọc lại. */
-  eatGrass(m: Mob): void {
-    const x = Math.floor(m.x), y = Math.floor(m.y - 0.01), z = Math.floor(m.z);
-    if ((this.host.w.getCell(x, y, z) & 255) !== B.GRASS) return;
-    this.host.w.setCell(x, y, z, B.DIRT, 0);
-    m.sheared = false;
-  }
-
   /** Gửi gói cho người chơi ở gần sinh vật. */
   broadcast(m: Mob, msg: ServerMsg): void {
     for (const p of this.host.online()) if (Math.hypot(p.x - m.x, p.z - m.z) <= MOB_AI.VIEW) p.send(msg);
@@ -248,7 +243,7 @@ export class Mobs {
     this.darkenNow = darken;
     this.paths.newTick();
     this.ctx.players = host.online().filter((p) => !p.dead && !p.flying);
-    const burnTime = sunBurnsAt(host.time()), all = host.online();
+    const burnTime = darken < END.NO_SKY_DARKEN && sunBurnsAt(host.time()), all = host.online(); // (sửa 11b) Cõi Hư Không: không cháy nắng
     const cell = (x: number, y: number, z: number): number => host.w.getCell(x, y, z), lavaCell = lavaSolid(cell);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const m = this.list[i]!;
@@ -257,7 +252,11 @@ export class Mobs {
         if (m.dyingS <= 0) this.list.splice(i, 1);
         continue;
       }
+      if (m.def.special && this.special?.tick(m)) continue; // (11c) rồng, tinh thể
+      const wardenMove = m.warden ? this.warden.tick(m, m.warden) : null;
+      if (m.warden && !wardenMove) { this.warden.active.delete(m); this.list.splice(i, 1); continue; }
       if (!host.w.world.getChunk(Math.floor(m.x) >> 4, Math.floor(m.z) >> 4)) {
+        if (m.warden) continue; // tiếp tục đếm thời gian đào xuống dù chunk đã gỡ
         // chunk đã gỡ: động vật cất lại, quái thì bỏ
         this.list.splice(i, 1);
         if (m.persistent) this.park(m.toSave());
@@ -266,18 +265,19 @@ export class Mobs {
       m.invulnS = Math.max(0, m.invulnS - dt);
       m.sinceHurtS += dt;
       m.ageS += dt;
-      if (m.def.lifeS && m.ageS > m.def.lifeS) {
+      if ((m.def.lifeS && m.ageS > m.def.lifeS) || m.y < END.VOID_Y) { // (11b) rơi vào khoảng không: biến mất
+        if (m.warden) this.warden.active.delete(m);
         this.list.splice(i, 1); // mọt hư không tự biến mất
         continue;
       }
       if (m.growS > 0 && m.growS < 1e11) m.growS = Math.max(0, m.growS - dt);
       const lod = m.rider ? 0 : lodStep(m, all, this.tickNo); // (7c) dơi / cá ở xa: vài tick mới tính; (7d) đang bị cưỡi: theo người cưỡi
       if (!lod) continue;
-      const mv = this.brain.think(m), b = m.body;
+      const mv = wardenMove ?? this.brain.think(m), b = m.body;
       // đứng yên trên đất, không muốn đi, không cháy: chỉ chạy vật lý / môi trường mỗi REST_EVERY tick (đỡ tốn server)
       const rest = !mv.vx && !mv.vz && !mv.jump && !mv.fly && b.onGround && !b.vy && Math.abs(b.vx) + Math.abs(b.vz) < 0.01 && m.burnS <= 0;
       if (!rest || (this.tickNo + m.id) % REST_EVERY === 0) {
-        const fall = stepMobBody(b, m.width, m.height, m.def.eye * m.scale, mv, m.def.lavaWalk ? lavaCell : cell, (rest ? dt * REST_EVERY : dt) * lod);
+        const fall = stepMobBody(b, m.width, m.height, m.eyeY - m.y, mv, m.def.lavaWalk ? lavaCell : cell, (rest ? dt * REST_EVERY : dt) * lod);
         if (fall > 0) this.hurt(m, fall, "fall");
         environment(this.env, m, burnTime, (rest ? REST_EVERY : 1) * lod);
       }

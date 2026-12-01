@@ -24,12 +24,13 @@ const LOOT: Record<string, string> = {
   "chests/pillager_outpost": "pillager_outpost", // 8b
   "chests/bastion_treasure": "bastion_treasure", "chests/bastion_other": "bastion_other", "chests/bastion_bridge": "bastion_bridge", // 10d2
   "chests/bastion_hoglin_stable": "bastion_hoglin_stable",
+  "chests/ancient_city": "ancient_city", "chests/ancient_city_ice_box": "ancient_city_ice_box",
 };
 /** (8c) Khối dữ liệu của dinh thự → sinh vật canh sẵn; hướng rương. */
 const MANSION_MOB: Record<string, string> = { Warrior: "vindicator", Mage: "evoker", "Group of Allays": "allay_group" };
 const MANSION_DIR: Record<string, number> = { South: 0, West: 1, North: 2, East: 3 };
 /** "minecraft:dirt_path[axis=y]" → ô của game. */
-function parseState(s: string): number {
+function parseState(s: string, city = false): number {
   const m = /^(?:minecraft:)?([a-z_0-9]+)(?:\[(.*)\])?$/.exec(s);
   if (!m) return 0;
   const props: Record<string, string> = {};
@@ -37,13 +38,14 @@ function parseState(s: string): number {
     const [k, v] = kv.split("=");
     props[k!] = v!;
   }
-  return mapBlock(m[1]!, props) ?? 0;
+  return mapBlock(m[1]!, props, city) ?? 0;
 }
 
 function template(name: string): StructTemplate | null {
   const buf = jar!.read(`${S}${name}.nbt`);
   if (!buf) return null;
   const t = readTemplate(buf), ents = (readNbt(buf).entities ?? []) as { blockPos: number[]; nbt: { [k: string]: Nbt } }[];
+  const city = name.startsWith("ancient_city/");
   const pal: number[] = [], palIndex = new Map<number, number>(), cells: number[] = [];
   const out: StructTemplate = { size: t.size, pal, cells, loot: [], jig: [], mobs: [] };
   for (const b of t.blocks) {
@@ -52,33 +54,38 @@ function template(name: string): StructTemplate | null {
     if (mb.name === "structure_block") {
       // (7f) khối dữ liệu: rương tàu đắm (rương ở ngay dưới), rương tàn tích (đặt rương tại đây), xác đuối canh tàn tích
       const md = String(b.nbt?.metadata ?? "");
-      if (name.startsWith("woodland_mansion/")) { // (8c) dinh thự: rương có hướng, đao phủ / pháp sư / 1–3 tiểu linh; chỗ khối dữ liệu thành không khí
+      if (name.startsWith("end_city/")) {
+        if (md === "Sentry") out.mobs!.push([b.x, b.y, b.z, "shulker"]);
+        if (md === "Chest") out.loot.push([b.x, b.y - 1, b.z, "end_city_treasure"]);
+        c = md === "Elytra" ? B.WING_DISPLAY : B.AIR;
+      } else if (name.startsWith("woodland_mansion/")) { // (8c) dinh thự: rương có hướng, đao phủ / pháp sư / 1–3 tiểu linh; chỗ khối dữ liệu thành không khí
         const chest = /^Chest(West|East|South|North)$/.exec(md);
         if (chest) out.loot.push([b.x, b.y, b.z, "woodland_mansion"]);
         else if (MANSION_MOB[md]) out.mobs!.push([b.x, b.y, b.z, MANSION_MOB[md]!]);
-        c = chest ? B.CHEST | (MANSION_DIR[chest[1]!]! << 8) : 0;
+        c = chest ? B.CHEST | (MANSION_DIR[chest[1]!]! << 16) : 0;
         let i = palIndex.get(c);
         if (i === undefined) palIndex.set(c, (i = pal.push(c) - 1));
         cells.push(b.x, b.y, b.z, i);
         continue;
+      } else {
+        if (MARKER_LOOT[md]) out.loot.push([b.x, b.y - 1, b.z, MARKER_LOOT[md]!]);
+        else if (md === "drowned") out.mobs!.push([b.x, b.y, b.z, "drowned"]);
+        if (md !== "chest") continue;
+        out.loot.push([b.x, b.y, b.z, name.includes("big_") ? "ruin_big" : "ruin_small"]);
+        c = B.CHEST;
       }
-      if (MARKER_LOOT[md]) out.loot.push([b.x, b.y - 1, b.z, MARKER_LOOT[md]!]);
-      else if (md === "drowned") out.mobs!.push([b.x, b.y, b.z, "drowned"]);
-      if (md !== "chest") continue;
-      out.loot.push([b.x, b.y, b.z, name.includes("big_") ? "ruin_big" : "ruin_small"]);
-      c = B.CHEST;
     } else if (mb.name === "jigsaw") {
       const n = b.nbt ?? {};
-      c = parseState(String(n.final_state ?? "minecraft:air")); // ô khối ghép thành block cuối của nó
+      c = parseState(String(n.final_state ?? "minecraft:air"), city); // ô khối ghép thành block cuối của nó
       const ori = mb.props.orientation ?? "north_up", vert = ori.startsWith("up") || ori.startsWith("down"); // (10d2) khớp: dọc mặc định xoay tự do
       out.jig.push([b.x, b.y, b.z, ori, String(n.name ?? "").replace("minecraft:", ""), String(n.target ?? "").replace("minecraft:", ""),
         String(n.pool ?? "").replace("minecraft:", ""), c, (n.joint ? n.joint === "rollable" : vert) ? 1 : 0]);
     } else if (mb.name === "spawner") { // (10d2) lồng sinh quái: loài theo SpawnData (mặc định nhện — dinh thự)
       const ent = String((((b.nbt?.SpawnData ?? {}) as { [k: string]: Nbt }).entity as { [k: string]: Nbt } | undefined)?.id ?? "").replace("minecraft:", "");
       const k = SPAWNER_MOBS.indexOf(ent as never);
-      c = B.SPAWNER | ((k >= 0 ? k : 3) << 8);
+      c = B.SPAWNER | ((k >= 0 ? k : 3) << 16);
     } else if (mb.name === "barrel" && !b.nbt?.LootTable) c = B.BARREL; // (8a) thùng trang trí (thùng có đồ: rương)
-    else c = mapBlock(mb.name, mb.props);
+    else c = mapBlock(mb.name, mb.props, city);
     if (c === null) continue;
     let i = palIndex.get(c);
     if (i === undefined) palIndex.set(c, (i = pal.push(c) - 1));
@@ -119,6 +126,8 @@ for (const n of ["igloo/top", "igloo/middle", "igloo/bottom"]) add(n);
 for (const f of jar.list(`${S}ruined_portal/`)) add(f.slice(S.length, -4));
 for (const d of ["shipwreck", "underwater_ruin"]) for (const f of jar.list(`${S}${d}/`)) add(f.slice(S.length, -4)); // 7f
 for (const f of jar.list(`${S}woodland_mansion/`)) add(f.slice(S.length, -4)); // 8c: 73 mẫu dinh thự rừng (ghép theo lưới phòng — mansionPlan.ts)
+for (const f of jar.list(`${S}end_city/`)) if (f.endsWith(".nbt")) add(f.slice(S.length, -4));
+for (const f of jar.list(`${S}ancient_city/`)) if (f.endsWith(".nbt")) add(f.slice(S.length, -4));
 // trại bỏ hoang: nhóm lều / khu lửa trại của các biome dùng, nhóm cây (đổi sang loại cây của game)
 const TREE: Record<string, string> = { birch: "birch", spruce: "spruce", pine: "spruce", acacia: "acacia" };
 const pool = (name: string): void => {
@@ -187,13 +196,23 @@ const villagePool = (name: string): void => {
 for (const v of VILLAGE_TYPES) villagePool(`village/${v}/town_centers`);
 villagePool("pillager_outpost/base_plates"); // (8b) tiền đồn kẻ cướp (ghép khối như làng)
 villagePool("bastion/starts"); // (10d2) tàn tích pháo đài lợn
+villagePool("ancient_city/city_center");
 // (10d2) bộ biến đổi ô của tàn tích (luật "rule": khối vào theo xác suất → khối ra; vị trí tăng dần theo độ cao)
 data.procs = {};
+data.blockRot = {};
 for (const t of Object.values(data.templates)) {
   const pn = t.proc;
   if (!pn || data.procs[pn] || !jar.read(`data/minecraft/worldgen/processor_list/${pn}.json`)) continue;
   type Rule = { input_predicate: { predicate_type: string; block?: string; probability?: number }; output_state: string | { Name: string }; position_predicate?: unknown };
-  const j = JSON.parse(jar.read(`data/minecraft/worldgen/processor_list/${pn}.json`)!.toString()) as { processors: { processor_type: string; rules?: Rule[] }[] };
+  const j = JSON.parse(jar.read(`data/minecraft/worldgen/processor_list/${pn}.json`)!.toString()) as {
+    processors: { processor_type: string; rules?: Rule[]; integrity?: number; rottable_blocks?: string }[] };
+  if (pn.startsWith("ancient_city_")) for (const p of j.processors) {
+    if (p.processor_type !== "minecraft:block_rot" || !p.rottable_blocks?.startsWith("#minecraft:")) continue;
+    const tag = jar.read(`data/minecraft/tags/block/${p.rottable_blocks.slice(11)}.json`);
+    if (!tag) continue;
+    const cells = (JSON.parse(tag.toString()).values as string[]).map(n => parseState(n, true));
+    data.blockRot[pn] = { integrity: p.integrity ?? 1, cells };
+  }
   const rules: [number, number, number, number][] = [];
   for (const pr of j.processors) for (const r of pr.rules ?? []) {
     const ip = r.input_predicate, out = typeof r.output_state === "string" ? r.output_state : r.output_state.Name;

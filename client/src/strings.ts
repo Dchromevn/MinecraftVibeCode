@@ -78,6 +78,8 @@ export const STR = {
   offhand: "Tay trái (F: đổi tay)",
   // ---- Giai đoạn 6a: chat, thông báo ----
   chatPlaceholder: "Nhập tin nhắn, Enter để gửi, Esc để đóng (/help: danh sách lệnh)",
+  sculkWarnings: ["Kẻ Canh Giữ đến gần", "Kẻ Canh Giữ tiến tới", "Kẻ Canh Giữ sát bên", "Kẻ Canh Giữ để ý tới bạn"],
+  wardenWarnings: { emerge: "Kẻ Canh Giữ trồi lên", roar: "Kẻ Canh Giữ gầm", charge: "Kẻ Canh Giữ nạp sóng âm" },
   chat: {
     dieOther: "{0} đã chết",
     dieFall: "{0} rơi từ trên cao xuống",
@@ -113,7 +115,7 @@ export const STR = {
     gave: "Đã đưa {0} {1} cho {2}",
     xpSet: "{0} giờ có cấp kinh nghiệm {1} ({2} điểm)",
     help: "Lệnh: /help · /items [từ khóa] (tìm khóa vật phẩm). Quản trị viên mới dùng được /tp, /kick, /pvp, /give, /xp, /time, /summon",
-    helpAdmin: "Lệnh: /items [từ khóa] (tìm khóa vật phẩm cho /give) · /tp <tên> | x y z | x z · /kick <tên> · /pvp on|off · /give <tên> <vật phẩm> [số] · /xp <tên> <số> (cộng điểm) | <số>L (cộng cấp) | set <số>[L] (đặt; số âm = bớt) ·/time [set day|noon|night|midnight|<tick> · add <tick>] · /structure save <tên> x1 y1 z1 x2 y2 z2 (lưu nhà cho làng, ~ = vị trí mình) · /tp x y z hoặc /tp x z (dịch chuyển tới tọa độ, ~ = vị trí mình) · /nether (sang Vực Lửa / về thế giới chính) · /locate <công trình> (gần nhất: fortress, bastion, village, outpost, witch_hut, mansion, desert_pyramid / pyramid, igloo, camp, shipwreck, ocean_ruin, ruined_portal) · /summon patrol (đội tuần tra kẻ cướp) · /summon <loài> [số] (zombie, skeleton, spider, creeper, enderman, slime, husk, drowned, stray, cave_spider, phantom, witch, silverfish, endermite, pig, cow, sheep, chicken, rabbit, wolf, fox, goat, polar_bear, llama, armadillo, bat, squid, glow_squid, cod, salmon, pufferfish, tropical_fish, dolphin, horse, donkey, mule, villager, iron_golem, cat, zombie_villager, wandering_trader, camel, pillager, allay, vindicator, evoker, vex, ghast, zombified_piglin, magma_cube, strider, hoglin, blaze, wither_skeleton, piglin, piglin_brute, zoglin)",
+    helpAdmin: "Lệnh: /items [từ khóa] (tìm khóa vật phẩm cho /give) · /tp <tên> | x y z | x z · /kick <tên> · /pvp on|off · /give <tên> <vật phẩm> [số] · /xp <tên> <số> (cộng điểm) | <số>L (cộng cấp) | set <số>[L] (đặt; số âm = bớt) ·/time [set day|noon|night|midnight|<tick> · add <tick>] · /structure save <tên> x1 y1 z1 x2 y2 z2 (lưu nhà cho làng, ~ = vị trí mình) · /tp x y z hoặc /tp x z (dịch chuyển tới tọa độ, ~ = vị trí mình) · /nether (sang Vực Lửa / về thế giới chính) · /end (sang Cõi Hư Không / về thế giới chính) · /locate <công trình> (gần nhất: fortress, bastion, village, outpost, witch_hut, mansion, desert_pyramid / pyramid, igloo, camp, shipwreck, ocean_ruin, ruined_portal, stronghold) · phím M: bản đồ thế giới (cả 3 cõi, tính theo seed) · /summon patrol (đội tuần tra kẻ cướp) · /summon <loài> [số] (zombie, skeleton, spider, creeper, enderman, slime, husk, drowned, stray, cave_spider, phantom, witch, silverfish, endermite, pig, cow, sheep, chicken, rabbit, wolf, fox, goat, polar_bear, llama, armadillo, bat, squid, glow_squid, cod, salmon, pufferfish, tropical_fish, dolphin, horse, donkey, mule, villager, iron_golem, cat, zombie_villager, wandering_trader, camel, pillager, allay, vindicator, evoker, vex, ghast, zombified_piglin, magma_cube, strider, hoglin, blaze, wither_skeleton, piglin, piglin_brute, zoglin, ender_dragon, end_crystal)",
     notAdmin: "Chỉ quản trị viên dùng được lệnh này",
     unknownCmd: "Không có lệnh /{0} (gõ /help)",
     noPlayer: "Không có ai tên {0} đang online",
@@ -140,7 +142,7 @@ export const STR = {
     bat: "Dơi", squid: "Mực", glow_squid: "Mực phát sáng", cod: "Cá tuyết", salmon: "Cá hồi", pufferfish: "Cá nóc",
     tropical_fish: "Cá nhiệt đới", dolphin: "Cá heo", horse: "Ngựa", donkey: "Lừa", mule: "La",
     villager: "Dân làng", iron_golem: "Người sắt", cat: "Mèo", zombie_villager: "Dân làng xác sống", wandering_trader: "Thương nhân lang thang",
-    trader_llama: "Lạc đà của thương nhân", camel: "Lạc đà", pillager: "Kẻ cướp", allay: "Tiểu linh", ...STR_MORE.mobs,
+    trader_llama: "Lạc đà của thương nhân", camel: "Lạc đà", pillager: "Kẻ cướp", allay: "Tiểu linh", warden: "Kẻ Canh Giữ", ...STR_MORE.mobs,
   } as Record<string, string>,
   // ---- Giai đoạn 8a: nghề dân làng, bảng đổi đồ ----
   professions: {
@@ -189,6 +191,10 @@ export const STR = {
   snowyPlains: "Đồng bằng tuyết", // (7e) phần đồng tuyết không cây
   netherWastes: STR_MORE.netherWastes, // (10a)
   blocks: {
+    sculk: "Khối sculk", sculk_vein: "Mạch sculk", sculk_sensor: "Cảm biến sculk", sculk_shrieker: "Sculk gào",
+    sculk_catalyst: "Xúc tác sculk", reinforced_deepslate: "Đá sâu gia cố",
+    ore_coal_deep: "Quặng than đá sâu", ore_iron_deep: "Quặng sắt đá sâu",
+    ore_diamond_deep: "Quặng kim cương đá sâu", ore_emerald_deep: "Quặng ngọc lục bảo đá sâu",
     stone: "Đá",
     dirt: "Đất",
     planks: "Ván gỗ sồi",

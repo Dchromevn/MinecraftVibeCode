@@ -3,6 +3,13 @@ import type { ToolTier } from "./constants.js";
 import { BLOCKS } from "./blockTable.js";
 import { COLORS, withColor } from "./colors.js";
 import { B_10D } from "./blockIds10d.js";
+import { B_11P } from "./blockIds11p.js";
+import { B_11A } from "./blockIds11a.js"; import { B_11B } from "./blockIds11b.js";
+import { B_8H } from "./blockIds8h.js";
+import { B_12A } from "./blockIds12a.js";
+import { B_12B } from "./blockIds12b.js";
+import { B_12C } from "./blockIds12c.js";
+import { B_12D } from "./blockIds12d.js";
 
 /** Ảnh giường mỗi màu: "<màu>_bed_<phần>". */
 export const BED_PARTS = ["head_top", "foot_top", "head_side", "foot_side", "head_end", "foot_end"] as const;
@@ -168,10 +175,14 @@ export const B = {
   CRIMSON_FUNGUS: 192, WARPED_FUNGUS: 193, CRIMSON_ROOTS: 194, WARPED_ROOTS: 195, NETHER_SPROUTS: 196,
   WEEPING_VINES: 197, TWISTING_VINES: 198, BONE_BLOCK: 199, SOUL_FIRE: 200, NETHER_WART: 201, SOUL_TORCH: 202,
   CRIMSON_STAIRS: 203, WARPED_STAIRS: 204, CRIMSON_SLAB: 205, WARPED_SLAB: 206, CRIMSON_FENCE: 207, WARPED_FENCE: 208,
-  CRIMSON_DOOR: 209, WARPED_DOOR: 210,
-  NETHER_BRICKS: 211, CRACKED_NETHER_BRICKS: 212, CHISELED_NETHER_BRICKS: 213, RED_NETHER_BRICKS: 214, NETHER_BRICK_FENCE: 215, // 10c: blockTable10c.ts
+  CRIMSON_DOOR: 209, WARPED_DOOR: 210, NETHER_BRICKS: 211, CRACKED_NETHER_BRICKS: 212, CHISELED_NETHER_BRICKS: 213, RED_NETHER_BRICKS: 214, NETHER_BRICK_FENCE: 215, // 10c: blockTable10c.ts
   NETHER_BRICK_STAIRS: 216, RED_NETHER_BRICK_STAIRS: 217, NETHER_BRICK_SLAB: 218, RED_NETHER_BRICK_SLAB: 219, NETHER_BRICK_WALL: 220,
-  RED_NETHER_BRICK_WALL: 221, WITHER_SKELETON_SKULL: 222, ...B_10D, // 10d2: tàn tích pháo đài lợn, netherite — blockIds10d.ts
+  RED_NETHER_BRICK_WALL: 221, WITHER_SKELETON_SKULL: 222, ...B_10D, ...B_11P, ...B_11A, ...B_11B, // 11b: Cõi Hư Không — blockIds11b.ts; 10d2: tàn tích pháo đài lợn, netherite — blockIds10d.ts; 11p: quặng đá đỏ, nấm, khối nhầy — blockIds11p.ts
+  ...B_8H,
+  ...B_12A,
+  ...B_12B,
+  ...B_12C,
+  ...B_12D,
 } as const;
 export type BlockId = (typeof B)[keyof typeof B];
 
@@ -191,9 +202,8 @@ export type ToolKind = "pickaxe" | "axe" | "shovel" | "sword" | "hoe" | "shears"
 export type RenderKind =
   | "none" | "cube" | "cross" | "liquid" | "layer" | "fence" | "rail"
   | "torch" | "ladder" | "door" | "crop" | "bed" | "farmland" | "stem" | "cactus" | "stairs" | "slab" | "wall"
-  | "carpet" | "pane" | "fire" | "lantern" | "button" | "lever" | "plate" | "anvil"
-  | "skull" // (10c) sọ: hộp 8 × 8 × 8 trên sàn, mặt trước theo hướng
-  | "portal"; // (10a) tấm cổng Vực Lửa: dày 4/16, dữ liệu phụ 0 = nằm dọc trục X, 1 = dọc trục Z
+  | "carpet" | "pane" | "fire" | "lantern" | "button" | "lever" | "plate" | "anvil" | "cauldron" // (11p) vạc: vách + mặt nước theo mức
+  | "skull" | "chorus" | "chorusflower" | "portal" | "frame" | "endportal" | "egg" | "vein" | "trapdoor" | "gate" | "wire" | "diode" | "composter" | "mechanical";
 
 /**
  * Dữ liệu phụ: 1 byte mỗi block, song song với id (DESIGN.md 2.2). Block có kiểu
@@ -223,15 +233,19 @@ export type RenderKind =
  * Hàm giải mã / mã hóa nằm trong blockMeta.ts.
  */
 export type MetaKind =
-  | "none" | "torch" | "ladder" | "door" | "crop" | "liquid" | "facing" | "rail" | "bed"
+  | "none" | "torch" | "ladder" | "door" | "trapdoor" | "crop" | "liquid" | "facing" | "rail" | "bed"
   | "chest" | "farmland" | "sapling" | "leaves" | "stem" | "cactus" | "stairs" | "slab" | "color" | "lantern" | "switch"
   | "spawner" // (7b) loài quái của lồng: chỉ số trong SPAWNER_MOBS
-  | "axis" | "charge"; // (10a) khối cổng: 0 tấm dọc trục X, 1 dọc trục Z; (10d2) mỏ neo hồi sinh: số lần nạp 0–4
+  | "age" | "axis" | "charge" | "level" | "end_rod" | "vein" | "sculk_state" | "weighted_plate" | "gate" | "wire"
+  | "repeater" | "comparator" | "frame_rotation" | "compost" | "piston" | "piston_head" | "observer" | "hopper" | "dispenser";
 
 /** Các bit được dùng của từng kiểu (bit khác luôn 0). */
 export const META_MASK: Readonly<Record<MetaKind, number>> = {
-  none: 0, torch: 7, ladder: 3, door: 31, crop: 7, liquid: 15, facing: 7, rail: 15, bed: 127,
-  chest: 15, farmland: 1, sapling: 1, leaves: 1, stem: 15, cactus: 15, stairs: 63, slab: 3, color: 15, lantern: 1, switch: 15, spawner: 7, axis: 1, charge: 7,
+  none: 0, torch: 7, ladder: 3, door: 63, trapdoor: 31, crop: 7, liquid: 15, facing: 7, rail: 15, bed: 127,
+  chest: 255, farmland: 1, sapling: 1, leaves: 1, stem: 15, cactus: 15, stairs: 63, slab: 3, color: 15, lantern: 1, switch: 15, spawner: 7, axis: 1, charge: 7, level: 3, age: 7,
+  end_rod: 7, vein: 63, sculk_state: 3, weighted_plate: 15, gate: 23, wire: 31,
+  repeater: 63, comparator: 255, frame_rotation: 63, compost: 15,
+  piston: 15, piston_head: 15, observer: 15, hopper: 15, dispenser: 15,
 };
 
 export interface BlockTextures {

@@ -29,15 +29,15 @@ export interface PlantWorld {
 
 const idOf = (w: PlantWorld, x: number, y: number, z: number): number => {
   const c = w.getCell(x, y, z);
-  return c < 0 ? -1 : c & 255;
+  return c < 0 ? -1 : c & 0xffff;
 };
 
 /** Xác suất lớn thêm một nấc (công thức điểm của lúa, MECHANICS.md 9). */
 function growChance(w: PlantWorld, id: number, x: number, y: number, z: number): number {
   const fl = (dx: number, dz: number): number => {
     const c = w.getCell(x + dx, y - 1, z + dz);
-    if (c < 0 || (c & 255) !== B.FARMLAND) return 0;
-    return farmlandWet(c >> 8) ? 1 : 0.5; // 1 = ẩm, 0.5 = khô
+    if (c < 0 || (c & 0xffff) !== B.FARMLAND) return 0;
+    return farmlandWet(c >> 16) ? 1 : 0.5; // 1 = ẩm, 0.5 = khô
   };
   const under = fl(0, 0);
   let points = CROPS.BASE_POINTS + (under === 1 ? CROPS.FARMLAND_WET : under ? CROPS.FARMLAND_DRY : 0);

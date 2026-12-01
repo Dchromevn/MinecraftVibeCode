@@ -22,9 +22,6 @@ export function nightFactor(t: number): number {
 /** Số mức ánh sáng trời bị trừ theo giờ (0 ban ngày .. 11 nửa đêm). */
 export const skyDarken = (t: number): number => Math.floor(nightFactor(t) * DAY.SKY_DARKEN_MAX);
 
-/** Ánh sáng trời thực tế ở ô có mức trời `sky` (0..15) vào giờ t. */
-export const effectiveSky = (sky: number, t: number): number => Math.max(0, sky - skyDarken(t));
-
 /** Hệ số sáng của trời khi vẽ (client): 1 ban ngày, DAY.NIGHT_BRIGHTNESS lúc nửa đêm. */
 export const daylight = (t: number): number => 1 - nightFactor(t) * (1 - DAY.NIGHT_BRIGHTNESS);
 

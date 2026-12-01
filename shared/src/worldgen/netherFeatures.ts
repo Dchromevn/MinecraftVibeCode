@@ -42,7 +42,7 @@ function fungusAt(h: FeatureHost, gx: number, gz: number): { x: number; y: numbe
 }
 
 /** Mọi nấm khổng lồ chạm chunk (cx, cz): chỉ đặt ô trong chunk, vào ô trống / cây nhỏ. */
-export function hugeFungi(data: Uint8Array, cx: number, cz: number, h: FeatureHost): void {
+export function hugeFungi(data: Uint16Array, cx: number, cz: number, h: FeatureHost): void {
   const C = NETHER_FEATURES.FUNGUS.CELL, x0 = cx * 16, z0 = cz * 16;
   for (let gx = Math.floor((x0 - HAT_R) / C); gx <= Math.floor((x0 + 15 + HAT_R) / C); gx++)
     for (let gz = Math.floor((z0 - HAT_R) / C); gz <= Math.floor((z0 + 15 + HAT_R) / C); gz++) {
@@ -58,7 +58,7 @@ export function hugeFungi(data: Uint8Array, cx: number, cz: number, h: FeatureHo
 }
 
 /** Cỏ Vực Lửa trên mặt nylium (mọi tầng sàn) của các cột rừng đỏ thẫm / cong vênh. */
-export function netherVegetation(data: Uint8Array, bio: Uint8Array, rng: Rng): void {
+export function netherVegetation(data: Uint16Array, bio: Uint8Array, rng: Rng): void {
   const V = NETHER_FEATURES.VEGETATION;
   for (let lx = 0; lx < 16; lx++)
     for (let lz = 0; lz < 16; lz++) {
@@ -73,7 +73,7 @@ export function netherVegetation(data: Uint8Array, bio: Uint8Array, rng: Rng): v
 }
 
 /** Cụm dây leo: rủ dưới trần (đỏ thẫm, trần quanh gốc thành khối mụn) / xoắn mọc từ sàn (cong vênh). Gọn trong chunk. */
-export function netherVines(data: Uint8Array, bio: Uint8Array, rng: Rng): void {
+export function netherVines(data: Uint16Array, bio: Uint8Array, rng: Rng): void {
   const V = NETHER_FEATURES.VINES;
   for (let t = 0; t < V.TRIES * 2; t++) {
     const x = randInt(rng, V.SPREAD, 15 - V.SPREAD), z = randInt(rng, V.SPREAD, 15 - V.SPREAD), b = bio[x * 16 + z];

@@ -96,7 +96,7 @@ export class ThirdPerson {
     this.d.remote.setSelf({
       id: SELF_ID, x: f.x, y: f.y, z: f.z, yaw: this.d.yaw(), pitch: this.d.pitch(), sneaking: s.sneaking, swing: this.d.swings(),
       held: h ? h.item + (h.ench ? "*" : "") : null, off: inv.offhand[0]?.item ?? null, armor: inv.armor.map((a) => a?.item ?? null),
-      dead: s.dead, blocking: this.d.blocking(), drawing: this.d.drawing(), sleeping: this.d.sleeping(),
+      dead: s.dead, gliding: s.gliding, blocking: this.d.blocking(), drawing: this.d.drawing(), sleeping: this.d.sleeping(),
       ride: s.rideId ? s.rideId | RIDE_BACK_FLAG : 0, // cờ "ngồi sau": không ghi đè chỗ ngồi của thú (netClient tự đặt cho mình)
     });
   }

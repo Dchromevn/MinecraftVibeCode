@@ -15,7 +15,7 @@ const VINE_GROW = [1, 3] as const;
 
 const idOf = (w: TickWorld, x: number, y: number, z: number): number => {
   const c = w.getCell(x, y, z);
-  return c < 0 ? -1 : c & 255;
+  return c < 0 ? -1 : c & 0xffff;
 };
 
 /** Random tick block Vực Lửa; false nếu không phải loại này. */

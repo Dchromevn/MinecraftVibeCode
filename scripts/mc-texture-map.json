@@ -957,6 +957,155 @@
    }
   },
   {
+   "dest": "textures/trapped_chest_top",
+   "src": "entity/chest/trapped",
+   "compose": {
+    "w": 14,
+    "h": 14,
+    "size": 16,
+    "parts": [
+     {
+      "x": 28,
+      "y": 0,
+      "w": 14,
+      "h": 14,
+      "flipV": true
+     }
+    ]
+   }
+  },
+  {
+   "dest": "textures/trapped_chest_side",
+   "src": "entity/chest/trapped",
+   "compose": {
+    "w": 14,
+    "h": 15,
+    "size": 16,
+    "parts": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 14,
+      "h": 5,
+      "flipV": true
+     },
+     {
+      "x": 0,
+      "y": 33,
+      "w": 14,
+      "h": 10,
+      "dy": 5,
+      "flipV": true
+     }
+    ]
+   }
+  },
+  {
+   "dest": "textures/trapped_chest_front",
+   "src": "entity/chest/trapped",
+   "compose": {
+    "w": 14,
+    "h": 15,
+    "size": 16,
+    "parts": [
+     {
+      "x": 42,
+      "y": 14,
+      "w": 14,
+      "h": 5,
+      "flipV": true
+     },
+     {
+      "x": 42,
+      "y": 33,
+      "w": 14,
+      "h": 10,
+      "dy": 5,
+      "flipV": true
+     },
+     {
+      "x": 1,
+      "y": 1,
+      "w": 2,
+      "h": 4,
+      "dx": 6,
+      "dy": 3,
+      "flipV": true
+     }
+    ]
+   }
+  },
+  {
+   "dest": "textures/trapped_chest_front_a",
+   "src": "entity/chest/trapped_left",
+   "compose": {
+    "w": 15,
+    "h": 15,
+    "size": 16,
+    "parts": [
+     {
+      "x": 43,
+      "y": 14,
+      "w": 15,
+      "h": 5,
+      "flipV": true
+     },
+     {
+      "x": 43,
+      "y": 33,
+      "w": 15,
+      "h": 10,
+      "dy": 5,
+      "flipV": true
+     },
+     {
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "h": 4,
+      "dx": 14,
+      "dy": 3,
+      "flipV": true
+     }
+    ]
+   }
+  },
+  {
+   "dest": "textures/trapped_chest_front_b",
+   "src": "entity/chest/trapped_right",
+   "compose": {
+    "w": 15,
+    "h": 15,
+    "size": 16,
+    "parts": [
+     {
+      "x": 43,
+      "y": 14,
+      "w": 15,
+      "h": 5,
+      "flipV": true
+     },
+     {
+      "x": 43,
+      "y": 33,
+      "w": 15,
+      "h": 10,
+      "dy": 5,
+      "flipV": true
+     },
+     {
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "h": 4,
+      "dx": 0,
+      "dy": 3,
+      "flipV": true
+     }
+    ]
+   }
+  },
+  {
    "dest": "textures/bed_head_top",
    "src": "block/red_bed_head_up",
    "rotate": 1
@@ -6236,6 +6385,728 @@
   {
    "dest": "icons/compass_31",
    "src": "item/compass_31"
-  }
+  },
+  {
+   "dest": "textures/redstone_ore",
+   "src": "block/redstone_ore"
+  },
+  {
+   "dest": "textures/deepslate_redstone_ore",
+   "src": "block/deepslate_redstone_ore"
+  },
+  {
+   "dest": "textures/brown_mushroom",
+   "src": "block/brown_mushroom"
+  },
+  {
+   "dest": "textures/red_mushroom",
+   "src": "block/red_mushroom"
+  },
+  {
+   "dest": "textures/slime_block",
+   "src": "block/slime_block"
+  },
+  {
+   "dest": "textures/water_cauldron",
+   "src": "block/water_still",
+   "tint": "#3F76E4"
+  },
+  {
+   "dest": "icons/redstone",
+   "src": "item/redstone"
+  },
+  {
+   "dest": "icons/sugar",
+   "src": "item/sugar"
+  },
+  {
+   "dest": "icons/fermented_spider_eye",
+   "src": "item/fermented_spider_eye"
+  },
+  {
+   "dest": "icons/glistering_melon_slice",
+   "src": "item/glistering_melon_slice"
+  },
+  {
+   "dest": "icons/golden_carrot",
+   "src": "item/golden_carrot"
+  },
+  {
+   "dest": "ui/effect_speed",
+   "src": "mob_effect/speed"
+  },
+  {
+   "dest": "ui/effect_strength",
+   "src": "mob_effect/strength"
+  },
+  {
+   "dest": "ui/effect_jump_boost",
+   "src": "mob_effect/jump_boost"
+  },
+  {
+   "dest": "ui/effect_levitation",
+   "src": "mob_effect/levitation"
+  },
+  {
+   "dest": "ui/effect_night_vision",
+   "src": "mob_effect/night_vision"
+  },
+  {
+   "dest": "ui/effect_invisibility",
+   "src": "mob_effect/invisibility"
+  },
+  {
+   "dest": "ui/effect_water_breathing",
+   "src": "mob_effect/water_breathing"
+  },
+  {
+   "dest": "ui/effect_slow_falling",
+   "src": "mob_effect/slow_falling"
+  },
+  {
+   "dest": "ui/effect_oozing",
+   "src": "mob_effect/oozing"
+  },
+  {
+   "dest": "ui/effect_weaving",
+   "src": "mob_effect/weaving"
+  },
+  {
+   "dest": "ui/effect_infested",
+   "src": "mob_effect/infested"
+  },
+  {
+   "dest": "ui/effect_instant_health",
+   "src": "mob_effect/instant_health"
+  },
+  {
+   "dest": "ui/effect_instant_damage",
+   "src": "mob_effect/instant_damage"
+  },
+  {
+   "dest": "icons/drink_potion_385dc6",
+   "src": "item/potion_overlay",
+   "tint": "#385DC6",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_385dc6",
+   "src": "item/potion_overlay",
+   "tint": "#385DC6",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_385dc6",
+   "src": "item/potion_overlay",
+   "tint": "#385DC6",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_c2ff66",
+   "src": "item/potion_overlay",
+   "tint": "#C2FF66",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_c2ff66",
+   "src": "item/potion_overlay",
+   "tint": "#C2FF66",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_c2ff66",
+   "src": "item/potion_overlay",
+   "tint": "#C2FF66",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_f6f6f6",
+   "src": "item/potion_overlay",
+   "tint": "#F6F6F6",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_f6f6f6",
+   "src": "item/potion_overlay",
+   "tint": "#F6F6F6",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_f6f6f6",
+   "src": "item/potion_overlay",
+   "tint": "#F6F6F6",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_fdff84",
+   "src": "item/potion_overlay",
+   "tint": "#FDFF84",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_fdff84",
+   "src": "item/potion_overlay",
+   "tint": "#FDFF84",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_fdff84",
+   "src": "item/potion_overlay",
+   "tint": "#FDFF84",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_ff9900",
+   "src": "item/potion_overlay",
+   "tint": "#FF9900",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_ff9900",
+   "src": "item/potion_overlay",
+   "tint": "#FF9900",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_ff9900",
+   "src": "item/potion_overlay",
+   "tint": "#FF9900",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_33ebff",
+   "src": "item/potion_overlay",
+   "tint": "#33EBFF",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_33ebff",
+   "src": "item/potion_overlay",
+   "tint": "#33EBFF",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_33ebff",
+   "src": "item/potion_overlay",
+   "tint": "#33EBFF",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_8bafe0",
+   "src": "item/potion_overlay",
+   "tint": "#8BAFE0",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_8bafe0",
+   "src": "item/potion_overlay",
+   "tint": "#8BAFE0",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_8bafe0",
+   "src": "item/potion_overlay",
+   "tint": "#8BAFE0",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_98dac0",
+   "src": "item/potion_overlay",
+   "tint": "#98DAC0",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_98dac0",
+   "src": "item/potion_overlay",
+   "tint": "#98DAC0",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_98dac0",
+   "src": "item/potion_overlay",
+   "tint": "#98DAC0",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_f82423",
+   "src": "item/potion_overlay",
+   "tint": "#F82423",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_f82423",
+   "src": "item/potion_overlay",
+   "tint": "#F82423",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_f82423",
+   "src": "item/potion_overlay",
+   "tint": "#F82423",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_a9656a",
+   "src": "item/potion_overlay",
+   "tint": "#A9656A",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_a9656a",
+   "src": "item/potion_overlay",
+   "tint": "#A9656A",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_a9656a",
+   "src": "item/potion_overlay",
+   "tint": "#A9656A",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_87a363",
+   "src": "item/potion_overlay",
+   "tint": "#87A363",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_87a363",
+   "src": "item/potion_overlay",
+   "tint": "#87A363",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_87a363",
+   "src": "item/potion_overlay",
+   "tint": "#87A363",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_cd5cab",
+   "src": "item/potion_overlay",
+   "tint": "#CD5CAB",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_cd5cab",
+   "src": "item/potion_overlay",
+   "tint": "#CD5CAB",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_cd5cab",
+   "src": "item/potion_overlay",
+   "tint": "#CD5CAB",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_ffc700",
+   "src": "item/potion_overlay",
+   "tint": "#FFC700",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_ffc700",
+   "src": "item/potion_overlay",
+   "tint": "#FFC700",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_ffc700",
+   "src": "item/potion_overlay",
+   "tint": "#FFC700",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_484d48",
+   "src": "item/potion_overlay",
+   "tint": "#484D48",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_484d48",
+   "src": "item/potion_overlay",
+   "tint": "#484D48",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_484d48",
+   "src": "item/potion_overlay",
+   "tint": "#484D48",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_f3cfb9",
+   "src": "item/potion_overlay",
+   "tint": "#F3CFB9",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_f3cfb9",
+   "src": "item/potion_overlay",
+   "tint": "#F3CFB9",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_f3cfb9",
+   "src": "item/potion_overlay",
+   "tint": "#F3CFB9",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_78695a",
+   "src": "item/potion_overlay",
+   "tint": "#78695A",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_78695a",
+   "src": "item/potion_overlay",
+   "tint": "#78695A",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_78695a",
+   "src": "item/potion_overlay",
+   "tint": "#78695A",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_99ffa3",
+   "src": "item/potion_overlay",
+   "tint": "#99FFA3",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_99ffa3",
+   "src": "item/potion_overlay",
+   "tint": "#99FFA3",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_99ffa3",
+   "src": "item/potion_overlay",
+   "tint": "#99FFA3",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "icons/drink_potion_8c9b8c",
+   "src": "item/potion_overlay",
+   "tint": "#8C9B8C",
+   "overlay": "item/potion"
+  },
+  {
+   "dest": "icons/splash_potion_8c9b8c",
+   "src": "item/potion_overlay",
+   "tint": "#8C9B8C",
+   "overlay": "item/splash_potion"
+  },
+  {
+   "dest": "icons/lingering_potion_8c9b8c",
+   "src": "item/potion_overlay",
+   "tint": "#8C9B8C",
+   "overlay": "item/lingering_potion"
+  },
+  {
+   "dest": "textures/smooth_stone",
+   "src": "block/smooth_stone"
+  },
+  {
+   "dest": "textures/smooth_stone_slab_side",
+   "src": "block/smooth_stone_slab_side"
+  },
+  {
+   "dest": "textures/end_stone",
+   "src": "block/end_stone"
+  },
+  {
+   "dest": "textures/end_portal_frame_top",
+   "src": "block/end_portal_frame_top"
+  },
+  {
+   "dest": "textures/end_portal_frame_side",
+   "src": "block/end_portal_frame_side"
+  },
+  {
+   "dest": "textures/end_portal_frame_eye",
+   "src": "block/end_portal_frame_eye"
+  },
+  {
+   "dest": "textures/end_portal",
+   "src": "entity/end_portal/end_portal",
+   "crop": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "tint": "#7FE0D8"
+  },
+  {
+   "dest": "icons/ender_eye",
+   "src": "item/ender_eye"
+  },
+  {
+   "dest": "textures/end_stone_bricks",
+   "src": "block/end_stone_bricks"
+  },
+  {
+   "dest": "textures/chorus_plant",
+   "src": "block/chorus_plant"
+  },
+  {
+   "dest": "textures/chorus_flower",
+   "src": "block/chorus_flower"
+  },
+  {
+   "dest": "textures/chorus_flower_dead",
+   "src": "block/chorus_flower_dead"
+  },
+  {
+   "dest": "icons/chorus_fruit",
+   "src": "item/chorus_fruit"
+  },
+  {
+   "dest": "icons/popped_chorus_fruit",
+   "src": "item/popped_chorus_fruit"
+  },
+  {
+   "dest": "environment/end_sky",
+   "src": "environment/end_sky"
+  },
+  {
+   "dest": "environment/end_flash",
+   "src": "environment/celestial/end_flash"
+  },
+  {
+   "dest": "entities/mobs/ender_dragon",
+   "src": "entity/enderdragon/dragon"
+  },
+  {
+   "dest": "entities/mobs/ender_dragon_eyes",
+   "src": "entity/enderdragon/dragon_eyes"
+  },
+  {
+   "dest": "entities/mobs/end_crystal",
+   "src": "entity/end_crystal/end_crystal"
+  },
+  {
+   "dest": "entities/mobs/end_crystal_beam",
+   "src": "entity/end_crystal/end_crystal_beam"
+  },
+  {
+   "dest": "icons/end_crystal",
+   "src": "item/end_crystal"
+  },
+  {
+   "dest": "icons/dragon_fireball",
+   "src": "entity/enderdragon/dragon_fireball"
+  },
+  {
+   "dest": "textures/dragon_egg",
+   "src": "block/dragon_egg"
+  },
+  {
+   "dest": "ui/boss_purple_bg",
+   "src": "gui/sprites/boss_bar/purple_background"
+  },
+  {
+   "dest": "environment/end_gateway_beam",
+   "src": "entity/end_portal/end_gateway_beam"
+  },
+  {
+   "dest": "ui/boss_purple",
+   "src": "gui/sprites/boss_bar/purple_progress"
+  },
+  { "dest": "textures/purpur_block", "src": "block/purpur_block" },
+  { "dest": "textures/purpur_pillar", "src": "block/purpur_pillar_side" },
+  { "dest": "textures/purpur_pillar_top", "src": "block/purpur_pillar_top" },
+  { "dest": "textures/end_rod", "src": "block/end_rod" },
+  { "dest": "textures/item_frame", "src": "block/item_frame" },
+  { "dest": "textures/wing_display", "src": "block/item_frame", "overlay": "item/elytra" },
+  { "dest": "textures/dragon_head", "src": "entity/enderdragon/dragon", "crop": [128, 46, 16, 16] },
+  { "dest": "textures/ender_chest", "src": "entity/chest/ender", "compose": {
+    "w": 14, "h": 15, "size": 16, "parts": [
+      { "x": 42, "y": 14, "w": 14, "h": 5, "flipV": true },
+      { "x": 42, "y": 33, "w": 14, "h": 10, "dy": 5, "flipV": true },
+      { "x": 1, "y": 1, "w": 2, "h": 4, "dx": 6, "dy": 3, "flipV": true }
+    ] } },
+  { "dest": "entities/armor/elytra_wing", "src": "entity/equipment/wings/elytra", "crop": [34, 2, 10, 20] },
+  { "dest": "textures/shulker_box", "src": "block/shulker_box" },
+  { "dest": "entities/mobs/void_shell", "src": "entity/shulker/shulker" },
+  { "dest": "icons/void_spark", "src": "entity/shulker/spark" },
+  { "dest": "icons/sky_wings", "src": "item/elytra" },
+  { "dest": "icons/sky_wings_frayed", "src": "item/elytra_broken" },
+  { "dest": "icons/void_shell", "src": "item/shulker_shell" },
+  { "dest": "icons/flight_rocket", "src": "item/firework_rocket" },
+  { "dest": "textures/white_shulker_box", "src": "block/white_shulker_box" },
+  { "dest": "textures/orange_shulker_box", "src": "block/orange_shulker_box" },
+  { "dest": "textures/magenta_shulker_box", "src": "block/magenta_shulker_box" },
+  { "dest": "textures/light_blue_shulker_box", "src": "block/light_blue_shulker_box" },
+  { "dest": "textures/yellow_shulker_box", "src": "block/yellow_shulker_box" },
+  { "dest": "textures/lime_shulker_box", "src": "block/lime_shulker_box" },
+  { "dest": "textures/pink_shulker_box", "src": "block/pink_shulker_box" },
+  { "dest": "textures/gray_shulker_box", "src": "block/gray_shulker_box" },
+  { "dest": "textures/light_gray_shulker_box", "src": "block/light_gray_shulker_box" },
+  { "dest": "textures/cyan_shulker_box", "src": "block/cyan_shulker_box" },
+  { "dest": "textures/purple_shulker_box", "src": "block/purple_shulker_box" },
+  { "dest": "textures/blue_shulker_box", "src": "block/blue_shulker_box" },
+  { "dest": "textures/brown_shulker_box", "src": "block/brown_shulker_box" },
+  { "dest": "textures/green_shulker_box", "src": "block/green_shulker_box" },
+  { "dest": "textures/red_shulker_box", "src": "block/red_shulker_box" },
+  { "dest": "textures/black_shulker_box", "src": "block/black_shulker_box" },
+  { "dest": "textures/sculk", "src": "block/sculk" },
+  { "dest": "textures/sculk_vein", "src": "block/sculk_vein" },
+  { "dest": "textures/sculk_sensor_top", "src": "block/sculk_sensor_top" },
+  { "dest": "textures/sculk_sensor_side", "src": "block/sculk_sensor_side" },
+  { "dest": "textures/sculk_sensor_bottom", "src": "block/sculk_sensor_bottom" },
+  { "dest": "textures/sculk_sensor_tendril_inactive", "src": "block/sculk_sensor_tendril_inactive" },
+  { "dest": "textures/sculk_sensor_tendril_active", "src": "block/sculk_sensor_tendril_active" },
+  { "dest": "textures/sculk_shrieker_bottom", "src": "block/sculk_shrieker_bottom" },
+  { "dest": "textures/sculk_shrieker_side", "src": "block/sculk_shrieker_side" },
+  { "dest": "textures/sculk_catalyst_bottom", "src": "block/sculk_catalyst_bottom" },
+  { "dest": "textures/sculk_catalyst_top", "src": "block/sculk_catalyst_top" },
+  { "dest": "textures/sculk_catalyst_side", "src": "block/sculk_catalyst_side" },
+  { "dest": "textures/sculk_catalyst_top_bloom", "src": "block/sculk_catalyst_top_bloom" },
+  { "dest": "textures/sculk_catalyst_side_bloom", "src": "block/sculk_catalyst_side_bloom" },
+  { "dest": "textures/reinforced_deepslate_top", "src": "block/reinforced_deepslate_top" },
+  { "dest": "textures/reinforced_deepslate_side", "src": "block/reinforced_deepslate_side" },
+  { "dest": "textures/reinforced_deepslate_bottom", "src": "block/reinforced_deepslate_bottom" },
+  { "dest": "textures/deepslate_coal_ore", "src": "block/deepslate_coal_ore" },
+  { "dest": "textures/deepslate_iron_ore", "src": "block/deepslate_iron_ore" },
+  { "dest": "textures/deepslate_diamond_ore", "src": "block/deepslate_diamond_ore" },
+  { "dest": "textures/deepslate_emerald_ore", "src": "block/deepslate_emerald_ore" },
+  { "dest": "textures/sculk_shrieker_top", "src": "block/sculk_shrieker_top", "underlay": "block/sculk_shrieker_inner_top" },
+  { "dest": "textures/sculk_shrieker_natural", "src": "block/sculk_shrieker_top", "underlay": "block/sculk_shrieker_can_summon_inner_top" },
+  { "dest": "ui/effect_darkness", "src": "mob_effect/darkness" },
+  { "dest": "particles/vibration", "src": "particle/vibration", "crop": [0, 0, 18, 18] },
+  { "dest": "particles/shriek", "src": "particle/shriek" },
+  { "dest": "particles/sculk_soul", "src": "particle/sculk_soul_0" },
+  { "dest": "entities/mobs/warden", "src": "entity/warden/warden" },
+  { "dest": "entities/mobs/warden_bioluminescent_layer", "src": "entity/warden/warden_bioluminescent_layer" },
+  { "dest": "entities/mobs/warden_heart", "src": "entity/warden/warden_heart" },
+  { "dest": "entities/mobs/warden_pulsating_spots_1", "src": "entity/warden/warden_pulsating_spots_1" },
+  { "dest": "entities/mobs/warden_pulsating_spots_2", "src": "entity/warden/warden_pulsating_spots_2" },
+  { "dest": "particles/sonic_boom_0", "src": "particle/sonic_boom_0" },
+  { "dest": "particles/sonic_boom_1", "src": "particle/sonic_boom_1" },
+  { "dest": "particles/sonic_boom_2", "src": "particle/sonic_boom_2" },
+  { "dest": "particles/sonic_boom_3", "src": "particle/sonic_boom_3" },
+  { "dest": "particles/sonic_boom_4", "src": "particle/sonic_boom_4" },
+  { "dest": "particles/sonic_boom_5", "src": "particle/sonic_boom_5" },
+  { "dest": "particles/sonic_boom_6", "src": "particle/sonic_boom_6" },
+  { "dest": "particles/sonic_boom_7", "src": "particle/sonic_boom_7" },
+  { "dest": "particles/sonic_boom_8", "src": "particle/sonic_boom_8" },
+  { "dest": "particles/sonic_boom_9", "src": "particle/sonic_boom_9" },
+  { "dest": "particles/sonic_boom_10", "src": "particle/sonic_boom_10" },
+  { "dest": "particles/sonic_boom_11", "src": "particle/sonic_boom_11" },
+  { "dest": "particles/sonic_boom_12", "src": "particle/sonic_boom_12" },
+  { "dest": "particles/sonic_boom_13", "src": "particle/sonic_boom_13" },
+  { "dest": "particles/sonic_boom_14", "src": "particle/sonic_boom_14" },
+  { "dest": "particles/sonic_boom_15", "src": "particle/sonic_boom_15" },
+  {"dest":"textures/cobbled_deepslate","src":"block/cobbled_deepslate"},
+  {"dest":"textures/polished_deepslate","src":"block/polished_deepslate"},
+  {"dest":"textures/deepslate_bricks","src":"block/deepslate_bricks"},
+  {"dest":"textures/deepslate_tiles","src":"block/deepslate_tiles"},
+  {"dest":"textures/chiseled_deepslate","src":"block/chiseled_deepslate"},
+  {"dest":"textures/cracked_deepslate_bricks","src":"block/cracked_deepslate_bricks"},
+  {"dest":"textures/cracked_deepslate_tiles","src":"block/cracked_deepslate_tiles"},
+  {"dest":"textures/packed_ice","src":"block/packed_ice"},
+  {"dest":"textures/blue_ice","src":"block/blue_ice"},
+  {"dest":"textures/iron_trapdoor","src":"block/iron_trapdoor"},
+  {"dest":"textures/soul_lantern","src":"block/soul_lantern"},
+  {"dest":"textures/smooth_basalt","src":"block/smooth_basalt"},
+  {"dest":"icons/soul_lantern","src":"item/soul_lantern"},
+  {"dest":"icons/echo_shard","src":"item/echo_shard"},
+  {"dest":"icons/recovery_compass_00","src":"item/recovery_compass_00"},
+  {"dest":"icons/recovery_compass_01","src":"item/recovery_compass_01"},
+  {"dest":"icons/recovery_compass_02","src":"item/recovery_compass_02"},
+  {"dest":"icons/recovery_compass_03","src":"item/recovery_compass_03"},
+  {"dest":"icons/recovery_compass_04","src":"item/recovery_compass_04"},
+  {"dest":"icons/recovery_compass_05","src":"item/recovery_compass_05"},
+  {"dest":"icons/recovery_compass_06","src":"item/recovery_compass_06"},
+  {"dest":"icons/recovery_compass_07","src":"item/recovery_compass_07"},
+  {"dest":"icons/recovery_compass_08","src":"item/recovery_compass_08"},
+  {"dest":"icons/recovery_compass_09","src":"item/recovery_compass_09"},
+  {"dest":"icons/recovery_compass_10","src":"item/recovery_compass_10"},
+  {"dest":"icons/recovery_compass_11","src":"item/recovery_compass_11"},
+  {"dest":"icons/recovery_compass_12","src":"item/recovery_compass_12"},
+  {"dest":"icons/recovery_compass_13","src":"item/recovery_compass_13"},
+  {"dest":"icons/recovery_compass_14","src":"item/recovery_compass_14"},
+  {"dest":"icons/recovery_compass_15","src":"item/recovery_compass_15"},
+  {"dest":"icons/recovery_compass_16","src":"item/recovery_compass_16"},
+  {"dest":"icons/recovery_compass_17","src":"item/recovery_compass_17"},
+  {"dest":"icons/recovery_compass_18","src":"item/recovery_compass_18"},
+  {"dest":"icons/recovery_compass_19","src":"item/recovery_compass_19"},
+  {"dest":"icons/recovery_compass_20","src":"item/recovery_compass_20"},
+  {"dest":"icons/recovery_compass_21","src":"item/recovery_compass_21"},
+  {"dest":"icons/recovery_compass_22","src":"item/recovery_compass_22"},
+  {"dest":"icons/recovery_compass_23","src":"item/recovery_compass_23"},
+  {"dest":"icons/recovery_compass_24","src":"item/recovery_compass_24"},
+  {"dest":"icons/recovery_compass_25","src":"item/recovery_compass_25"},
+  {"dest":"icons/recovery_compass_26","src":"item/recovery_compass_26"},
+  {"dest":"icons/recovery_compass_27","src":"item/recovery_compass_27"},
+  {"dest":"icons/recovery_compass_28","src":"item/recovery_compass_28"},
+  {"dest":"icons/recovery_compass_29","src":"item/recovery_compass_29"},
+  {"dest":"icons/recovery_compass_30","src":"item/recovery_compass_30"},
+  {"dest":"icons/recovery_compass_31","src":"item/recovery_compass_31"},
+  {"dest":"textures/skeleton_skull_front","src":"entity/skeleton/skeleton","regions":[[8,8,8,8,4,8]],"size":[16,16]},
+  {"dest":"textures/skeleton_skull_side","src":"entity/skeleton/skeleton","regions":[[0,8,8,8,4,8]],"size":[16,16]},
+  {"dest":"textures/skeleton_skull_top","src":"entity/skeleton/skeleton","regions":[[8,0,8,8,4,4]],"size":[16,16]},
+  {"dest":"textures/skeleton_skull_bottom","src":"entity/skeleton/skeleton","regions":[[16,0,8,8,4,4]],"size":[16,16]},
+  {"dest":"icons/skeleton_skull","src":"entity/skeleton/skeleton","regions":[[8,8,8,8,4,4]],"size":[16,16]},
+  {"dest":"textures/redstone_dust_dot","src":"block/redstone_dust_dot"},
+  {"dest":"textures/redstone_dust_line0","src":"block/redstone_dust_line0"},
+  {"dest":"textures/redstone_dust_line1","src":"block/redstone_dust_line1"},
+  {"dest":"textures/redstone_dust_overlay","src":"block/redstone_dust_overlay"},
+  {"dest":"textures/redstone_torch","src":"block/redstone_torch"},
+  {"dest":"textures/redstone_torch_off","src":"block/redstone_torch_off"},
+  {"dest":"textures/redstone_block","src":"block/redstone_block"},
+  {"dest":"textures/redstone_lamp","src":"block/redstone_lamp"},
+  {"dest":"textures/redstone_lamp_on","src":"block/redstone_lamp_on"},
+  {"dest":"textures/repeater","src":"block/repeater"},
+  {"dest":"textures/repeater_on","src":"block/repeater_on"},
+  {"dest":"textures/comparator","src":"block/comparator"},
+  {"dest":"textures/comparator_on","src":"block/comparator_on"},
+  {"dest":"icons/repeater","src":"item/repeater"},
+  {"dest":"icons/comparator","src":"item/comparator"},
+  {"dest":"textures/composter_rim","src":"block/composter_top"},
+  {"dest":"textures/composter_compost","src":"block/composter_compost"},
+  {"dest":"textures/composter_ready","src":"block/composter_ready"},
+  {"dest":"textures/piston_top","src":"block/piston_top"},
+  {"dest":"textures/piston_top_sticky","src":"block/piston_top_sticky"},
+  {"dest":"textures/piston_side","src":"block/piston_side"},
+  {"dest":"textures/piston_bottom","src":"block/piston_bottom"},
+  {"dest":"textures/piston_inner","src":"block/piston_inner"},
+  {"dest":"textures/observer_front","src":"block/observer_front"},
+  {"dest":"textures/observer_back","src":"block/observer_back"},
+  {"dest":"textures/observer_back_on","src":"block/observer_back_on"},
+  {"dest":"textures/observer_side","src":"block/observer_side"},
+  {"dest":"textures/observer_top","src":"block/observer_top"},
+  {"dest":"textures/oak_trapdoor","src":"block/oak_trapdoor"},
+  {"dest":"particles/redstone_dust","src":"particle/generic_3"},
+  {"dest":"textures/hopper_top","src":"block/hopper_top"},
+  {"dest":"textures/hopper_outside","src":"block/hopper_outside"},
+  {"dest":"textures/hopper_inside","src":"block/hopper_inside"},
+  {"dest":"textures/dispenser_front","src":"block/dispenser_front"},
+  {"dest":"textures/dispenser_front_vertical","src":"block/dispenser_front_vertical"},
+  {"dest":"textures/dropper_front","src":"block/dropper_front"},
+  {"dest":"textures/dropper_front_vertical","src":"block/dropper_front_vertical"},
+  {"dest":"icons/hopper","src":"item/hopper"},
+  {"dest":"icons/tripwire_hook","src":"block/tripwire_hook"},
+  {"dest":"ui/recipe_book/slot_craftable","src":"gui/sprites/recipe_book/slot_craftable"},
+  {"dest":"ui/recipe_book/slot_uncraftable","src":"gui/sprites/recipe_book/slot_uncraftable"},
+  {"dest":"ui/recipe_book/slot_many_craftable","src":"gui/sprites/recipe_book/slot_many_craftable"},
+  {"dest":"ui/recipe_book/slot_many_uncraftable","src":"gui/sprites/recipe_book/slot_many_uncraftable"},
+  {"dest":"ui/recipe_book/tab","src":"gui/sprites/recipe_book/tab"},
+  {"dest":"ui/recipe_book/tab_selected","src":"gui/sprites/recipe_book/tab_selected"},
+  {"dest":"ui/recipe_book/page_forward","src":"gui/sprites/recipe_book/page_forward"},
+  {"dest":"ui/recipe_book/page_backward","src":"gui/sprites/recipe_book/page_backward"},
+  {"dest":"ui/recipe_book/page_forward_highlighted","src":"gui/sprites/recipe_book/page_forward_highlighted"},
+  {"dest":"ui/recipe_book/page_backward_highlighted","src":"gui/sprites/recipe_book/page_backward_highlighted"},
+  {"dest":"ui/recipe_book/filter_enabled","src":"gui/sprites/recipe_book/filter_enabled"},
+  {"dest":"ui/recipe_book/filter_disabled","src":"gui/sprites/recipe_book/filter_disabled"},
+  {"dest":"ui/recipe_book/filter_enabled_highlighted","src":"gui/sprites/recipe_book/filter_enabled_highlighted"},
+  {"dest":"ui/recipe_book/filter_disabled_highlighted","src":"gui/sprites/recipe_book/filter_disabled_highlighted"},
+  {"dest":"ui/search","src":"gui/sprites/icon/search"}
  ]
 }

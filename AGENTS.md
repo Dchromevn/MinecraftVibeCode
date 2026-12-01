@@ -31,6 +31,9 @@ chỉ chứa quy tắc làm việc.
 ## Khi làm xong một giai đoạn
 
 1. Chạy `npm run typecheck` và `npm run build`; sửa hết lỗi.
+   Rồi đóng gói app desktop: `npm run dist-desktop` (người dùng chọn 2026-11-24: mỗi lần xong giai đoạn / sửa lỗi
+   đều đóng gói để chơi thử bằng app). Nếu báo EBUSY (app đang chạy khóa `desktop/release/win-unpacked`) thì
+   nhờ người dùng tắt app rồi chạy lại — không tự tắt app của người dùng.
 2. Tự kiểm tra từng mục NGHIỆM THU của giai đoạn đó trong `docs/PLAN.md` ở mức có
    thể kiểm bằng code/lệnh. Mục nào chỉ người chơi thử mới kiểm được thì ghi rõ.
 3. Cập nhật `docs/PROGRESS.md`: đánh dấu giai đoạn là "chờ người dùng test", liệt kê
@@ -45,7 +48,7 @@ chỉ chứa quy tắc làm việc.
 - Chỉ sửa lỗi được báo. Không tái cấu trúc, không đụng vào phần đang chạy tốt.
 - Lỗi khó (đồng bộ mạng, va chạm, giật hình): trước khi sửa, nêu 2–3 nguyên
   nhân có thể và cách kiểm tra từng cái, rồi mới sửa nguyên nhân đã xác nhận.
-- Sửa xong ghi lại trong `docs/PROGRESS.md` (không git commit).
+- Sửa xong ghi lại trong `docs/PROGRESS.md` (không git commit), rồi đóng gói lại app (`npm run dist-desktop`).
 
 ## Quy ước code
 
@@ -80,6 +83,9 @@ chỉ chứa quy tắc làm việc.
   đăng ở GitHub Releases). App tự chạy server trong máy; thế giới / config.json / server.log ở `%APPDATA%/Voxel Survival`
   (khác `server/data` của bản web). Code vỏ app ở `/desktop/src`, gom file bằng `scripts/stage-desktop.ts`.
 - `npm run make-icon` — vẽ logo app (khối cỏ) từ texture public_mc vào `desktop/resources/icon.png`
+- `npm run import-brewing` — (11p) nhập công thức pha chế từ client.jar → `shared/src/brewingData.ts` (tạo tự động, có commit)
+- `npm run import-recipe-categories` — mục của sổ công thức (Trang bị / Khối xây dựng / Linh tinh / Đá đỏ) từ `category` trong
+  data/minecraft/recipe của client.jar → `shared/src/recipeCategories.ts` (tạo tự động); chạy lại khi thêm công thức
 
 Giai đoạn 0 phải tạo đủ các lệnh này.
 

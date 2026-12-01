@@ -4,7 +4,7 @@
 // block (TNT vẫn phá). Sát thương + đẩy văng người chơi, sinh vật; vật phẩm rơi trong vùng nổ bị phá hủy.
 import {
   B, GHAST, MOB_AI, PLAYER, breakAt, isFullSolid, createMobBody, explosionBlocks, explosionDamage, explosionImpact, exposure, inSafeZone, mobBox,
-  playerHitBox, stepMobBody, type Rng,
+  playerHitBox, stepMobBody, isContainerBlock, type Rng,
 } from "../../shared/src/index.js";
 import type { Combat } from "./combat.js";
 import type { Containers } from "./containers.js";
@@ -15,7 +15,7 @@ import type { ServerTicker } from "./ticker.js";
 import type { ServerWorld } from "./serverWorld.js";
 import type { BlockEntities } from "../../shared/src/index.js";
 
-export const TNT = { POWER: 4, FUSE_S: 4, CHAIN_FUSE_MIN_S: 0.5, CHAIN_FUSE_MAX_S: 1.5, TRAP_DEPTH: 3 } as const; // TRAP_DEPTH: 7e bẫy tấm áp lực
+export const TNT = { POWER: 4, FUSE_S: 4, CHAIN_FUSE_MIN_S: 0.5, CHAIN_FUSE_MAX_S: 1.5 } as const;
 export const CREEPER_POWER = 3;
 
 interface Primed { id: number; body: ReturnType<typeof createMobBody>; fuse: number; by: string }
@@ -44,7 +44,7 @@ export class Explosions {
   /** TNT ở ô (x, y, z) bắt đầu cháy ngòi (by: ai châm). */
   prime(x: number, y: number, z: number, fuse: number = TNT.FUSE_S, by = ""): void {
     const d = this.d;
-    if ((d.w.getCell(x, y, z) & 255) !== B.TNT) return;
+    if ((d.w.getCell(x, y, z) & 0xffff) !== B.TNT) return;
     d.ticker.acc.setCell(x, y, z, B.AIR, 0);
     const body = createMobBody(x + 0.5, y, z + 0.5);
     const a = d.rng() * Math.PI * 2;
@@ -52,12 +52,6 @@ export class Explosions {
     const p: Primed = { id: this.nextId++, body, fuse, by };
     this.primed.push(p);
     for (const o of d.online()) if (Math.hypot(o.x - x, o.z - z) <= MOB_AI.VIEW) o.send({ t: "tnt", id: p.id, x: x + 0.5, y, z: z + 0.5, fuse });
-  }
-
-  /** (7e) Bẫy: tấm áp lực ở (x, y, z) vừa bật → TNT trong 3 × 3 ngay dưới, sâu tới TNT.TRAP_DEPTH block, cháy ngòi. */
-  trap(x: number, y: number, z: number): void {
-    for (let dy = 1; dy <= TNT.TRAP_DEPTH; dy++)
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) this.prime(x + dx, y - dy, z + dz, TNT.FUSE_S, "trap");
   }
 
   /** Mỗi tick: TNT đang cháy ngòi rơi xuống, hết ngòi thì nổ. */
@@ -75,13 +69,14 @@ export class Explosions {
 
   /** Nổ ở (x, y, z) với sức nổ power. grief: được phá block; dropAll: block bị phá rơi đủ (TNT). */
   explode(x: number, y: number, z: number, power: number, o: { by: string; grief: boolean; dropAll?: boolean; source?: unknown; fire?: boolean }): void {
+    this.onBlast({ x, y, z }, o.by);
     const d = this.d, rng = d.rng, cell = (a: number, b: number, c: number): number => d.w.getCell(a, b, c);
     // 1. sát thương + đẩy văng (tính trước khi phá block, như Minecraft)
     for (const p of d.online()) {
       if (p.dead || p.flying) continue;
       const dist = Math.hypot(p.x - x, p.y + PLAYER.HEIGHT / 2 - y, p.z - z);
       if (dist > power * 2) continue;
-      const impact = explosionImpact(power, dist, exposure(cell, x, y, z, playerHitBox(p.x, p.y, p.z, p.sneaking)));
+      const impact = explosionImpact(power, dist, exposure(cell, x, y, z, playerHitBox(p.x, p.y, p.z, p.sneaking, 0, p.state.gliding)));
       if (impact > 0) d.combat.blast(p, explosionDamage(power, impact), x, y, z, impact, o.by);
     }
     const mobs = d.mobs();
@@ -105,22 +100,28 @@ export class Explosions {
     if (!o.grief) return;
     for (const b of explosionBlocks(cell, x, y, z, power, rng)) {
       if (inSafeZone(b.x + 0.5, b.z + 0.5, d.safe)) continue;
-      const c = cell(b.x, b.y, b.z), id = c & 255;
+      const c = cell(b.x, b.y, b.z), id = c & 0xffff;
       if (c <= 0) continue;
       if (id === B.TNT) {
         this.prime(b.x, b.y, b.z, TNT.CHAIN_FUSE_MIN_S + rng() * (TNT.CHAIN_FUSE_MAX_S - TNT.CHAIN_FUSE_MIN_S), o.by);
         continue;
       }
-      if (id === B.CHEST || id === B.FURNACE) {
+      if (isContainerBlock(id)) {
         d.containers.closeAt(b.x, b.y, b.z);
         for (const s of d.entities.remove(b.x, b.y, b.z, id)) d.items.pop(s, b.x, b.y, b.z);
       }
       // rơi như khi đào bằng đúng công cụ (đá vẫn ra đá cuội — như Minecraft)
-      const dropped = breakAt(d.ticker.acc, b.x, b.y, b.z, d.ticker.startFalling).map((x) => ({ ...x, forced: true }));
-      d.ticker.spawnDrops(o.dropAll ? dropped : dropped.filter(() => rng() < 1 / power), null);
+      const dropped = breakAt(d.ticker.acc, b.x, b.y, b.z, d.ticker.startFalling);
+      for (const drop of dropped) {
+        const detachedFrame = drop.forced && (drop.id === B.ITEM_FRAME || drop.id === B.WING_DISPLAY);
+        if (detachedFrame) d.ticker.spawnDrops([drop], null);
+        else if (o.dropAll || rng() < 1 / power) d.ticker.spawnDrops([{ ...drop, forced: true }], null, false);
+      }
     }
     if (o.fire) this.ignite(x, y, z, power); // (10b) cầu lửa ma bay: lửa quanh chỗ nổ
   }
+
+  onBlast: (at: { x: number; y: number; z: number }, by: string) => void = () => undefined;
 
   /** Ô trống có khối đặc bên dưới trong bán kính 2 × sức nổ: 1/3 bốc lửa (trên cát / đất linh hồn: lửa linh hồn). */
   private ignite(x: number, y: number, z: number, power: number): void {
@@ -130,7 +131,7 @@ export class Explosions {
         for (let dz = -r; dz <= r; dz++) {
           const fx = Math.floor(x) + dx, fy = Math.floor(y) + dy, fz = Math.floor(z) + dz;
           if (dx * dx + dy * dy + dz * dz > r * r || cell(fx, fy, fz) !== 0 || inSafeZone(fx + 0.5, fz + 0.5, d.safe) || d.rng() >= GHAST.FIRE_CHANCE) continue;
-          const below = cell(fx, fy - 1, fz) & 255, soul = below === B.SOUL_SAND || below === B.SOUL_SOIL;
+          const below = cell(fx, fy - 1, fz) & 0xffff, soul = below === B.SOUL_SAND || below === B.SOUL_SOIL;
           if (!soul && !isFullSolid(below)) continue;
           d.ticker.acc.setCell(fx, fy, fz, soul ? B.SOUL_FIRE : B.FIRE, 0);
           if (!soul) d.ticker.scheduleFire(fx, fy, fz);

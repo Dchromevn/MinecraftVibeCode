@@ -4,9 +4,7 @@ export const COLORS = [
   "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
   "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black",
 ] as const;
-export type ColorName = (typeof COLORS)[number];
 
-export const colorIndex = (c: ColorName): number => COLORS.indexOf(c);
 /** Thay {c} trong mẫu bằng tên màu thứ i. */
 export const withColor = (pattern: string, i: number): string => pattern.replace("{c}", COLORS[i & 15]!);
 

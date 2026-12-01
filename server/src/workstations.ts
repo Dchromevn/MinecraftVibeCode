@@ -52,9 +52,9 @@ export class Workstations {
       p.stateDirty = true;
     }
     p.invDirty = true;
-    const id = this.w.getCell(at.x, at.y, at.z) & 255;
+    const id = this.w.getCell(at.x, at.y, at.z) & 0xffff;
     if (NEXT_ANVIL[id] !== undefined && Math.random() < ANVIL.DAMAGE_CHANCE) { // đe sứt / vỡ
-      const meta = this.w.getCell(at.x, at.y, at.z) >> 8, next = NEXT_ANVIL[id]!;
+      const meta = this.w.getCell(at.x, at.y, at.z) >> 16, next = NEXT_ANVIL[id]!;
       this.w.setCell(at.x, at.y, at.z, next, next ? meta : 0);
       if (!next) this.containers.closeAt(at.x, at.y, at.z);
     }

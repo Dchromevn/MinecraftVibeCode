@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { PNG } from "pngjs";
+import { importRedstoneModels } from "./import-redstone-models.js";
 import { blitOver, compose, cropPng, rotateCW, tint, type Compose } from "./pngTools.js";
 
 interface Entry {
@@ -52,13 +53,13 @@ for (let n = zip.readUInt16LE(eocd + 10); n > 0; n--) {
   if (zip.readUInt32LE(p) !== 0x02014b50) throw new Error("[import-mc] thư mục zip lỗi");
   const nameLen = zip.readUInt16LE(p + 28), extra = zip.readUInt16LE(p + 30), comment = zip.readUInt16LE(p + 32);
   const name = zip.toString("utf8", p + 46, p + 46 + nameLen).replaceAll("\\", "/");
-  if (name.startsWith(PREFIX))
+  if (name.startsWith(PREFIX) || name.startsWith("assets/minecraft/models/block/"))
     items.set(name, { method: zip.readUInt16LE(p + 10), size: zip.readUInt32LE(p + 20), offset: zip.readUInt32LE(p + 42) });
   p += 46 + nameLen + extra + comment;
 }
 
 function readEntry(path: string): Buffer | null {
-  const it = items.get(PREFIX + path + ".png");
+  const it = items.get(path);
   if (!it) return null;
   const start = it.offset + 30 + zip.readUInt16LE(it.offset + 26) + zip.readUInt16LE(it.offset + 28);
   const raw = zip.subarray(start, start + it.size);
@@ -67,7 +68,7 @@ function readEntry(path: string): Buffer | null {
 
 function load(src: string | string[]): PNG | null {
   for (const s of Array.isArray(src) ? src : [src]) {
-    const buf = readEntry(s);
+    const buf = readEntry(PREFIX + s + ".png");
     if (!buf) continue;
     let png: PNG = PNG.sync.read(buf);
     // ảnh động (dải khung dọc): lấy khung đầu
@@ -129,6 +130,7 @@ for (const raw of map.entries)
     written++;
   }
 console.log(`[import-mc] ${jarName}: đã ghi ${written} ảnh vào client/public_mc.`);
+importRedstoneModels(root, readEntry);
 if (missing.length) {
   console.log(`[import-mc] Không có trong jar ${missing.length} mục (game sẽ vẽ tạm):`);
   for (const m of missing) console.log(`  - ${m}`);

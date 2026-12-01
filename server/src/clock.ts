@@ -55,7 +55,7 @@ export class Clock {
     for (const p of all) {
       if (!p.sleeping) continue;
       // bị đánh / giường mất / trời sáng thì dậy
-      if (p.health < p.sleepHealth - 1e-6 || (this.host.w.getCell(p.sleeping.x, p.sleeping.y, p.sleeping.z) & 255) !== B.BED || !canSleepAt(this.time)) {
+      if (p.health < p.sleepHealth - 1e-6 || (this.host.w.getCell(p.sleeping.x, p.sleeping.y, p.sleeping.z) & 0xffff) !== B.BED || !canSleepAt(this.time)) {
         this.wake(p);
         continue;
       }
@@ -69,7 +69,7 @@ export class Clock {
   /** Chuột phải vào giường ở ô (x, y, z) (một trong hai nửa). */
   useBed(p: ServerPlayer, x: number, y: number, z: number, cell: number): void {
     if (p.dead || p.sleeping) return;
-    const m = cell >> 8, d = bedDir(m), sign = bedHead(m) ? 0 : 1;
+    const m = cell >> 16, d = bedDir(m), sign = bedHead(m) ? 0 : 1;
     const head = { x: x + HDX[d]! * sign, y, z: z + HDZ[d]! * sign }; // ô đầu giường
     if (Math.hypot(head.x + 0.5 - p.x, head.z + 0.5 - p.z) > BED.USE_RANGE + 1.5) return;
     const same = p.spawnPoint && p.spawnPoint.x === head.x && p.spawnPoint.y === head.y && p.spawnPoint.z === head.z;
@@ -109,7 +109,7 @@ export class Clock {
   respawnPos(p: ServerPlayer): { x: number; y: number; z: number } {
     const b = p.spawnPoint, w = this.host.w;
     if (!b || b.dim) return this.host.worldSpawn; // (10d2) mỏ neo hồi sinh: Game.respawnOf xử lý
-    if ((w.cellLoading(b.x, b.y, b.z) & 255) !== B.BED) {
+    if ((w.cellLoading(b.x, b.y, b.z) & 0xffff) !== B.BED) {
       p.spawnPoint = null;
       p.send({ t: "chat", kind: "error", key: "bedMissing", args: [] });
       p.send({ t: "respawnAt", ...this.host.worldSpawn });
@@ -123,7 +123,7 @@ export class Clock {
           for (const dy of [0, 1, -1]) {
             const x = b.x + dx, y = b.y + dy, z = b.z + dz;
             const below = cell(x, y - 1, z);
-            if (below <= 0 || (below & 255) === B.WATER || (below & 255) === B.LAVA) continue;
+            if (below <= 0 || (below & 0xffff) === B.WATER || (below & 0xffff) === B.LAVA) continue;
             if (mobFits(cell, PLAYER.WIDTH, h, x + 0.5, y, z + 0.5) && !mobFits(cell, PLAYER.WIDTH, 0.1, x + 0.5, y - 0.2, z + 0.5))
               return { x: x + 0.5, y, z: z + 0.5 };
           }

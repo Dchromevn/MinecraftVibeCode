@@ -1,14 +1,11 @@
-// Sinh vật phía client (Giai đoạn 7a): server gửi con nào mới / đổi (gói nhị phân MOBS); client vẽ trễ NET.INTERP_DELAY_MS
-// và nội suy như người chơi khác. Cử động chân / tay theo tốc độ, nháy đỏ khi trúng đòn, ngã nghiêng khi chết, cháy
-// thì có lửa, muốn phối giống thì có tim; độ sáng theo ánh sáng tại chỗ (trời × giờ, block) như mesh chunk.
-// 7b: quái nổ phồng + nháy trắng khi sắp nổ, kẻ hư không cầm khối, cánh bóng ma đêm vỗ, thân đốt của mọt uốn, khối nhầy theo cỡ.
+// Hiển thị sinh vật từ gói MOBS, nội suy vị trí và áp dụng hoạt ảnh, ánh sáng theo từng loài.
 import * as THREE from "three";
 import {
-  BLOCKS, MOB_DEFS, MOB_FLAG, NET, RIDE, TEMPERATURE_VARIANTS, hasTemperatureVariant, mobBox, mobScale, rayBox, type MobKey, type NetMob, type World,
+  DRAGON, DRAGON_EXTRA, RESUMMON, WARDEN, endSpikes, MOB_DEFS, MOB_FLAG, NET, RIDE, TEMPERATURE_VARIANTS, hasTemperatureVariant, mobRay, mobScale, type MobKey, type NetMob, type World,
 } from "../../../shared/src/index.js";
 import type { Atlas } from "../atlas.js";
 import type { Particles } from "../fx/particles.js";
-import { blockTiles, setBoxTiles } from "../interact/boxMesh.js";
+import type { BossHealth } from "../ui/dragonHud.js";
 import { CageMobs } from "./cageMobs.js";
 import { LeashLines } from "./leashLines.js";
 
@@ -18,11 +15,15 @@ export interface MobView {
   player(id: number): { x: number; y: number; z: number } | null;
   self: number; // thú mình đang cưỡi (tia nhìn bỏ qua)
 }
-import { buildMobModel, type MobModel } from "./mobModels.js";
+import { buildMobModel, mobSkin as skin, type MobModel } from "./mobModels.js";
 import { FLEECE, modelKey, pose7c, setup7c, skinName } from "./mobPose7c.js";
 import { attachHeld8a } from "./mobPose8a.js";
 import { attachHeld8c, castFx8c } from "./mobPose8c.js";
 import { glow10d } from "./mobPose10d.js";
+import { extras7b } from "./mobExtras7b.js";
+import { buildVoidShell, poseVoidShell } from "./voidShellModel.js";
+import { poseCrystal, poseDragon } from "./mobPose11c.js";
+import { poseWarden } from "./mobModels8h.js";
 
 const HURT_S = 0.4;
 const HURT = new THREE.Color(1, 0.4, 0.4);
@@ -46,25 +47,11 @@ interface CMob {
   t: number; // (7c) đồng hồ riêng: cánh dơi, xúc tu, đuôi cá
 }
 
-const textures = new Map<string, THREE.Texture>();
-function skin(name: string): THREE.Texture {
-  let t = textures.get(name);
-  if (!t) {
-    t = new THREE.TextureLoader().load(`/entities/mobs/${name}.png`);
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.NearestFilter;
-    t.generateMipmaps = false;
-    t.colorSpace = THREE.SRGBColorSpace;
-    textures.set(name, t);
-  }
-  return t;
-}
-
 const lightCurve = (f: number): number => {
   f = Math.max(0, Math.min(1, f));
   return Math.max(0.004, Math.pow(f / (3 - 2 * f), 1.6));
 };
-
+const SNAP_DIST = 4; // (sửa 11b) hai gói lệch quá xa (dịch chuyển): hiện thẳng ở chỗ mới, không nội suy trượt vèo
 const lerpAngle = (a: number, b: number, k: number): number => {
   let d = (b - a) % (Math.PI * 2);
   if (d > Math.PI) d -= Math.PI * 2;
@@ -85,7 +72,9 @@ export class ClientMobs {
   /** (7d) Dây dắt. */
   readonly leashes: LeashLines;
 
+  private readonly spikes: ReturnType<typeof endSpikes>;
   constructor(private readonly scene: THREE.Scene, private readonly world: World, private readonly fx: Particles, private readonly atlas: Atlas) {
+    this.spikes = endSpikes(world.seed);
     this.cages = new CageMobs(scene, world, skin, (x, y, z) => this.brightness(x, y, z));
     this.leashes = new LeashLines(scene);
   }
@@ -97,7 +86,7 @@ export class ClientMobs {
   private create(v: NetMob): CMob {
     const def = MOB_DEFS[v.kind]!, key = def.key;
     const name = skinName(key, v) ?? (hasTemperatureVariant(key) ? `${key}_${TEMPERATURE_VARIANTS[v.variant] ?? "temperate"}` : key);
-    const model = buildMobModel(modelKey(key, v.id), skin(name), skin);
+    const model = key === "shulker" ? buildVoidShell(skin("void_shell")) : buildMobModel(modelKey(key, v.id), skin(name), skin);
     const tint = setup7c(model, key, v.id, skin, v.variant);
     attachHeld8a(model, key, this.atlas); // (8b) nỏ trên tay kẻ cướp; (8c) rìu đao phủ, kiếm tiểu quỷ
     attachHeld8c(model, key, this.atlas);
@@ -109,7 +98,6 @@ export class ClientMobs {
   }
 
   /** Gói MOBS. */
-  /** (10a) Đổi cõi: bỏ hết. */
   clear(): void {
     this.apply([], [...this.map.keys()]);
   }
@@ -145,9 +133,9 @@ export class ClientMobs {
     for (const m of this.map.values()) {
       const v = m.at;
       if (!v || v.flags & MOB_FLAG.DYING || m.id === this.selfRide) continue;
-      const def = MOB_DEFS[v.kind]!, box = mobBox(def, v.x, v.y, v.z, mobScale(def, (v.flags & MOB_FLAG.BABY) !== 0, v.variant));
-      const t = rayBox(o, d, box);
-      if (t !== null && t <= max && (!best || t < best.dist)) best = { id: m.id, dist: t };
+      const def = MOB_DEFS[v.kind]!, r = mobRay(def, v.x, v.y, v.z, mobScale(def, (v.flags & MOB_FLAG.BABY) !== 0, v.variant), v.yaw,
+        v.extra & DRAGON_EXTRA.SITTING ? -1 : 0, 0, o, d, v.extra); // (11c1) rồng: theo từng phần
+      if (r && r.t <= max && (!best || r.t < best.dist)) best = { id: m.id, dist: r.t };
     }
     return best;
   }
@@ -167,10 +155,11 @@ export class ClientMobs {
       if (!m.buf.length) continue;
       while (m.buf.length > 2 && m.buf[1]!.t <= at) m.buf.shift();
       const a = m.buf[0]!, b = m.buf[1] ?? a;
-      const k = b.t > a.t ? Math.max(0, Math.min(1, (at - a.t) / (b.t - a.t))) : 1;
+      const jump = Math.hypot(b.v.x - a.v.x, b.v.y - a.v.y, b.v.z - a.v.z) > SNAP_DIST;
+      const k = jump ? (at >= b.t ? 1 : 0) : b.t > a.t ? Math.max(0, Math.min(1, (at - a.t) / (b.t - a.t))) : 1;
       const v: NetMob = { ...b.v, x: a.v.x + (b.v.x - a.v.x) * k, y: a.v.y + (b.v.y - a.v.y) * k, z: a.v.z + (b.v.z - a.v.z) * k,
         yaw: lerpAngle(a.v.yaw, b.v.yaw, k), pitch: a.v.pitch + (b.v.pitch - a.v.pitch) * k };
-      let speed = b.t > a.t ? Math.hypot(b.v.x - a.v.x, b.v.z - a.v.z) / ((b.t - a.t) / 1000) : 0;
+      let speed = jump ? 0 : b.t > a.t ? Math.hypot(b.v.x - a.v.x, b.v.z - a.v.z) / ((b.t - a.t) / 1000) : 0;
       const r = view?.riders.get(m.id); // (7d) đang được cưỡi: vẽ ngay dưới người cưỡi (không trễ, không lệch)
       if (r) {
         const nx = r.x, ny = r.y - (RIDE.SEAT[m.key] ?? 0.6), nz = r.z;
@@ -179,7 +168,7 @@ export class ClientMobs {
         Object.assign(v, { x: nx, y: ny, z: nz, yaw: r.yaw, pitch: 0 });
       } else m.rideAt = null;
       m.at = v;
-      this.pose(m, v, speed, dt);
+      this.pose(m, v, speed, dt, cam);
     }
     if (view) // dây dắt: cổ con vật (60% chiều cao) ↔ đầu dây
       this.leashes.update((id) => {
@@ -190,8 +179,42 @@ export class ClientMobs {
       }, view.player);
   }
 
-  private pose(m: CMob, v: NetMob, speed: number, dt: number): void {
+  boss(cam: THREE.Vector3): BossHealth | null {
+    let boss: BossHealth | null = null, nearest = Infinity;
+    for (const { key, at } of this.map.values()) {
+      if (!at || (key !== "warden" && key !== "ender_dragon")) continue;
+      const warden = key === "warden";
+      const hp = warden ? at.hp ?? 0 : at.variant;
+      const dist = Math.hypot(at.x - cam.x, warden ? at.y - cam.y : 0, at.z - cam.z);
+      if (dist >= nearest || dist > (warden ? WARDEN.HEALTH_BAR_RADIUS : DRAGON.RANGE) || (warden && hp <= 0)) continue;
+      boss = { key, hp, max: warden ? WARDEN.HEALTH : DRAGON.HEALTH };
+      nearest = dist;
+    }
+    return boss;
+  }
+
+  /** (11c1) Rồng, tinh thể: cử động riêng (mobPose11c.ts), nháy đỏ khi trúng đòn. */
+  private poseSpecial(m: CMob, v: NetMob, dt: number, viewer?: THREE.Vector3): void {
+    m.t += dt;
+    m.model.root.position.set(v.x, v.y, v.z);
+    if (m.key === "ender_dragon") (m.model.root.rotation.set(0, v.yaw + Math.PI, 0), poseDragon(m.model, v, dt));
+    else if (m.key === "shulker") poseVoidShell(m.model, v, m.t, dt, viewer);
+    else poseCrystal(m.model, v, m.t, () => {
+      if (v.extra === RESUMMON.SKY_BEAM) return new THREE.Vector3(0.5, DRAGON.SPAWN.Y, 0.5);
+      const spike = this.spikes[v.extra - RESUMMON.SPIKE_BEAM];
+      if (spike) return new THREE.Vector3(spike.x + 0.5, spike.top + 1, spike.z + 0.5);
+      for (const o of this.map.values()) if (o.key === "ender_dragon" && o.at) return new THREE.Vector3(o.at.x, o.at.y + 2, o.at.z);
+      return null;
+    });
+    m.hurtT = Math.max(0, m.hurtT - dt);
+    this.color.setScalar(Math.max(0.6, this.brightness(v.x, v.y + 1, v.z)));
+    if (m.hurtT > 0) this.color.multiply(HURT);
+    for (const mat of m.model.materials) mat.color.copy(this.color);
+  }
+
+  private pose(m: CMob, v: NetMob, speed: number, dt: number, viewer?: THREE.Vector3): void {
     const r = m.model.root, P = m.model.parts, baby = (v.flags & MOB_FLAG.BABY) !== 0, def = MOB_DEFS[v.kind]!;
+    if (def.special) return this.poseSpecial(m, v, dt, viewer);
     const scale = mobScale(def, baby, v.variant);
     r.position.set(v.x, v.y, v.z);
     r.rotation.set(0, v.yaw + Math.PI, 0);
@@ -234,7 +257,7 @@ export class ClientMobs {
     const flap = m.key === "chicken" && speed > 0.1 ? Math.sin(m.phase * 3) * 0.6 : 0;
     set("rWing", 0, 0, flap);
     set("lWing", 0, 0, -flap);
-    this.extras(m, v, dt, carrying);
+    extras7b(m, v, dt, carrying, this.atlas);
     m.t += dt;
     pose7c(m.model, m.key, v, m.phase, m.t, amp, set);
     const sk = skinName(m.key, v);
@@ -254,6 +277,7 @@ export class ClientMobs {
     if (m.tint) for (const mat of m.model.materials) mat.color.multiply(m.tint);
     if (m.model.overlayMat) m.model.overlayMat.color.copy(this.color).multiply(m.model.overlayMat.userData.base as THREE.Color);
     for (const l of m.model.extra.values()) l.mat.color.copy(this.color).multiply(l.mat.userData.base as THREE.Color);
+    if (m.key === "warden") poseWarden(m.model, v, m.t, m.phase, amp);
     glow10d(m.model, v); // (10d1) Phát sáng
     castFx8c(this.fx, m.key, v, dt); // (8c) hạt phép của pháp sư
     m.fxT -= dt;
@@ -264,36 +288,5 @@ export class ClientMobs {
       if (v.flags & MOB_FLAG.BURNING) this.fx.flame(x, y, z);
       else this.fx.heart(x, v.y + h + 0.3, z);
     }
-  }
-
-  /** Cử động riêng 7b: cánh bóng ma đêm vỗ, thân đốt mọt uốn, kẻ hư không cầm khối giữa hai tay. */
-  private extras(m: CMob, v: NetMob, dt: number, carrying: boolean): void {
-    const P = m.model.parts;
-    if (m.key === "phantom") {
-      m.phase += dt * 6;
-      const a = Math.sin(m.phase) * 0.5;
-      for (const [n, s] of [["lWing", 1], ["lWingTip", 1], ["rWing", -1], ["rWingTip", -1]] as const) {
-        const g = P.get(n);
-        if (g) g.rotation.z = (g.userData.rest as THREE.Euler).z + a * s;
-      }
-    }
-    if (m.key === "silverfish" || m.key === "endermite") {
-      for (let i = 0; i < 8; i++) {
-        const g = P.get(`seg${i}`);
-        if (g) g.rotation.y = Math.cos(m.phase * 0.9 + i * 0.15 * Math.PI) * 0.1 * (1 + Math.abs(i - 2));
-      }
-    }
-    if (m.key !== "enderman" || v.variant === m.carry) return;
-    // đổi khối đang cầm
-    if (m.carryMesh) m.model.body.remove(m.carryMesh);
-    m.carryMesh = null;
-    m.carry = v.variant;
-    if (!carrying || !BLOCKS[v.variant]) return;
-    const geo = new THREE.BoxGeometry(0.5, 0.5, 0.5);
-    setBoxTiles(geo, blockTiles(this.atlas, v.variant));
-    m.carryMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.atlas.texture, alphaTest: 0.1 }));
-    m.carryMesh.position.set(0, 2.05, 0.55);
-    m.model.body.add(m.carryMesh);
-    m.model.materials.push(m.carryMesh.material as THREE.MeshBasicMaterial);
   }
 }

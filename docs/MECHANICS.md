@@ -505,13 +505,18 @@ XP chỉ có ý nghĩa khi có phù phép hoặc đe sửa đồ. Nếu người
 | 7c | 8.1 (giới hạn nhóm dưới nước / dơi), 8.3, phần 7c của 8.4, 8.5 |
 | 7d | 8.3, phần 7d của 8.4 |
 | 8a / 8b | 8.2 (dân làng xác sống), 8.3, 15 (điềm xấu) |
+| 8h | 17 (sculk và rung động) |
 | 10 / 11 | 15 (héo, bay lên), 16 (cầu lửa, quỷ héo) |
+| 11p | 15 (hiệu ứng — thêm các hiệu ứng thuốc theo PLAN Giai đoạn 11p: tốc độ, sức mạnh, nhảy cao, hồi máu / sát thương tức thì, nhìn đêm, tàng hình, thở dưới nước, rơi chậm, bay lên, nhầy, dệt, nhiễm mọt) |
+| 11a–11e | 15 (bay lên — đạn sò hư không), 16 (tinh thể ender nổ 6, giường / mỏ neo nổ); số liệu riêng ghi ngay trong PLAN Giai đoạn 11 |
 | sau 9 | 12 (XP, nếu có phù phép) |
+| 12a–12f | 18 (mạch đá đỏ); 16 (TNT có điện thì châm), 17 (pít-tông phát rung động, cảm biến sculk phát điện ở 12e) |
 
 ## 14. Không áp dụng
 
 - Không có độ khó Dễ/Khó: toàn bộ số liệu là mức Thường.
-- Không làm mạch điện kiểu redstone, phù phép, thuốc trong phạm vi file này. "Bình" phù thủy ném chỉ là đạn
+- (Sửa 2026-11-26: mạch đá đỏ làm ở Giai đoạn 12 — mục 18; phù phép đã làm ở 8b2 / 8b3, thuốc ở 11p.) Ban đầu: không làm
+  mạch điện kiểu redstone, phù phép, thuốc trong phạm vi file này. "Bình" phù thủy ném chỉ là đạn
   mang hiệu ứng (mục 15), không phải vật phẩm thuốc.
 
 ## 15. Hiệu ứng trạng thái — Giai đoạn 7b (dùng tiếp ở 7c, 8b, 10, 11)
@@ -532,6 +537,13 @@ Hiệu ứng "đói" của Giai đoạn 4 chuyển sang hệ thống này (giữ
 | Điềm xấu (bad_omen) | không tác dụng trực tiếp; vào làng thì bắt đầu cướp làng | hạ đội trưởng kẻ cướp (8b) |
 | Héo (wither) | mất 1 máu mỗi 2 giây, CÓ THỂ chết; thanh máu đen | bộ xương héo, quỷ héo (GĐ 10) |
 | Bay lên (levitation) | bị đẩy lên 0.9 block/giây mỗi cấp, không điều khiển độ cao | sò hư không (GĐ 11) |
+| (11p) Tốc độ (speed) | +20% tốc độ đi mỗi cấp | thuốc Tốc độ |
+| (11p) Sức mạnh (strength) | +3 sát thương cận chiến mỗi cấp | thuốc Sức mạnh |
+| (11p) Nhảy cao (jump_boost) | độ cao nhảy ×1.5 (I) / ×2.5 (II); chịu rơi thêm 1 block mỗi cấp | thuốc Nhảy cao |
+| (11p) Hồi phục (regeneration) | +1 máu mỗi 2.5 giây (II: 1.25); xác sống không bị | thuốc Hồi phục (táo vàng / vật tổ giữ cách cũ) |
+| (11p) Hồi máu / Sát thương tức thì | +4 / −6 máu × 2^(cấp−1), bỏ qua giáp; xác sống đảo ngược | thuốc Hồi máu / Sát thương |
+| (11p) Nhìn đêm, Tàng hình, Thở dưới nước, Rơi chậm | thấy rõ (10 giây cuối nhấp nháy); người khác không thấy, quái chỉ thấy trong 7% tầm (+10% mỗi món giáp); không mất dưỡng khí; rơi ≤ 2 block/giây, không sát thương rơi | thuốc cùng tên |
+| (11p) Nhầy, Dệt, Nhiễm mọt | chết: 2 khối nhầy vừa / 2–3 mạng nhện; bị đánh: 10% sinh 1–2 mọt đá | thuốc cùng tên |
 
 - Thời gian ở bảng mục 8 là mức Thường.
 - Giáp không giảm sát thương từ độc và héo (như đói, chết đuối).
@@ -561,3 +573,71 @@ Sát thương và đẩy văng (người chơi, sinh vật, vật phẩm rơi):
 - Đẩy văng theo hướng từ tâm ra, độ lớn = tác_động (block/tick).
 - Vật phẩm rơi trong vùng nổ bị phá hủy nếu nhận sát thương.
 - Hiển thị: hạt khói + chớp sáng; không có âm thanh nếu người dùng vẫn chọn không âm thanh.
+
+## 17. Sculk và rung động — Giai đoạn 8h2
+
+| Tần số | Hành động |
+|---|---|
+| 1 | Bước đi, bơi |
+| 2 | Đáp đất, đạn va chạm |
+| 3 | Bắn cung/nỏ, dùng xong khiên hoặc bột xương |
+| 4 | Tháo giáp |
+| 5 | Xuống thú, mặc giáp |
+| 6 | Lên thú, phối giống, xén lông |
+| 7 | Bị đánh |
+| 8 | Ăn, uống |
+| 9 | Đóng rương/cửa, tắt cần gạt |
+| 10 | Mở rương/cửa, kích hoạt nút, cần gạt, tấm áp lực hoặc TNT |
+| 11 | Đổi trạng thái khối |
+| 12 | Phá khối, múc chất lỏng |
+| 13 | Đặt khối, đổ chất lỏng |
+| 14 | Dịch chuyển |
+| 15 | Chết, nổ |
+
+- Đi lẻn chặn nhóm 1–3 của người chơi. Đi trên len/thảm và đặt/phá len không tạo rung động tương ứng. Len trên đường thẳng từ nguồn đến cảm biến chặn tín hiệu. Cảm biến nhận trong 8 block, chờ tín hiệu bay tới với tốc độ 1 block/tick, sáng 30 tick rồi hồi 10 tick. Tín hiệu dùng để kích hoạt sculk gào.
+- Sculk gào kích hoạt khi người chơi sinh tồn giẫm trực tiếp, kể cả đang lẻn, hoặc khi cảm biến trong 8 block nhận rung động của người chơi. Len cũng chắn đoạn giữa cảm biến và sculk gào. Gào 90 tick. Sculk gào tự nhiên tăng cảnh báo của nhóm trong 16 block lên mức cao nhất của nhóm cộng 1, tối đa 4. Hồi riêng 10 giây, giảm 1 mức sau 600 giây im lặng. Mức cảnh báo được lưu. Sau khi gào, người sinh tồn trong 40 block bị Bóng tối 12 giây. Sculk gào nhân tạo chỉ có vòng hạt. `/warning [tên] [0–4]` cần quyền quản trị.
+- Xúc tác gần nhất hấp thụ XP từ sinh vật chết trong 8 block nếu sinh vật nằm trên nền đặc và chân không thấp hơn đáy xúc tác. Từ khối nền chỗ chết, mỗi 2 tick điện tích xét ô kế tiếp, ưu tiên nền lộ thiên. Mỗi khối đổi thành sculk tiêu 1 XP và có thể sinh mạch ở các mặt có chỗ bám. Có 9% cơ hội mọc cảm biến và 1% mọc sculk gào nhân tạo mỗi lần đổi, tối đa chung 2 trong hộp 9 × 3 × 9 quanh nơi bắt đầu. Xúc tác nở 50 tick. Điện tích đang lan không lưu qua lần khởi động server.
+- Xúc tác và sculk gào phát ánh sáng mức 7 ở mọi trạng thái. Mỗi ô không khí gần nguồn giảm một mức theo hệ chiếu sáng chung. Bóng tối thu tầm nhìn ở xa theo nhịp, giữ ánh sáng khối ở gần. Chế độ quản trị xóa Bóng tối khi bật và miễn các đợt áp mới.
+
+### 17.1. Kẻ Canh Giữ — Giai đoạn 8h3
+
+- Sau 90 tick gào ở mức 4, sculk gào tự nhiên tìm cột đứng cao ba ô trên nền đặc. Phá khối đang gào ở mức này thì thử sinh ngay. Warden trong 48 block chặn lần gọi mới.
+- Warden không dựa vào thị giác. Len chặn đường truyền tới tai. Người chơi đi lẻn không gây rung động thường cho Warden. Đạn dùng điểm va để đánh lạc hướng. Điểm giận do đạn chỉ tính khi gốc bắn trong 30 block. Ngửi và chạm trực tiếp vẫn có thể phát hiện người đang lẻn.
+- Từ 80 giận, Warden gầm trước khi đuổi trừ khi nghi phạm vừa đánh nó trong 5 block. Tìm đường với khoảng trống cao 3 block. Cận chiến 30 máu, khiên đỡ trực diện bị khóa 5 giây. Khi ở ngoài tầm cận chiến, đòn sóng âm 10 máu xuyên vật cản, khiên và giáp sau 34 tick nạp. Mỗi 6 giây người trong 20 block nhận Bóng tối 13 giây.
+- Trồi và đào miễn sát thương. Sau 60 giây yên lặng và vắng mục tiêu ngửi, Warden đào xuống trong 5 giây. Vị trí và máu được lưu. Khi chết rơi 1 xúc tác và có 5 XP cơ bản.
+
+### 17.2. Khám phá Thành phố cổ — Giai đoạn 8h4
+
+- `/locate ancient_city` dẫn đến đường chính phía trước khung đá sâu gia cố. Quản trị viên có thể tìm cùng điểm trên bản đồ `M`. Đi trên len hoặc thảm để hạn chế rung động. Sculk gào tự nhiên bên trong áp dụng đầy đủ mức cảnh báo và luật gọi Kẻ Canh Giữ ở mục 17.1.
+- Mở rương thường để tìm mảnh vang và sách Lẻn nhanh. Một số thành phố có hộp băng với bảng đồ riêng. Ghép sách vào quần ở đe. Khi mặc, lẻn cấp I, II và III đạt lần lượt 45%, 60% và 75% tốc độ đi bộ. Bàn phù phép thường không có Lẻn nhanh.
+- Chế la bàn hồi tưởng bằng một la bàn ở giữa và tám mảnh vang bao quanh. Chết trong cõi nào thì điểm chết gần nhất thuộc cõi đó, kể cả khi bật giữ đồ. Kim chỉ về điểm này nếu đang cùng cõi và quay khi chưa có điểm phù hợp.
+
+## 18. Mạch đá đỏ — Giai đoạn 12 (kế hoạch 2026-11-26; số liệu minecraft.wiki bản Java)
+
+- Thời gian: 1 tick game = 1/20 giây (= 1 tick server); 1 tick đá đỏ = 2 tick game = 0.1 giây.
+- Mức tín hiệu 0–15; 0 là tắt. Cơ cấu (cửa, đèn, pít-tông, TNT...) chỉ xét có / không, không xét mức.
+- Nguồn: cần gạt, nút (đá 1 giây, gỗ 1.5 giây), tấm áp lực (đá / gỗ / vàng / sắt), đuốc đá đỏ, khối đá đỏ, quan sát viên,
+  cảm biến ánh sáng ngày, khối mục tiêu, móc bẫy dây, rương bẫy, cảm biến sculk. Truyền: dây, bộ lặp, bộ so sánh. Cơ cấu: cửa,
+  cửa sập, cổng rào, đèn, TNT, pít-tông, phễu, máy phân phát / thả.
+- Dây: mất 1 mức mỗi ô (tối đa 15 ô); cấp vào khối không mất mức. Nối lên / xuống 1 bậc; khối dẫn điện ngay trên chỗ nối cắt đường
+  xuống; qua khối không dẫn (kính...) chỉ lên được.
+- 12a: dây độc lập mặc định hình chữ thập. Chuột phải đổi sang chấm, chỉ cấp xuống dưới. Dây thẳng cấp theo trục của nó. Tấm vàng nhận 1 mức mỗi thực thể, tấm sắt tính số thực thể chia 10 rồi làm tròn lên, tối đa 15. Tấm đá nhận người và sinh vật, tấm gỗ nhận cả vật phẩm và đạn.
+- Cấp MẠNH (khối được cấp cấp tiếp cho dây kề): bởi đuốc (khối phía trên), bộ lặp, bộ so sánh, nguồn gắn vào khối. Cấp YẾU (chỉ bật
+  cơ cấu kề, không cấp cho dây): bởi dây. Khối không dẫn điện: kính, lá, bậc, tấm, khối đá đỏ, quan sát viên, pít-tông.
+- Đuốc đá đỏ: đảo (khối gắn có điện → tắt), trễ 1 tick đá đỏ; cháy hỏng khi bị tắt > 8 lần trong 60 tick game, hồi khi < 8 lần trong
+  60 tick gần nhất (thử lại sau 160 tick).
+- 12a: cửa sắt, cửa sập sắt và TNT nhận điện qua mạng thật. Rời nguồn, đèn tắt sau hai tick đá đỏ. Dây, đuốc và đèn tự tính lại khi tải chunk. Giới hạn mỗi cõi là 20.000 lượt xử lý mỗi tick game.
+- Bộ lặp: ra 15, trễ 1–4 tick đá đỏ; xung ngắn hơn độ trễ bị kéo dài (bật) hoặc bỏ (tắt); bị khóa khi bộ lặp / bộ so sánh đang bật
+  trỏ vào cạnh.
+- Bộ so sánh: trễ 1 tick đá đỏ. So sánh: ra = sau nếu trái ≤ sau và phải ≤ sau, ngược lại 0. Trừ: ra = max(sau − max(trái, phải), 0).
+  Đọc khối chứa: rỗng 0, ngược lại ⌊1 + (Σ số món ô ÷ chồng tối đa ô) ÷ số ô × 14⌋. Vạc 0–3, thùng ủ phân 0–8, mỏ neo 0 / 3 / 7 /
+  11 / 15, khung vật phẩm 1–8 theo góc xoay.
+- Pít-tông: đẩy tối đa 12 khối; bắt đầu trễ 0–1 tick game, đẩy / rút 2 tick game; khối nhầy kéo khối kề (không chéo); có khối không
+  đẩy được trong nhóm thì không đẩy. Rung động sculk: đẩy 10 (block_activate), rút 9 (block_deactivate) — theo client.jar.
+- Quan sát viên: khối trước mặt đổi trạng thái → xung mạnh 15 trong 1 tick đá đỏ ở mặt sau.
+- Khối dẫn điện chỉ nhận tín hiệu trực tiếp (jar Level.getDirectSignalTo): đuốc → khối trên, cần gạt / nút → khối gắn, tấm → khối dưới,
+  bộ lặp / bộ so sánh / quan sát viên → khối trước, rương bẫy → khối dưới, dây → khối nó trỏ vào (chỉ "yếu"). Khối đá đỏ không cấp cho khối.
+- 12d (client.jar): phễu 5 ô, 8 tick game / món, có điện thì khóa; máy phân phát / thả 9 ô, cạnh lên → 4 tick game, nhận cả ô phía trên;
+  rương bẫy phát mức = số người mở (tối đa 7 trong game), mạnh xuống dưới.
+- Cập nhật: dây / đuốc báo ô trong 2 ô (taxicab); khối chứa đổi đồ báo bộ so sánh trong 2 ô ngang. Số còn (tk) trong PLAN Giai đoạn 12
+  (phễu 8 tick game / món, máy phân phát trễ 4 tick, tấm vàng / sắt, khối mục tiêu, móc bẫy dây, đèn tắt trễ) — kiểm wiki khi làm.

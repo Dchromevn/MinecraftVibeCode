@@ -1,21 +1,16 @@
 // Đồ trang trí / cơ cấu (DESIGN.md 2.13, Giai đoạn 4f): tấm kính, song sắt, lồng đèn, nút, cần gạt và cửa
-// sắt mở theo nút / cần gạt ở gần (không có dây dẫn). Hộp hình dạng dùng chung cho va chạm, nhắm, vẽ.
-import { B, BLOCKS, type BlockBox } from "./blocks.js";
-import { HDX, HDZ, doorUpper, rotXZ } from "./blockMeta.js";
-import { SWITCHES } from "./constants.js";
+// sắt. Hộp hình dạng dùng chung cho va chạm, nhắm, vẽ.
+import { BLOCKS, type BlockBox } from "./blocks.js";
+import { HDX, HDZ, rotXZ } from "./blockMeta.js";
 import { isWall } from "./building.js";
 
 type IdAt = (x: number, y: number, z: number) => number;
-type CellAt = (x: number, y: number, z: number) => number;
-type SetCell = (x: number, y: number, z: number, id: number, meta: number) => void;
 
 const render = (id: number): string | undefined => BLOCKS[id]?.render;
 export const isPane = (id: number): boolean => render(id) === "pane";
 export const isSwitch = (id: number): boolean => render(id) === "button" || render(id) === "lever";
 export const isButton = (id: number): boolean => render(id) === "button";
 export const isPlate = (id: number): boolean => render(id) === "plate";
-/** Nguồn mở cửa sắt: nút, cần gạt, tấm áp lực (bit 3 = đang bật / bị đè). */
-export const isPowerSource = (id: number): boolean => isSwitch(id) || isPlate(id);
 
 function rotBox(b: BlockBox, d: number): BlockBox {
   const [ax, az] = rotXZ(b[0], b[2], d);
@@ -71,37 +66,4 @@ export function leverBoxes(meta: number): { base: BlockBox; handle: BlockBox } {
     base: placeOnFace([px(5), 0, px(4), px(11), px(3), px(12)], f),
     handle: placeOnFace(on ? [px(7), px(3), px(8), px(9), px(10), px(11)] : [px(7), px(3), px(5), px(9), px(10), px(8)], f),
   };
-}
-
-// ---- cửa sắt theo nút / cần gạt ----
-function powered(cellAt: CellAt, x: number, y: number, z: number): boolean {
-  const r = SWITCHES.POWER_RANGE;
-  for (let dy = -r; dy <= r; dy++)
-    for (let dz = -r; dz <= r; dz++)
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > r) continue;
-        const c = cellAt(x + dx, y + dy, z + dz);
-        if (c > 0 && isPowerSource(c & 255) && switchOn(c >> 8)) return true;
-      }
-  return false;
-}
-
-/** Cập nhật mọi cửa sắt quanh (x, y, z): mở khi có nút / cần gạt đang bật đủ gần một trong hai nửa. */
-export function refreshIronDoors(cellAt: CellAt, setCell: SetCell, x: number, y: number, z: number): void {
-  const r = SWITCHES.POWER_RANGE + 1;
-  for (let dy = -r; dy <= r; dy++)
-    for (let dz = -r; dz <= r; dz++)
-      for (let dx = -r; dx <= r; dx++) {
-        const lx = x + dx, ly = y + dy, lz = z + dz;
-        const c = cellAt(lx, ly, lz);
-        if (c <= 0 || (c & 255) !== B.IRON_DOOR || doorUpper(c >> 8)) continue;
-        const up = cellAt(lx, ly + 1, lz);
-        if ((up & 255) !== B.IRON_DOOR) continue;
-        const open = powered(cellAt, lx, ly, lz) || powered(cellAt, lx, ly + 1, lz);
-        const m = c >> 8;
-        if (((m & 4) !== 0) === open) continue;
-        // chỉ đổi bit "đang mở", giữ hướng / bản lề của từng nửa
-        setCell(lx, ly, lz, B.IRON_DOOR, open ? m | 4 : m & ~4);
-        setCell(lx, ly + 1, lz, B.IRON_DOOR, open ? (up >> 8) | 4 : (up >> 8) & ~4);
-      }
 }

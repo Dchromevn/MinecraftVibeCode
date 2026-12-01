@@ -4,7 +4,7 @@
 import { cellId } from "./blockMeta.js";
 import { collisionBoxes } from "./blockShapes.js";
 
-/** Đọc ô: id | dữ liệu phụ << 8; số âm = chunk chưa tải (coi như khối đặc). */
+/** Đọc ô: id | dữ liệu phụ << 16; số âm = chunk chưa tải (coi như khối đặc). */
 export type CellReader = (x: number, y: number, z: number) => number;
 
 const EPS = 1e-7;

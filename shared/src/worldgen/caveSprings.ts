@@ -8,7 +8,7 @@ import type { Column } from "./terrainSampler.js";
 
 const TRIES = 96;
 
-function findCeiling(data: Uint8Array, cols: Column[], rng: Rng, maxY: number): { i: number } | null {
+function findCeiling(data: Uint16Array, cols: Column[], rng: Rng, maxY: number, dark: Uint8Array): { i: number } | null {
   for (let t = 0; t < TRIES; t++) {
     const lx = Math.floor(rng() * 16), lz = Math.floor(rng() * 16);
     const top = Math.min(maxY, cols[lz * 16 + lx]!.height - 8);
@@ -16,6 +16,7 @@ function findCeiling(data: Uint8Array, cols: Column[], rng: Rng, maxY: number): 
     const y = CAVES.LAVA_MAX_Y + 2 + Math.floor(rng() * (top - CAVES.LAVA_MAX_Y - 2));
     // tìm lên trên tới trần: ô không khí có đá ngay phía trên
     for (let yy = y; yy < top; yy++) {
+      if (yy <= dark[lz * 16 + lx]!) continue;
       if (data[blockIndex(lx, yy, lz)] !== B.AIR) continue;
       const above = data[blockIndex(lx, yy + 1, lz)];
       // trần dày ít nhất 2 block để mạch có đá phía trên
@@ -28,14 +29,14 @@ function findCeiling(data: Uint8Array, cols: Column[], rng: Rng, maxY: number): 
   return null;
 }
 
-export function placeCaveSprings(seed: number, data: Uint8Array, cx: number, cz: number, cols: Column[]): void {
+export function placeCaveSprings(seed: number, data: Uint16Array, cx: number, cz: number, cols: Column[], dark: Uint8Array): void {
   const rng = mulberry32(hashInts(seed, cx, cz, 19));
   if (rng() < CAVES.SPRING_WATER_CHANCE) {
-    const c = findCeiling(data, cols, rng, 127);
+    const c = findCeiling(data, cols, rng, 127, dark);
     if (c) data[c.i] = B.WATER;
   }
   if (rng() < CAVES.SPRING_LAVA_CHANCE) {
-    const c = findCeiling(data, cols, rng, CAVES.SPRING_LAVA_MAX_Y);
+    const c = findCeiling(data, cols, rng, CAVES.SPRING_LAVA_MAX_Y, dark);
     if (c) data[c.i] = B.LAVA;
   }
 }

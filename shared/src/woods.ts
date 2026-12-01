@@ -26,7 +26,6 @@ for (const w of WOODS) for (const id of [w.log, w.leaves, w.planks, w.sapling]) 
 const LOGS = new Set<number>(WOODS.map((w) => w.log));
 const LEAVES = new Set<number>(WOODS.map((w) => w.leaves));
 const SAPLINGS = new Set<number>(WOODS.map((w) => w.sapling));
-const PLANKS = new Set<number>(WOODS.map((w) => w.planks));
 
 export const wood = (kind: WoodKind): Wood => BY_KIND.get(kind)!;
 /** Loài gỗ của block (thân, lá, ván, cây non), hoặc undefined. */
@@ -34,12 +33,10 @@ export const woodOf = (id: number): Wood | undefined => OF_BLOCK.get(id);
 export const isLog = (id: number): boolean => LOGS.has(id);
 export const isLeaves = (id: number): boolean => LEAVES.has(id);
 export const isSapling = (id: number): boolean => SAPLINGS.has(id);
-export const isPlanks = (id: number): boolean => PLANKS.has(id);
 
 /** Khóa vật phẩm của mọi thân gỗ / ván gỗ (nhóm nguyên liệu "#log", "#planks" trong công thức, nhiên liệu lò). */
 export const LOG_ITEMS: readonly string[] = WOODS.map((w) => BLOCKS[w.log]!.key);
 export const PLANK_ITEMS: readonly string[] = WOODS.map((w) => BLOCKS[w.planks]!.key);
-export const SAPLING_ITEMS: readonly string[] = WOODS.map((w) => BLOCKS[w.sapling]!.key);
 
 /** Hoa (Giai đoạn 4d): mọc như cỏ cao, hái ra chính nó, làm thuốc nhuộm. */
 export const FLOWER_BLOCKS: readonly BlockId[] = [B.DANDELION, B.POPPY, B.CORNFLOWER, B.LILY_OF_THE_VALLEY];

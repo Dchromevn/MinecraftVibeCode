@@ -1,17 +1,21 @@
 // Lưu thế giới xuống đĩa (Giai đoạn 5b, PLAN.md "SERVER VÀ LƯU TRỮ"): /server/data/<thế giới>/
 //   world.json            seed, phiên bản bộ sinh thế giới, điểm hồi sinh, giờ
 //   region/r.<rx>.<rz>.bin  chunk đã sửa, mỗi vùng 32x32 chunk, nén zlib (danh sách ô đã sửa + nguyên nội dung)
+//                         "VXR2" (2026-11-24): id block 2 byte, ô = id | dữ liệu phụ << 16; file "VXR1" cũ (id 1 byte, ô = id | dữ liệu
+//                         phụ << 8) vẫn đọc được — đổi sang dạng mới khi đọc, lần lưu sau ghi "VXR2"
 //   entities.json         rương, lò nung, vật phẩm rơi; (7a) động vật, danh sách chunk đã sinh động vật
 //   players/<tên>.json    vị trí, máu, đói, túi đồ, ô giường đặt điểm hồi sinh (7a)
 //   accounts.json         tài khoản (mật khẩu băm scrypt)
 // Mọi file ghi an toàn: ghi file .tmp rồi đổi tên. dir = null: chỉ giữ trong bộ nhớ (bộ kiểm tra).
+import type { EndFightSave } from "./dragon/endFight.js";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { endianness } from "node:os";
 import { dirname, join } from "node:path";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { deflate, deflateSync, inflate, inflateSync } from "node:zlib";
-import { CHUNK_VOLUME, SAVE, type BlockEntity, type CustomStructure, type InvSnapshot, type ItemStack } from "../../shared/src/index.js";
+import { CHUNK_VOLUME, SAVE, templateFromV1, type BlockEntity, type CustomStructure, type InvSnapshot, type Slot, type ItemStack } from "../../shared/src/index.js";
 import type { MobSave } from "./mobs/mob.js";
 
 export interface WorldMeta {
@@ -28,7 +32,7 @@ export interface SavedChunk {
   cz: number;
   worldgen: number;
   edits: number[];
-  data: Uint8Array;
+  data: Uint16Array;
   meta: Uint8Array;
 }
 
@@ -43,6 +47,12 @@ export interface PlayerSave {
   dim?: number; // (10a) cõi đang ở; file cũ không có thì thế giới chính
   admin?: boolean; // (9a) chế độ quản trị (/admin); file cũ không có thì theo danh sách admins trong config
   inv: InvSnapshot;
+  enderChest?: Slot[];
+  keepInventory?: boolean;
+  sculkWarning?: number;
+  sculkWarningS?: number;
+  sculkCooldownS?: number;
+  lastDeath?: import("../../shared/src/protocol.js").DeathLocation | null;
 }
 
 export interface SavedItem { stack: ItemStack; x: number; y: number; z: number; age: number }
@@ -55,11 +65,17 @@ export interface SavedEntities {
   populated?: number[];
   hutWitches?: string[]; // nhà phù thủy đã có phù thủy ở nhà (thêm 2026-11-14)
   structMobs?: string[]; // (7f) chỗ sinh vật canh công trình đã sinh (xác đuối ở tàn tích)
+  endFight?: EndFightSave; // (11c1) trận đánh rồng (chỉ Cõi Hư Không)
+  endCityLayout?: number; // (11d) phiên bản bố cục Thành phố End đã chuyển (thiếu = bố cục cũ)
 }
 
 interface Account { name: string; salt: string; hash: string }
 
-const MAGIC = 0x31525856; // "VXR1"
+const MAGIC = 0x32525856; // "VXR2": id block 2 byte, ô 4 byte
+const LE = endianness() === "LE";
+const MAGIC_V1 = 0x31525856; // "VXR1" (tới 11a): id block 1 byte, ô 2 byte (id | dữ liệu phụ << 8)
+/** Ô dạng cũ (id | dữ liệu phụ << 8) → dạng mới (id | dữ liệu phụ << 16). */
+export const cellFromV1 = (c: number): number => (c & 255) | ((c >> 8) << 16);
 const regionOf = (c: number): number => Math.floor(c / SAVE.REGION_CHUNKS);
 const hashPw = (pw: string, salt: string): Buffer => scryptSync(pw, salt, 32);
 
@@ -110,17 +126,28 @@ export class WorldStorage {
   }
 
   private decodeRegion(rel: string, b: Buffer): SavedChunk[] {
-    if (b.readUInt32LE(0) !== MAGIC) throw new Error(`file vùng hỏng: ${rel}`);
+    const magic = b.readUInt32LE(0), v1 = magic === MAGIC_V1;
+    if (magic !== MAGIC && !v1) throw new Error(`file vùng hỏng: ${rel}`);
     const n = b.readUInt32LE(4), out: SavedChunk[] = [];
     let o = 8;
     for (let i = 0; i < n; i++) {
       const cx = b.readInt32LE(o), cz = b.readInt32LE(o + 4), worldgen = b.readUInt16LE(o + 8), ne = b.readUInt32LE(o + 10);
       o += 14;
       const edits: number[] = [];
-      for (let k = 0; k < ne; k++, o += 4) edits.push(b.readUInt16LE(o), b.readUInt16LE(o + 2));
-      const data = new Uint8Array(b.subarray(o, o + CHUNK_VOLUME));
-      const meta = new Uint8Array(b.subarray(o + CHUNK_VOLUME, o + 2 * CHUNK_VOLUME));
-      o += 2 * CHUNK_VOLUME;
+      if (v1) {
+        for (let k = 0; k < ne; k++, o += 4) edits.push(b.readUInt16LE(o), cellFromV1(b.readUInt16LE(o + 2)));
+        const data = Uint16Array.from(b.subarray(o, o + CHUNK_VOLUME));
+        const meta = new Uint8Array(b.subarray(o + CHUNK_VOLUME, o + 2 * CHUNK_VOLUME));
+        o += 2 * CHUNK_VOLUME;
+        out.push({ cx, cz, worldgen, edits, data, meta });
+        continue;
+      }
+      for (let k = 0; k < ne; k++, o += 6) edits.push(b.readUInt16LE(o), b.readUInt32LE(o + 2));
+      const data = new Uint16Array(CHUNK_VOLUME);
+      if (LE) new Uint8Array(data.buffer).set(b.subarray(o, o + 2 * CHUNK_VOLUME)); // chép thẳng (máy little-endian)
+      else for (let k = 0; k < CHUNK_VOLUME; k++) data[k] = b.readUInt16LE(o + 2 * k);
+      const meta = new Uint8Array(b.subarray(o + 2 * CHUNK_VOLUME, o + 3 * CHUNK_VOLUME));
+      o += 3 * CHUNK_VOLUME;
       out.push({ cx, cz, worldgen, edits, data, meta });
     }
     return out;
@@ -131,7 +158,7 @@ export class WorldStorage {
   }
 
   private rawRegion(list: SavedChunk[]): Buffer {
-    const size = 8 + list.reduce((s, c) => s + 14 + c.edits.length * 2 + 2 * CHUNK_VOLUME, 0);
+    const size = 8 + list.reduce((s, c) => s + 14 + c.edits.length * 3 + 3 * CHUNK_VOLUME, 0);
     const b = Buffer.alloc(size);
     b.writeUInt32LE(MAGIC, 0);
     b.writeUInt32LE(list.length, 4);
@@ -139,9 +166,11 @@ export class WorldStorage {
     for (const c of list) {
       b.writeInt32LE(c.cx, o); b.writeInt32LE(c.cz, o + 4); b.writeUInt16LE(c.worldgen, o + 8); b.writeUInt32LE(c.edits.length / 2, o + 10);
       o += 14;
-      for (let k = 0; k < c.edits.length; k += 2, o += 4) { b.writeUInt16LE(c.edits[k]!, o); b.writeUInt16LE(c.edits[k + 1]!, o + 2); }
-      b.set(c.data, o); b.set(c.meta, o + CHUNK_VOLUME);
-      o += 2 * CHUNK_VOLUME;
+      for (let k = 0; k < c.edits.length; k += 2, o += 6) { b.writeUInt16LE(c.edits[k]!, o); b.writeUInt32LE(c.edits[k + 1]!, o + 2); }
+      if (LE) b.set(new Uint8Array(c.data.buffer, c.data.byteOffset, c.data.byteLength), o);
+      else for (let k = 0; k < CHUNK_VOLUME; k++) b.writeUInt16LE(c.data[k]!, o + 2 * k);
+      b.set(c.meta, o + 2 * CHUNK_VOLUME);
+      o += 3 * CHUNK_VOLUME;
     }
     return b;
   }
@@ -208,11 +237,13 @@ export class WorldStorage {
   // ---- rương, lò, vật phẩm rơi ----
   /** (8a) Nhà người chơi tự lưu (/structure save) + mốc vùng làng. */
   loadCustoms(): { list: CustomStructure[]; cuts: number[] } {
-    return this.readJson("structures.json", { list: [], cuts: [] });
+    const c = this.readJson<{ list: CustomStructure[]; cuts: number[]; cells?: number }>("structures.json", { list: [], cuts: [], cells: 2 });
+    if (c.cells !== 2) c.list = c.list.map((s) => ({ ...s, t: templateFromV1(s.t) })); // file cũ (ô << 8): đổi khi đọc, lần lưu sau ghi dạng mới
+    return { list: c.list, cuts: c.cuts };
   }
 
   saveCustoms(c: { list: readonly CustomStructure[]; cuts: number[] }): void {
-    this.write("structures.json", JSON.stringify(c));
+    this.write("structures.json", JSON.stringify({ ...c, cells: 2 })); // cells 2: ô = id | dữ liệu phụ << 16
   }
 
   loadEntities(): SavedEntities {

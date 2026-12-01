@@ -48,7 +48,7 @@ function scan(b: MobBody, box: number[], eye: number, cell: CellReader): void {
       for (let x = Math.floor(box[0]!); x <= Math.floor(box[3]! - 1e-6); x++) {
         const c = cell(x, y, z);
         if (c < 0) continue;
-        const id = c & 255;
+        const id = c & 0xffff;
         if (id === B.WATER) b.inWater = true;
         else if (id === B.LAVA) b.inLava = true;
         else if (id === B.FIRE || id === B.SOUL_FIRE) b.inFire = true;
@@ -56,7 +56,7 @@ function scan(b: MobBody, box: number[], eye: number, cell: CellReader): void {
         else if (id === B.COBWEB) b.inWeb = true;
       }
   const e = cell(Math.floor(b.x), Math.floor(b.y + eye), Math.floor(b.z));
-  b.headInWater = e >= 0 && (e & 255) === B.WATER;
+  b.headInWater = e >= 0 && (e & 0xffff) === B.WATER;
 }
 
 /**
@@ -123,9 +123,9 @@ export function stepMobBody(b: MobBody, w: number, h: number, eye: number, mv: M
 export function lavaSolid(cell: CellReader): CellReader {
   return (x, y, z) => {
     const c = cell(x, y, z);
-    if (c < 0 || (c & 255) !== B.LAVA) return c;
+    if (c < 0 || (c & 0xffff) !== B.LAVA) return c;
     const up = cell(x, y + 1, z);
-    return up >= 0 && (up & 255) === B.LAVA ? c : B.NETHERRACK;
+    return up >= 0 && (up & 0xffff) === B.LAVA ? c : B.NETHERRACK;
   };
 }
 

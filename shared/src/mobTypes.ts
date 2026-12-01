@@ -1,5 +1,7 @@
 // Bảng loài sinh vật (Giai đoạn 7a; PLAN / DESIGN mục 2.7, MECHANICS.md 8.3). Thêm loài mới ở 7b–7d: thêm một dòng
 // vào MOB_DEFS (cuối danh sách: chỉ số = mã loài gửi qua mạng), một model ở client, hành vi ở server.
+import { SHELL } from "./endCityConstants.js";
+import { WARDEN } from "./deepDarkConstants.js";
 import { MOB_AI } from "./mobConstants.js";
 import { PROFESSIONS } from "./villageConstants.js";
 import type { EffectKey } from "./survivalConstants.js";
@@ -23,7 +25,7 @@ export type MobKey =
   | "ghast" | "zombified_piglin" | "magma_cube" | "strider" | "hoglin"
   // 10c: pháo đài Vực Lửa
   | "blaze" | "wither_skeleton"
-  | "piglin" | "piglin_brute" | "zoglin"; // 10d1: người lợn, người lợn vệ binh, lợn rừng xác sống
+  | "piglin" | "piglin_brute" | "zoglin" | "ender_dragon" | "end_crystal" | "shulker" | "warden";
 /** melee: đuổi đánh; ranged: giữ khoảng cách bắn tên; animal: đi lang thang, chạy khi bị đánh. */
 export type MobBrain = "melee" | "ranged" | "spider" | "animal" | "creeper" | "enderman" | "slime" | "flyer" | "witch"
   | "wolf" | "fox" | "goat" | "bear" | "llama" | "armadillo" | "bat" | "fish" | "dolphin" // 7c
@@ -32,7 +34,7 @@ export type MobBrain = "melee" | "ranged" | "spider" | "animal" | "creeper" | "e
   | "allay" // 8b
   | "evoker" | "vex" // 8c
   | "ghast" | "strider" | "hoglin" // 10b (người lợn xác sống: melee trung lập; khối nhầy dung nham: slime)
-  | "blaze" | "piglin" | "zoglin"; // 10c (bộ xương héo: melee); 10d1 (người lợn vệ binh: "piglin")
+  | "blaze" | "piglin" | "zoglin" | "dragon" | "crystal" | "shell" | "warden";
 
 export interface MobDrop {
   item: string;
@@ -79,9 +81,10 @@ export interface MobDef {
   neutral?: boolean; // quái trung lập: chỉ đánh khi bị chọc (người lợn xác sống — cả bầy tức theo)
   kbResist?: number; // giảm đẩy lùi (lợn rừng lửa 0.6)
   lavaWalk?: boolean; // đi trên mặt dung nham (kẻ lội dung nham)
+  special?: boolean; // (11c) rồng, tinh thể: tự xử lý (không vật lý / AI / môi trường thường — server/src/dragon)
 }
 
-const ANIMAL = { hostile: false, brain: "animal", armor: 0, damage: 0, attackS: 0, follow: 0, burnsInSun: false } as const;
+const ANIMAL = { hostile: false, brain: "animal", armor: 0, damage: 0, attackS: 0, follow: 0, burnsInSun: false } as const; const WITCH_DROPS = ["gunpowder", "spider_eye", "stick", "redstone", "sugar", "glass_bottle", "glowstone_dust"]; // phù thủy: mỗi món 0–2, 40%
 
 export const MOB_DEFS: readonly MobDef[] = [
   {
@@ -131,8 +134,7 @@ export const MOB_DEFS: readonly MobDef[] = [
   { key: "phantom", hostile: true, brain: "flyer", health: 20, armor: 0, width: 0.9, height: 0.5, eye: 0.18, walk: 5, run: 10,
     damage: 6, attackS: 1, follow: 64, burnsInSun: true, drops: [{ item: "phantom_membrane", min: 0, max: 1 }], flies: true },
   { key: "witch", hostile: true, brain: "witch", health: 26, armor: 0, width: 0.6, height: 1.95, eye: 1.62, walk: 1.6, run: 2.2,
-    damage: 0, attackS: 3, follow: 16, burnsInSun: false, drops: [{ item: "gunpowder", min: 0, max: 2, chance: 0.4 },
-      { item: "spider_eye", min: 0, max: 2, chance: 0.4 }, { item: "stick", min: 0, max: 2, chance: 0.4 }] },
+    damage: 0, attackS: 3, follow: 16, burnsInSun: false, drops: WITCH_DROPS.map((item) => ({ item, min: 0, max: 2, chance: 0.4 })) }, // (11p) + đá đỏ, đường, chai, bụi đá phát sáng
   { key: "silverfish", hostile: true, brain: "melee", health: 8, armor: 0, width: 0.4, height: 0.3, eye: 0.13, walk: 2.5, run: 5,
     damage: 1, attackS: 1, follow: 16, burnsInSun: false, drops: [] },
   // ---- Giai đoạn 7c (MECHANICS.md 8.3) ----
@@ -246,6 +248,13 @@ export const MOB_DEFS: readonly MobDef[] = [
     damage: 13, attackS: 1, follow: 16, burnsInSun: false, drops: [{ item: "gold_axe", min: 1, max: 1, chance: 0.085, worn: true }] },
   { key: "zoglin", hostile: true, brain: "zoglin", health: 40, armor: 0, width: 1.4, height: 1.4, eye: 1.2, walk: 1.6, run: 4.5,
     damage: 3, attackS: 2, follow: 16, burnsInSun: false, kbResist: 0.6, drops: [{ item: "rotten_flesh", min: 1, max: 3 }] },
+  { key: "ender_dragon", hostile: true, brain: "dragon", health: 200, armor: 0, width: 16, height: 8, eye: 4, walk: 0, run: 0, damage: 10, attackS: 0.5, follow: 150, burnsInSun: false, drops: [], fireproof: true, special: true }, // 11c
+  { key: "end_crystal", hostile: false, brain: "crystal", health: 1, armor: 0, width: 2, height: 2, eye: 1, walk: 0, run: 0, damage: 0, attackS: 0, follow: 0, burnsInSun: false, drops: [], fireproof: true, special: true },
+  { key: "shulker", hostile: true, brain: "shell", health: SHELL.HEALTH, armor: 0, width: 0.9, height: 0.9, eye: 0.45, walk: 0, run: 0,
+    damage: SHELL.DAMAGE, attackS: SHELL.SHOT_MIN, follow: SHELL.RANGE, burnsInSun: false, drops: [{ item: "shulker_shell", min: 1, max: 1, chance: 0.5 }], fireproof: true, kbResist: 1, special: true },
+  { key: "warden", hostile: true, brain: "warden", health: WARDEN.HEALTH, armor: 0, width: WARDEN.WIDTH, height: WARDEN.HEIGHT,
+    eye: WARDEN.EYE, walk: WARDEN.WALK, run: WARDEN.RUN, damage: WARDEN.MELEE_DAMAGE, attackS: WARDEN.MELEE_TICKS / 20,
+    follow: WARDEN.HEARING_RADIUS, burnsInSun: false, drops: [], fireproof: true, kbResist: 1 },
 ];
 /** (8a) Vùng của dân làng (ảnh skin Minecraft), nghề: 0 thất nghiệp, 1 ngốc, 2.. PROFESSIONS. */
 export const VILLAGER_TYPES = ["plains", "desert", "savanna", "snow", "taiga"] as const;
@@ -268,16 +277,11 @@ export const HORSE_MARKINGS = ["", "white", "whitefield", "whitedots", "blackdot
 export const isMount = (key: MobKey): boolean =>
   key === "horse" || key === "donkey" || key === "mule" || key === "llama" || key === "trader_llama" || key === "camel" || key === "strider";
 
-export const MOB_KEYS: readonly MobKey[] = MOB_DEFS.map((d) => d.key);
-const BY_KEY = new Map(MOB_DEFS.map((d) => [d.key, d]));
-export const mobDef = (key: MobKey): MobDef => BY_KEY.get(key)!;
-export const mobIndex = (key: MobKey): number => MOB_KEYS.indexOf(key);
+export const MOB_KEYS: readonly MobKey[] = MOB_DEFS.map((d) => d.key); const BY_KEY = new Map(MOB_DEFS.map((d) => [d.key, d]));
+export const mobDef = (key: MobKey): MobDef => BY_KEY.get(key)!; export const mobIndex = (key: MobKey): number => MOB_KEYS.indexOf(key);
 
 /** Loài quái của lồng sinh quái theo dữ liệu phụ 0..3 (7b). */
-export const SPAWNER_MOBS: readonly MobKey[] = ["cave_spider", "zombie", "skeleton", "spider", "blaze", "magma_cube"]; // (10c) quỷ lửa: pháo đài; (10d2) khối nhầy dung nham: tàn tích
-
-/** Sinh vật thù địch (đếm giới hạn quái, ngăn ngủ). */
-export const isMonster = (def: MobDef): boolean => def.hostile;
+export const SPAWNER_MOBS: readonly MobKey[] = ["cave_spider", "zombie", "skeleton", "spider", "blaze", "magma_cube", "silverfish"]; // (11a) mọt đá: phòng cổng; (10c) quỷ lửa: pháo đài; (10d2) khối nhầy dung nham: tàn tích
 
 /** Hệ số cỡ: con non 0.5; khối nhầy theo cỡ (biến thể 1, 2, 4). */
 export const mobScale = (def: MobDef, baby: boolean, variant: number): number => (baby ? 0.5 : def.sized ? Math.max(1, variant) : 1);

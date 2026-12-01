@@ -11,18 +11,18 @@ import { lightEmitOf } from "./blockMeta.js";
  */
 export function lightChanges(a: number, b: number): boolean {
   if (a < 0 || b < 0) return true;
-  const ia = a & 255, ib = b & 255;
-  if (lightEmitOf(ia, a >> 8) !== lightEmitOf(ib, b >> 8)) return true;
+  const ia = a & 0xffff, ib = b & 0xffff;
+  if (lightEmitOf(ia, a >> 16) !== lightEmitOf(ib, b >> 16)) return true;
   return Math.abs((BLOCKS[ia]?.lightOpacity ?? 15) - (BLOCKS[ib]?.lightOpacity ?? 15)) > 1;
 }
-import { CHUNK_HEIGHT, type ChunkData } from "./chunk.js";
+import { BLOCK_ID_LIMIT, CHUNK_HEIGHT, type ChunkData } from "./chunk.js";
 
 export const RW = 48; // bề rộng vùng (3 chunk)
 export const RH = CHUNK_HEIGHT;
 const LAYER = RW * RW;
 
-const OPACITY = new Uint8Array(256);
-const EMIT = new Uint8Array(256);
+const OPACITY = new Uint8Array(BLOCK_ID_LIMIT);
+const EMIT = new Uint8Array(BLOCK_ID_LIMIT);
 for (const b of BLOCKS) {
   OPACITY[b.id] = b.lightOpacity;
   EMIT[b.id] = b.lightEmit;
@@ -55,7 +55,7 @@ class IntQueue {
 
 /** Vùng 3x3 chunk: id block và dữ liệu phụ theo regionIndex. */
 export interface Region {
-  blocks: Uint8Array;
+  blocks: Uint16Array;
   meta: Uint8Array;
 }
 
@@ -102,7 +102,7 @@ export function computeRegionLight({ blocks, meta }: Region): Uint8Array {
   return light;
 }
 
-function flood(blocks: Uint8Array, light: Uint8Array, q: IntQueue, shift: number): void {
+function flood(blocks: Uint16Array, light: Uint8Array, q: IntQueue, shift: number): void {
   const mask = 15 << shift;
   const keep = ~mask & 255;
   const tryN = (n: number, level: number): void => {
@@ -142,7 +142,7 @@ export function centerLight(light: Uint8Array): Uint8Array {
 
 /** Ghép 3x3 chunk (thứ tự dz rồi dx, từ -1 tới 1) thành một vùng. Thiếu chunk = không khí. */
 export function buildRegion(chunks: (ChunkData | null)[]): Region {
-  const blocks = new Uint8Array(RW * RW * RH);
+  const blocks = new Uint16Array(RW * RW * RH);
   const meta = new Uint8Array(RW * RW * RH);
   for (let dz = 0; dz < 3; dz++)
     for (let dx = 0; dx < 3; dx++) {

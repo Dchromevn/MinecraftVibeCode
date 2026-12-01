@@ -57,8 +57,8 @@ if (h) {
 }
 
 // dây leo: cần chỗ bám, leo được như thang
-const cell = (x: number, y: number, z: number): number => (y < 70 ? B.STONE : x === 1 && y < 80 ? B.LEAVES : x === 0 && y < 80 ? B.VINE | (3 << 8) : 0);
-check("dây leo bám lá bên cạnh", hasSupport(B.VINE | (3 << 8), 0, 75, 0, (x, y, z) => cell(x, y, z) & 255));
+const cell = (x: number, y: number, z: number): number => (y < 70 ? B.STONE : x === 1 && y < 80 ? B.LEAVES : x === 0 && y < 80 ? B.VINE | (3 << 16) : 0);
+check("dây leo bám lá bên cạnh", hasSupport(B.VINE | (3 << 16), 0, 75, 0, (x, y, z) => cell(x, y, z) & 0xffff));
 const p = createPlayer(0.5, 70, 0.5);
 for (let i = 0; i < 60; i++) stepPlayer(p, frame({ jump: true }) as InputFrame, cell);
 check("đứng trong dây leo, nhảy: leo lên", p.y > 71.5, `y ${p.y.toFixed(2)}`);

@@ -23,7 +23,6 @@ export const PIGLIN = {
   CROSSBOW_CD_S: 1, // nghỉ sau mỗi phát nỏ (rồi lên dây 1.25 giây như kẻ cướp)
 } as const;
 
-export const BRUTE = { DAMAGE: 13, WEAPON_DROP: 0.085 } as const;
 export const ZOGLIN = { DAMAGE: [3, 8] as const, TOSS_V: 6, SCAN_S: 1 } as const;
 /** Ở thế giới chính 15 giây: người lợn / người lợn vệ binh → người lợn xác sống, lợn rừng lửa → lợn rừng xác sống. */
 export const ZOMBIFY = { S: 15, INTO: { piglin: "zombified_piglin", piglin_brute: "zombified_piglin", hoglin: "zoglin" } as Readonly<Record<string, string>> } as const;
@@ -66,14 +65,7 @@ export const BARTER: readonly BarterEntry[] = [
 /** (10d2) Tàn tích pháo đài lợn (structure bastion_remnant): điểm đầu y 33, ghép tối đa 6 lớp trong 80 block; dò chunk / tìm trong REACH. */
 export const BASTION = { START_Y: 33, MAX_DEPTH: 6, MAX_DIST: 80, REACH: 136, SALT: 0x62617374, LINEAR_MAX: 0.05 } as const;
 
-/** Thuốc (uống / ném), mũi tên quang phổ, Tốc độ linh hồn. */
-export const POTION = {
-  FIRE_RES_S: 180, // uống: Kháng lửa 3 phút
-  SPLASH_FIRE_RES_S: 135, // ném vỡ: 2 phút 15 giây khi trúng thẳng, xa hơn thì ít hơn (bán kính 4)
-  SPLASH_R: 4,
-  FIRE_RES_COLOR: 0xff9900,
-  WATER_COLOR: 0x385dc6,
-} as const;
+/** Mũi tên quang phổ, Tốc độ linh hồn. */
 export const SPECTRAL = { GLOW_S: 10 } as const; // mũi tên quang phổ: trúng thì Phát sáng 10 giây (thấy xuyên tường)
 export const SOUL_SPEED = {
   BONUS: [0, 0.405, 0.51, 0.615] as readonly number[], // đi trên cát / đất linh hồn: nhanh thêm (Minecraft 0.03 × (1 + 0.35 cấp) / 0.1)

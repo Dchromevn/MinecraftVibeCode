@@ -44,11 +44,16 @@ export class Particles {
   private readonly heartTex = loadTex("/particles/heart.png", "#f44");
   private readonly boomTex = Array.from({ length: 16 }, (_, i) => loadTex(`/particles/explosion_${i}.png`, "#ccc"));
   private readonly smokeTex = loadTex("/particles/smoke.png", "#888");
+  private readonly redstoneTex = loadTex("/particles/redstone_dust.png", "#f44");
   private readonly spellTex = Array.from({ length: 8 }, (_, i) => loadTex(`/particles/spell_${7 - i}.png`, "#ccc")); // 8c
   readonly fangs: FangsFx;
 
   constructor(private readonly scene: THREE.Scene) {
     this.fangs = new FangsFx(scene);
+  }
+
+  redstone(x: number, y: number, z: number, color: number): void {
+    this.add(this.redstoneTex, x, y, z, 0.08, 0.4, [0, 0.2, 0], 0, color);
   }
 
   /** (8c) Hạt phép (pháp sư làm phép, vật tổ): ảnh động 8 khung, màu tint, bay lên. */

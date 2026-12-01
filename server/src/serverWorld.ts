@@ -2,11 +2,14 @@
 // sửa theo chunk (danh sách "khác bản sinh gốc" — gửi cho client, Giai đoạn 5b lưu xuống đĩa),
 // gom thay đổi trong tick để phát cho người chơi, tính ánh sáng cho random tick.
 import {
-  Chunk, NET, makeGenerator, type WorldGenerator, WORLDGEN_VERSION, World, blockIndex, buildRegion, centerLight, chunkKey, computeRegionLight,
+  Chunk, DIM, NET, makeGenerator, type WorldGenerator, WORLDGEN_VERSION, World, blockIndex, buildRegion, centerLight, chunkKey, computeRegionLight,
   lightChanges, type BlockId, type ChunkData,
+  ANCIENT_CITY, END_WORLDGEN_VERSION, NETHER_WORLDGEN_VERSION,
 } from "../../shared/src/index.js";
 import type { GenPool } from "./genPool.js";
 import type { SavedChunk } from "./storage.js";
+import { DeepDarkRegeneration } from "./regenDeepDark.js";
+import type { EndCityRegeneration } from "./regenEndCity.js";
 
 const keyCoords = (k: number): [number, number] => [Math.floor(k / 0x10000) - 0x8000, (k % 0x10000) - 0x8000];
 
@@ -24,6 +27,8 @@ export class ServerWorld {
   private readonly dirty = new Set<number>();
   /** (7a) chunk vừa tải: động vật đã cất ở đó hoạt động lại, chunk mới thì sinh đàn động vật. */
   onChunkLoad: (cx: number, cz: number) => void = () => undefined;
+  onChunkUnload: (cx: number, cz: number) => void = () => undefined;
+  onCellChanged: (x: number, y: number, z: number, before: number, after: number) => void = () => undefined;
   /** Luồng phụ sinh chunk / tính ánh sáng (server thật); null = làm ngay trên luồng chính (bài kiểm tra). */
   pool: GenPool | null = null;
   /** (8a) Trước khi sinh chunk: chốt mốc nhà tự lưu cho các vùng làng quanh nó. */
@@ -35,7 +40,10 @@ export class ServerWorld {
   /** (10a) Chunk đang được giữ (tải trước cho cổng): không gỡ dù không có người chơi gần. */
   private readonly pinned = new Map<number, number>();
 
+  private readonly genVersion: number;
+
   constructor(readonly seed: number, readonly dim = 0) {
+    this.genVersion = dim === DIM.END ? END_WORLDGEN_VERSION : dim === DIM.NETHER ? NETHER_WORLDGEN_VERSION : WORLDGEN_VERSION;
     this.world = new World(seed);
     this.gen = makeGenerator(seed, dim); // (10a) thế giới chính / Vực Lửa
   }
@@ -55,12 +63,13 @@ export class ServerWorld {
     const cx = x >> 4, cz = z >> 4, k = chunkKey(cx, cz);
     let m = this.edits.get(k);
     if (!m) this.edits.set(k, (m = new Map()));
-    m.set(blockIndex(x & 15, y, z & 15), id | (meta << 8));
+    m.set(blockIndex(x & 15, y, z & 15), id | (meta << 16));
     this.dirty.add(k);
-    this.changes.push(x, y, z, id | (meta << 8));
+    this.changes.push(x, y, z, id | (meta << 16));
+    this.onCellChanged(x, y, z, old, id | (meta << 16));
     // tính lại ánh sáng chỉ khi đổi đáng kể (cùng quy tắc client): nước chảy, cỏ lan, cây lớn thì không —
     // mỗi lần tính lại vùng 3x3 tốn ~5 ms, nước tự chảy ở chunk mới tải từng làm tick server ~30 ms
-    if (lightChanges(old, id | (meta << 8)))
+    if (lightChanges(old, id | (meta << 16)))
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) this.lightDirty.add(chunkKey(cx + dx, cz + dz));
     return true;
   }
@@ -84,24 +93,44 @@ export class ServerWorld {
    * Nạp chunk đã lưu (khởi động). Lưu bằng bộ sinh thế giới cũ thì tính lại danh sách ô đã sửa từ nguyên
    * nội dung chunk so với bộ sinh hiện tại (nhà đã xây giữ nguyên), rồi đánh dấu để lưu lại.
    */
-  loadSaved(list: readonly SavedChunk[]): number {
-    const old = list.filter((c) => c.worldgen !== WORLDGEN_VERSION).length, t0 = Date.now();
+  loadSaved(list: readonly SavedChunk[], deepDark?: DeepDarkRegeneration, endCities?: EndCityRegeneration): number {
+    const old = list.filter((c) => c.worldgen !== this.genVersion).length, t0 = Date.now();
     if (old) console.log(`[server] đang chuyển ${old} chunk đã lưu sang bộ sinh thế giới mới (chỉ một lần, chờ chút)...`);
     let done = 0;
     for (const c of list) {
       const k = chunkKey(c.cx, c.cz), m = new Map<number, number>();
-      if (c.worldgen === WORLDGEN_VERSION) for (let i = 0; i + 1 < c.edits.length; i += 2) m.set(c.edits[i]!, c.edits[i + 1]!);
+      const oldEnd = this.dim === DIM.END && [END_WORLDGEN_VERSION - 0x300, END_WORLDGEN_VERSION - 0x200, END_WORLDGEN_VERSION - 0x100].includes(c.worldgen);
+      if (oldEnd) { ++done; this.dirty.add(k); }
+      if (oldEnd && endCities) endCities.merge(c, m);
+      else if (c.worldgen === this.genVersion || oldEnd) {
+        for (let i = 0; i + 1 < c.edits.length; i += 2) m.set(c.edits[i]!, c.edits[i + 1]!);
+      }
       else {
         if (++done % 200 === 0) console.log(`[server]   ${done}/${old} chunk (${Math.round((Date.now() - t0) / 1000)} giây)`);
         const g = this.gen.generate(c.cx, c.cz);
-        for (let i = 0; i < c.data.length; i++)
-          if (c.data[i] !== g.data[i] || c.meta[i] !== g.meta[i]) m.set(i, c.data[i]! | (c.meta[i]! << 8));
+        if (deepDark && c.worldgen < ANCIENT_CITY.WORLDGEN_VERSION) {
+          deepDark.merge(c, g, m);
+          this.unloadedDirty.set(k, g);
+        } else {
+          for (let i = 0; i < c.data.length; i++)
+            if (c.data[i] !== g.data[i] || c.meta[i] !== g.meta[i]) m.set(i, c.data[i]! | (c.meta[i]! << 16));
+        }
         this.dirty.add(k);
       }
       if (m.size) this.edits.set(k, m);
     }
     if (old) console.log(`[server] đã chuyển xong ${old} chunk (${Math.round((Date.now() - t0) / 1000)} giây)`);
     return old;
+  }
+
+  /** Khối công trình từng có dữ liệu riêng, giữ ở vị trí lưu cũ khi đổi mẫu. */
+  preserveFixture(x: number, y: number, z: number, id: number, meta = 0): void {
+    const key = chunkKey(x >> 4, z >> 4), i = blockIndex(x & 15, y, z & 15);
+    let edits = this.edits.get(key);
+    if (edits?.has(i)) return;
+    if (!edits) this.edits.set(key, (edits = new Map()));
+    edits.set(i, id | (meta << 16));
+    this.dirty.add(key);
   }
 
   /** Chunk cần lưu (đổi từ lần trước): danh sách ô đã sửa + nguyên nội dung. Gọi xong thì coi như đã lưu. */
@@ -119,11 +148,11 @@ export class ServerWorld {
       else {
         data = this.gen.generate(cx, cz);
         for (let i = 0; i + 1 < edits.length; i += 2) {
-          data.data[edits[i]!] = edits[i + 1]! & 255;
-          data.meta[edits[i]!] = edits[i + 1]! >> 8;
+          data.data[edits[i]!] = edits[i + 1]! & 0xffff;
+          data.meta[edits[i]!] = edits[i + 1]! >> 16;
         }
       }
-      out.push({ cx, cz, worldgen: WORLDGEN_VERSION, edits, data: data.data, meta: data.meta });
+      out.push({ cx, cz, worldgen: this.genVersion, edits, data: data.data, meta: data.meta });
     }
     this.dirty.clear();
     this.unloadedDirty.clear();
@@ -141,8 +170,8 @@ export class ServerWorld {
     const m = this.edits.get(chunkKey(cx, cz));
     if (m)
       for (const [i, c] of m) {
-        data.data[i] = c & 255;
-        data.meta[i] = c >> 8;
+        data.data[i] = c & 0xffff;
+        data.meta[i] = c >> 16;
       }
     const chunk = new Chunk(cx, cz, data);
     this.world.addChunk(chunk);
@@ -190,6 +219,7 @@ export class ServerWorld {
       const k = chunkKey(chunk.cx, chunk.cz);
       if (this.dirty.has(k)) this.unloadedDirty.set(k, { data: chunk.data, meta: chunk.meta });
       this.world.removeChunk(chunk.cx, chunk.cz);
+      this.onChunkUnload(chunk.cx, chunk.cz);
     }
   }
 

@@ -18,6 +18,23 @@ export const STRUCTURE_LOOT: Readonly<Record<string, LootTable>> = {
       e("nether_wart", 5, 3, 7), e("saddle", 10), e("golden_horse_armor", 8), e("iron_horse_armor", 5), e("diamond_horse_armor", 3), e("obsidian", 2, 2, 4),
     ],
   },
+  // (11a) pháo đài (chests/stronghold_*.json; bỏ giáp ngựa đồng, đĩa nhạc, bản đồ, mẫu trang trí giáp "mắt" — game chưa có)
+  stronghold_corridor: {
+    ROLLS_MIN: 2, ROLLS_MAX: 3,
+    ENTRIES: [
+      e("ender_pearl", 10), e("diamond", 3, 1, 3), e("iron_ingot", 10, 1, 5), e("gold_ingot", 5, 1, 3), e("redstone", 5, 4, 9), e("bread", 15, 1, 3),
+      e("apple", 15, 1, 3), ...["iron_pickaxe", "iron_sword", "iron_chestplate", "iron_helmet", "iron_leggings", "iron_boots"].map((k) => e(k, 5)),
+      e("golden_apple", 1), e("leather", 1, 1, 5), e("iron_horse_armor", 1), e("golden_horse_armor", 1), e("diamond_horse_armor", 1), e("enchanted_book", 1),
+    ],
+  },
+  stronghold_crossing: {
+    ROLLS_MIN: 1, ROLLS_MAX: 4,
+    ENTRIES: [e("iron_ingot", 10, 1, 5), e("gold_ingot", 5, 1, 3), e("redstone", 5, 4, 9), e("coal", 10, 3, 8), e("bread", 15, 1, 3), e("apple", 15, 1, 3),
+      e("iron_pickaxe", 1), e("enchanted_book", 1)],
+  },
+  stronghold_library: {
+    ROLLS_MIN: 2, ROLLS_MAX: 10, ENTRIES: [e("book", 20, 1, 3), e("paper", 20, 2, 7), e("compass", 1), e("enchanted_book", 10)],
+  },
   igloo: {
     ROLLS_MIN: 2, ROLLS_MAX: 8,
     ENTRIES: [e("apple", 15, 1, 3), e("coal", 15, 1, 4), e("iron_nugget", 10, 1, 3), e("stone_axe", 2), e("rotten_flesh", 10), e("emerald", 1), e("wheat", 10, 2, 3)],

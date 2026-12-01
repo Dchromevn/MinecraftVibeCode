@@ -78,8 +78,8 @@ export function wallBoxes(x: number, y: number, z: number, idAt: IdAt, postH: nu
 // ---- dạng góc của bậc (theo bậc trước / sau, cùng nửa) ----
 function stairAt(cellAt: CellAt, x: number, y: number, z: number): { dir: number; up: boolean } | null {
   const c = cellAt(x, y, z);
-  if (c < 0 || !isStairs(c & 255)) return null;
-  return { dir: stairsDir(c >> 8), up: stairsUpside(c >> 8) };
+  if (c < 0 || !isStairs(c & 0xffff)) return null;
+  return { dir: stairsDir(c >> 16), up: stairsUpside(c >> 16) };
 }
 
 /** Bậc ở hướng side của (x, y, z) có "khóa" hình dạng không (cùng hướng, cùng nửa thì có). */
@@ -105,9 +105,9 @@ export function updateStairsAround(x: number, y: number, z: number, cellAt: Cell
   for (let d = -1; d < 4; d++) {
     const px = d < 0 ? x : x + HDX[d]!, pz = d < 0 ? z : z + HDZ[d]!;
     const c = cellAt(px, y, pz);
-    if (c < 0 || !isStairs(c & 255)) continue;
-    const m = c >> 8, dir = stairsDir(m), up = stairsUpside(m);
+    if (c < 0 || !isStairs(c & 0xffff)) continue;
+    const m = c >> 16, dir = stairsDir(m), up = stairsUpside(m);
     const next = stairsMeta(dir, up, stairShapeAt(cellAt, px, y, pz, dir, up));
-    if (next !== m) setCell(px, y, pz, c & 255, next);
+    if (next !== m) setCell(px, y, pz, c & 0xffff, next);
   }
 }

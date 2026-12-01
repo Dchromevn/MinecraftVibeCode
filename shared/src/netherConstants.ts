@@ -1,8 +1,7 @@
 // Thông số Vực Lửa (Giai đoạn 10a; theo Minecraft Wiki, Java, mức Thường). Thế giới thứ hai chạy song song trên server (cõi = dimension).
 
-/** Cõi: 0 thế giới chính, 1 Vực Lửa. */
-export const DIM = { OVERWORLD: 0, NETHER: 1 } as const;
-export type Dim = (typeof DIM)[keyof typeof DIM];
+/** Cõi: 0 thế giới chính, 1 Vực Lửa, 2 Cõi Hư Không (11b). */
+export const DIM = { OVERWORLD: 0, NETHER: 1, END: 2 } as const;
 
 export const NETHER = {
   SEED_SALT: 0x4e455448, // seed Vực Lửa = băm(seed thế giới, muối này) — "seed riêng" nhưng suy ra được

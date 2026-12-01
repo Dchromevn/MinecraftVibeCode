@@ -2,7 +2,9 @@
 // Điểm để lên cấp kế: cấp 0–15: 2L + 7; 16–30: 5L − 38; 31+: 9L − 158.
 
 export const XP = {
-  ORE: { ore_coal: [0, 2], ore_diamond: [3, 7], ore_emerald: [3, 7], ore_lapis: [2, 5], ore_lapis_deep: [2, 5], nether_quartz_ore: [2, 5], nether_gold_ore: [0, 1] } as Readonly<Record<string, readonly [number, number]>>,
+  ORE: { ore_coal: [0, 2], ore_diamond: [3, 7], ore_emerald: [3, 7], ore_lapis: [2, 5], ore_lapis_deep: [2, 5], nether_quartz_ore: [2, 5], nether_gold_ore: [0, 1],
+    ore_coal_deep: [0, 2], ore_diamond_deep: [3, 7], ore_emerald_deep: [3, 7],
+    sculk: [1, 1], sculk_sensor: [1, 1], sculk_shrieker: [5, 5], sculk_catalyst: [5, 5] } as Readonly<Record<string, readonly [number, number]>>,
   HOSTILE: 5, ANIMAL: [1, 3] as readonly [number, number], BREED: [1, 7] as readonly [number, number], TRADE: [3, 6] as readonly [number, number],
   /** Nung: điểm mỗi món lấy ra (Minecraft: sắt 0.7, vàng 1, đồ ăn 0.35, cát → kính 0.1...). */
   SMELT: { netherite_scrap: 2, iron_ingot: 0.7, gold_ingot: 1, glass: 0.1, stone: 0.1, cooked_beef: 0.35, cooked_porkchop: 0.35, cooked_chicken: 0.35,

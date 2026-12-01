@@ -47,7 +47,7 @@ b.msgs.length = 0;
 game.tick();
 const blk = of(b, "blocks").flatMap((m) => m.list);
 check("đào: server đổi block và gửi cho người theo dõi chunk đó", before > 0 && game.w.getCell(gx, gy, gz) === B.AIR && blk.includes(gx) && blk.length >= 4,
-  `ô ${gx},${gy},${gz} trước ${before & 255}`);
+  `ô ${gx},${gy},${gz} trước ${before & 0xffff}`);
 a.msgs.length = 0;
 send(a, { t: "dig", x: gx + 40, y: gy, z: gz });
 game.tick();
@@ -95,12 +95,12 @@ check("đóng rương: đồ nằm lại trong rương", !!ent?.slots.some((s) =
   const place = (): void => send(b, { t: "use", hit: { x: px, y: py - 1, z: pz, nx: 0, ny: 1, nz: 0 }, src: null, sneaking: false, yaw: 0 });
   mv(py);
   place(); // server còn thấy đứng trong ô → từ chối (đúng: không đặt block vào người)
-  const rejected = (game.w.getCell(px, py, pz) & 255) !== B.COBBLE;
+  const rejected = (game.w.getCell(px, py, pz) & 0xffff) !== B.COBBLE;
   mv(py + 1.2); // client gửi vị trí mới ngay trước lệnh (đã nhảy lên)
   place();
   check("nhảy cột: đứng trong ô thì không đặt được; gửi vị trí đã nhảy lên trước lệnh đặt thì đặt được",
-    rejected && (game.w.getCell(px, py, pz) & 255) === B.COBBLE,
-    `đầu: ${rejected ? "từ chối" : "đặt luôn"}, sau: ô ${game.w.getCell(px, py, pz) & 255}, nền ${game.w.getCell(px, py - 1, pz) & 255}, cầm ${pp.inv.held?.item}`);
+    rejected && (game.w.getCell(px, py, pz) & 0xffff) === B.COBBLE,
+    `đầu: ${rejected ? "từ chối" : "đặt luôn"}, sau: ô ${game.w.getCell(px, py, pz) & 0xffff}, nền ${game.w.getCell(px, py - 1, pz) & 0xffff}, cầm ${pp.inv.held?.item}`);
 }
 
 // ngắt kết nối rồi vào lại: túi đồ còn

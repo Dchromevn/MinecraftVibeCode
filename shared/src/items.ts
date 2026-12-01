@@ -5,10 +5,13 @@ import { B, BLOCKS, type BlockId, type ToolKind } from "./blocks.js";
 import { ARMOR, BOW_DURABILITY, FIRE, SHEARS, SHIELD, STACK, TOOL_TIERS, type ArmorTier, type ToolTier } from "./constants.js";
 import { COLORS } from "./colors.js";
 import { ARMOR_FORMULA, FOODS, type FoodDef } from "./survivalConstants.js";
+import { POTIONS, potionFood, potionIcon, potionItemKey } from "./potions.js";
 import { FLOWER_BLOCKS, WOODS } from "./woods.js";
 import { isSlab, isStairs, isWall } from "./building.js";
 import { CROSSBOW } from "./illagerConstants.js";
+import { addCityItems } from "./endCityItems.js";
 import { HORSE_ARMOR, SNOWBALL } from "./fortressConstants.js";
+import { CHEST_TRAPPED } from "./blockMeta.js";
 
 
 
@@ -27,6 +30,7 @@ export interface ItemDef {
   meta?: number; // dữ liệu phụ đi kèm khi đặt (màu của len, thảm, kính màu, giường)
   tool?: { kind: ToolKind; tier: ToolTier; durability: number };
   armor?: { piece: ArmorPiece; tier: ArmorTier; points: number; toughness: number; durability: number };
+  equipment?: ArmorPiece;
   food?: FoodDef;
   durability?: number; // vật phẩm có độ bền khác (cung)
   liquid?: BlockId; // xô đang chứa chất lỏng này
@@ -54,6 +58,7 @@ const CUBES: BlockId[] = [
   B.CARTOGRAPHY_TABLE, B.FLETCHING_TABLE, B.SMITHING_TABLE, B.LECTERN, B.STONECUTTER, B.GRINDSTONE, B.CAULDRON,
   // 8b2 (quặng / khối cỏ: chỉ có được bằng Cảm ứng tơ)
   B.LAPIS_BLOCK, B.ENCHANTING_TABLE, B.ORE_LAPIS, B.ORE_LAPIS_DEEP, B.ORE_COAL, B.ORE_IRON, B.ORE_GOLD, B.ORE_GOLD_DEEP, B.ORE_DIAMOND,
+  B.ORE_REDSTONE, B.ORE_REDSTONE_DEEP, B.SLIME_BLOCK, // 11p
   B.ORE_EMERALD, B.GRASS, B.ANVIL, B.CHIPPED_ANVIL, B.DAMAGED_ANVIL, // 8b3
   B.SOUL_SAND, B.GLOWSTONE, B.NETHER_QUARTZ_ORE, B.NETHER_GOLD_ORE, B.QUARTZ_BLOCK, B.NETHERRACK, // 10a (quặng: chỉ Cảm ứng tơ)
   // 10b (nylium: chỉ Cảm ứng tơ)
@@ -62,10 +67,13 @@ const CUBES: BlockId[] = [
   B.WARPED_WART_BLOCK, B.SHROOMLIGHT, B.BONE_BLOCK,
   B.NETHER_BRICKS, B.CRACKED_NETHER_BRICKS, B.CHISELED_NETHER_BRICKS, B.RED_NETHER_BRICKS, // 10c
   B.CRACKED_POLISHED_BLACKSTONE_BRICKS, B.CHISELED_POLISHED_BLACKSTONE, B.GILDED_BLACKSTONE, B.ANCIENT_DEBRIS, B.NETHERITE_BLOCK, B.LODESTONE, B.RESPAWN_ANCHOR, // 10d2
+  B.END_STONE, B.END_STONE_BRICKS, // 11b
+  B.COBBLED_DEEPSLATE, B.POLISHED_DEEPSLATE, B.DEEPSLATE_BRICKS, B.DEEPSLATE_TILES, B.CHISELED_DEEPSLATE,
+  B.CRACKED_DEEPSLATE_BRICKS, B.CRACKED_DEEPSLATE_TILES, B.PACKED_ICE, B.BLUE_ICE, B.REDSTONE_BLOCK, B.REDSTONE_LAMP,
 ];
 for (const id of CUBES) add({ key: BLOCKS[id]!.key, maxStack: STACK.DEFAULT, icon: { type: "cube", block: id }, places: id });
 for (const id of [B.TORCH, B.RAIL, B.LADDER, B.VINE, ...WOODS.map((w) => w.sapling), ...FLOWER_BLOCKS, B.CRIMSON_FUNGUS, B.WARPED_FUNGUS,
-  B.CRIMSON_ROOTS, B.WARPED_ROOTS, B.NETHER_SPROUTS, B.SOUL_TORCH] as BlockId[]) // (10b) nấm, rễ, mầm Vực Lửa, đuốc linh hồn
+  B.CRIMSON_ROOTS, B.WARPED_ROOTS, B.NETHER_SPROUTS, B.SOUL_TORCH, B.BROWN_MUSHROOM, B.RED_MUSHROOM, B.CHORUS_FLOWER, B.CHORUS_PLANT] as BlockId[]) // (11b) hoa chorus; cây chorus chỉ qua /give // (10b) nấm, rễ, mầm Vực Lửa, đuốc linh hồn; (11p) nấm
   add({ key: BLOCKS[id]!.key, maxStack: STACK.DEFAULT, icon: { type: "tex", name: BLOCKS[id]!.tex.side }, places: id });
 add({ key: "fence", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "fence" }, places: B.FENCE }); // icon riêng: 2 cột + 2 thanh
 add({ key: "door", maxStack: STACK.SINGLE, icon: { type: "icon", name: "door" }, places: B.DOOR });
@@ -92,6 +100,7 @@ for (const k of [
   "glowstone_dust", "quartz", "gold_nugget", // 10a
   "ghast_tear", "magma_cream", // 10b
   "nether_brick", "blaze_rod", "blaze_powder", // 10c
+  "popped_chorus_fruit", // 11b (quả chorus: đồ ăn — FOODS)
   ...COLORS.map((c) => `${c}_dye`), // thuốc nhuộm 16 màu (Giai đoạn 4d / 4f)
 ]) add({ key: k, maxStack: STACK.DEFAULT, icon: { type: "icon", name: k } });
 // (10c) cầu lửa nhỏ (châm lửa như bật lửa, mỗi lần mất 1), bóng tuyết (ném), giáp ngựa, sọ bộ xương héo (đặt trên sàn)
@@ -105,9 +114,13 @@ for (const k of ["glass_bottle", "spectral_arrow"]) add({ key: k, maxStack: STAC
 // (10d2) netherite, khuôn nâng cấp (bàn rèn), la bàn (đá nam châm: thêm trường lode), xích
 for (const k of ["netherite_scrap", "netherite_ingot", "netherite_upgrade_smithing_template"]) add({ key: k, maxStack: STACK.DEFAULT, icon: { type: "icon", name: k } });
 add({ key: "compass", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "compass_16" } });
+add({ key: "echo_shard", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "echo_shard" } });
+add({ key: "recovery_compass", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "recovery_compass_16" } });
+add({ key: "soul_lantern", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "soul_lantern" }, places: B.SOUL_LANTERN });
+add({ key: "skeleton_skull", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "skeleton_skull" }, places: B.SKELETON_SKULL });
+add({ key: "iron_trapdoor", maxStack: STACK.DEFAULT, icon: { type: "tex", name: "iron_trapdoor" }, places: B.IRON_TRAPDOOR });
 add({ key: "lodestone_compass", maxStack: STACK.SINGLE, icon: { type: "icon", name: "compass_16" } });
 add({ key: "chain", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "chain" }, places: B.CHAIN });
-add({ key: "fire_resistance_splash_potion", maxStack: STACK.SINGLE, icon: { type: "icon", name: "fire_resistance_splash_potion" }, use: "throw" });
 
 // --- Giai đoạn 4f: 16 màu (màu = dữ liệu phụ khi đặt) ---
 COLORS.forEach((c, i) => {
@@ -151,6 +164,10 @@ add({ key: "lily_pad", maxStack: STACK.DEFAULT, icon: { type: "tex", name: "lily
 add({ key: "bone_meal", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "bone_meal" }, use: "block" }); // 7a: bón cây
 add({ key: "egg", maxStack: STACK.EGG, icon: { type: "icon", name: "egg" }, use: "throw" }); // 7a: ném, 1/8 nở gà con
 add({ key: "ender_pearl", maxStack: STACK.EGG, icon: { type: "icon", name: "ender_pearl" }, use: "throw" }); // 7b: ném để dịch chuyển
+add({ key: "ender_eye", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "ender_eye" }, use: "throw" }); // (11a) ném: bay về pháo đài; đặt vào khung cổng End
+add({ key: "end_portal_frame", maxStack: STACK.DEFAULT, icon: { type: "cube", block: B.END_PORTAL_FRAME }, places: B.END_PORTAL_FRAME }); // (11a) chỉ có qua /give
+add({ key: "end_crystal", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "end_crystal" }, use: "block" }); // (11c1) đặt lên obsidian / đá nền
+add({ key: "dragon_egg", maxStack: STACK.DEFAULT, icon: { type: "tex", name: "dragon_egg" }, places: B.DRAGON_EGG }); // (11c1) trứng rồng
 add({ key: "bow", maxStack: STACK.SINGLE, icon: { type: "icon", name: "bow" }, durability: BOW_DURABILITY });
 add({ key: "totem_of_undying", maxStack: STACK.SINGLE, icon: { type: "icon", name: "totem_of_undying" } }); // 8c: vật tổ bất tử
 for (const k of ["crossbow", "crossbow_loaded"]) add({ key: k, maxStack: STACK.SINGLE, icon: { type: "icon", name: k }, durability: CROSSBOW.DURABILITY }); // 8b: nỏ
@@ -161,6 +178,29 @@ add({ key: SHIELD_KEY, maxStack: STACK.SINGLE, icon: { type: "icon", name: "shie
 // --- thức ăn ---
 for (const [k, f] of Object.entries(FOODS))
   add({ key: k, maxStack: f.single ? STACK.SINGLE : STACK.DEFAULT, icon: { type: "icon", name: k }, food: f, places: PLANTED[k] });
+// (11p) nguyên liệu thuốc: bụi đá đỏ (chỉ làm nguyên liệu — không có mạch điện), đường, mắt nhện lên men, lát dưa vàng
+for (const k of ["sugar", "fermented_spider_eye", "glistering_melon_slice"]) add({ key: k, maxStack: STACK.DEFAULT, icon: { type: "icon", name: k } });
+add({ key: "redstone", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "redstone" }, places: B.REDSTONE_WIRE });
+add({ key: "redstone_torch", maxStack: STACK.DEFAULT, icon: { type: "tex", name: "redstone_torch" }, places: B.REDSTONE_TORCH });
+add({ key: "repeater", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "repeater" }, places: B.REPEATER });
+add({ key: "comparator", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "comparator" }, places: B.COMPARATOR });
+for (const id of [B.PISTON, B.STICKY_PISTON, B.OBSERVER] as const)
+  add({ key: BLOCKS[id]!.key, maxStack: STACK.DEFAULT, icon: { type: "cube", block: id }, places: id });
+// (12d) phễu (icon jar item/hopper), máy phân phát / thả (khối có mặt trước), rương bẫy (rương + bit TRAPPED), móc bẫy dây (chỉ để chế
+// rương bẫy — đặt được ở 12e)
+add({ key: "hopper", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "hopper" }, places: B.HOPPER });
+for (const id of [B.DISPENSER, B.DROPPER] as const)
+  add({ key: BLOCKS[id]!.key, maxStack: STACK.DEFAULT, icon: { type: "cube", block: id }, places: id });
+add({ key: "trapped_chest", maxStack: STACK.DEFAULT, icon: { type: "cube", block: B.CHEST, tex: "trapped_chest_top|trapped_chest_side|trapped_chest_front" },
+  places: B.CHEST, meta: CHEST_TRAPPED });
+add({ key: "tripwire_hook", maxStack: STACK.DEFAULT, icon: { type: "icon", name: "tripwire_hook" } });
+for (const id of [B.GOLD_PRESSURE_PLATE, B.IRON_PRESSURE_PLATE, B.OAK_TRAPDOOR, B.OAK_FENCE_GATE] as const)
+  add({ key: BLOCKS[id]!.key, maxStack: STACK.DEFAULT, icon: { type: "shape", block: id }, places: id });
+// (11p) thuốc: uống (như đồ ăn, trả chai) + ném; thuốc đọng thêm ở 11e
+for (const p of POTIONS) {
+  add({ key: potionItemKey(p.id, "drink"), maxStack: STACK.SINGLE, icon: { type: "icon", name: potionIcon(p, "drink") }, food: potionFood(p) });
+  add({ key: potionItemKey(p.id, "splash"), maxStack: STACK.SINGLE, icon: { type: "icon", name: potionIcon(p, "splash") }, use: "throw" });
+}
 
 // --- công cụ: 5 loại x 5 cấp ---
 export const TOOL_KINDS = ["pickaxe", "axe", "shovel", "sword", "hoe"] as const;
@@ -186,6 +226,13 @@ for (const tier of ARMOR_TIER_LIST)
 
 // (10d2) đồ netherite, phế tích cổ: không cháy trong lửa / dung nham
 for (const d of ITEMS.values()) if (d.key.startsWith("netherite_") || d.key === "ancient_debris") d.fireproof = true;
+
+addCityItems(add);
+for (const id of [B.SCULK, B.SCULK_VEIN, B.SCULK_SENSOR, B.SCULK_SHRIEKER, B.SCULK_CATALYST, B.REINFORCED_DEEPSLATE,
+  B.ORE_COAL_DEEP, B.ORE_IRON_DEEP, B.ORE_DIAMOND_DEEP, B.ORE_EMERALD_DEEP] as const) {
+  const b = BLOCKS[id]!;
+  add({ key: b.key, maxStack: STACK.DEFAULT, icon: id === B.SCULK_VEIN ? { type: "tex", name: b.tex.side } : { type: "cube", block: id }, places: id });
+}
 
 export function itemDef(key: string): ItemDef | undefined {
   return ITEMS.get(key);

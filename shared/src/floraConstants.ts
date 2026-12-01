@@ -1,7 +1,9 @@
 // Loài cây, hoa, xương rồng (DESIGN.md 2.13, Giai đoạn 4d). Mọi con số sinh thế giới / lớn lên ở đây.
 
 /** Phiên bản bộ sinh thế giới: tăng khi đổi cách sinh (5b ghi vào file lưu). */
-export const WORLDGEN_VERSION = 12; // 1: tới 4c; 2: 4d (loài cây, hoa, xương rồng); 3: 7b (đá nhiễm, lồng sinh quái); 4: 7b (loài lồng, hầm quái); 5: 7b (nhà phù thủy); 6: 7b (đầm lầy); 7: 7e (công trình); 8: 8a (làng); 9: 8b (tiền đồn kẻ cướp); 10: 8b2 (mía, lưu ly); 11: 8c (rừng sồi tối, dinh thự rừng); 12: 10b (4 biome Vực Lửa)
+export const WORLDGEN_VERSION = 16; // Thành phố cổ (8h4)
+export const NETHER_WORLDGEN_VERSION = 14;
+export const END_WORLDGEN_VERSION = 14 + 0x400; // 0x400: Thành phố End ghép theo EndCityPieces (2026-11-27)
 
 /** Chiều cao thân (số khúc gỗ) theo loài; sồi giữ như WORLD.TREE_TRUNK_MIN/MAX. */
 export const TREE_SPECIES = {

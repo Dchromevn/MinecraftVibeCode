@@ -64,7 +64,7 @@ export function desertPyramidTemplate(): StructTemplate {
   box(9, 1, 9, 11, 1, 11, B.TNT);
   const loot: [number, number, number, string][] = [];
   for (const [x, z, face] of [[10, 7, 0], [10, 13, 2], [7, 10, 3], [13, 10, 1]] as const) {
-    set(x, R, z, B.CHEST | (face << 8)); // mặt rương quay vào giữa phòng
+    set(x, R, z, B.CHEST | (face << 16)); // mặt rương quay vào giữa phòng
     set(x, R + 1, z, 0);
     loot.push([x, R, z, "desert_pyramid"]);
   }

@@ -150,7 +150,7 @@ export class MineshaftPlanner {
   constructor(private readonly gen: ChunkGenerator) {}
 
   /** Đặt các block hầm mỏ thuộc chunk (cx, cz) vào data / meta. */
-  apply(data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+  apply(data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
     const R = M.REGION, reach = M.MAX_RADIUS + 8;
     const key = chunkKey(cx, cz);
     for (let rz = Math.floor((cz * 16 - reach) / R); rz <= Math.floor((cz * 16 + 16 + reach) / R); rz++)

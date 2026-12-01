@@ -1,13 +1,13 @@
 // Tạo DIA-DIEM.md: tọa độ các địa điểm trong thế giới đang chơi (tính lại từ seed bằng đúng bộ sinh của game — không đọc / ghi
 // server/data ngoài world.json để lấy seed và điểm hồi sinh): làng, tiền đồn kẻ cướp, nhà phù thủy, kim tự tháp, lều tuyết, trại bỏ hoang,
-// cổng đổ nát, tàu đắm, tàn tích đại dương, dinh thự rừng; pháo đài Vực Lửa, (10d2) tàn tích pháo đài lợn (tọa độ Vực Lửa + thế giới chính × 8).
+// cổng đổ nát, tàu đắm, tàn tích đại dương, dinh thự rừng; (11a) 10 pháo đài (stronghold) gần nhất; pháo đài Vực Lửa, (10d2) tàn tích pháo đài lợn (tọa độ Vực Lửa + thế giới chính × 8).
 //   npm run list-places                 (thế giới trong server/config.json, bán kính 3000 block quanh điểm hồi sinh)
 //   npm run list-places -- 5000         (bán kính khác)
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   BastionLocator, FORTRESS, FortressLocator, NetherBiomes, TerrainSampler, hutsIn, netherSeed, outpostsIn, seedFromString, setStructureData, structuresIn,
-  uniquePlacements, villagesIn, type StructureData,
+  EndCities, EndTerrain, ancientCitiesOf, gatewayRing, locateDeepDark, naturalGateway, uniquePlacements, villagesIn, type StructureData, strongholdsOf, STRONGHOLD,
 } from "../shared/src/index.js";
 
 const root = process.cwd(), R = Math.max(500, Number(process.argv[2]) || 3000);
@@ -67,6 +67,14 @@ const bastions = bloc.near(NX - NR, NZ - NR, NX + NR, NZ + NR).map((b): Row => {
   return { x: b.x, y: 33, z: b.z, note: `${kind}; cách ${Math.round(Math.hypot(b.x - NX, b.z - NZ))} block; ${b.chests.length} rương, ${b.mobs.length} sinh vật canh` };
 }).sort((a, b) => Math.hypot(a.x - NX, a.z - NZ) - Math.hypot(b.x - NX, b.z - NZ));
 
+// (11a) pháo đài (stronghold): 10 cái gần điểm hồi sinh nhất (cả thế giới 128 cái trên 8 vòng quanh gốc)
+const shl = strongholdsOf(s), holds = Array.from({ length: STRONGHOLD.COUNT }, (_, i) => ({ i, c: shl.chunkOf(i) }))
+  .sort((a, b) => Math.hypot(a.c.cx * 16 - SX, a.c.cz * 16 - SZ) - Math.hypot(b.c.cx * 16 - SX, b.c.cz * 16 - SZ)).slice(0, 10)
+  .map(({ i, c }): Row => {
+    const h = shl.at(i)!, [px, py, pz] = h.portal;
+    return { x: c.cx * 16, y: h.pieces[0]!.box.y1, z: c.cz * 16, note: `phòng cổng End: lòng cổng ở (${px}, ${py}, ${pz}); ${h.pieces.length} mảnh, ${h.chests.length} rương` };
+  });
+
 const fmt = (r: Row): string => `| ${r.x} | ${r.y} | ${r.z} | ${dist(r)} | ${dir(r)} | ${r.note ?? ""} |`;
 let md = `# DIA-DIEM.md — Tọa độ các địa điểm\n\nTạo tự động bằng \`npm run list-places\` (đừng sửa tay; chạy lại khi đổi thế giới / seed). Tính từ seed ` +
   `\`${seedText}\` bằng đúng bộ sinh thế giới của game. Khoảng cách và hướng tính từ điểm hồi sinh **(${SX}, ${Math.floor(spawn.y)}, ${SZ})**; ` +
@@ -78,6 +86,9 @@ for (const [title, rows] of sections) {
   md += `\n## ${title} (${rows.length})\n\n`;
   md += rows.length ? `| x | y | z | Cách (block) | Hướng | Ghi chú |\n|---|---|---|---|---|---|\n${rows.map(fmt).join("\n")}\n` : "Không có trong vùng này.\n";
 }
+md += `\n## Pháo đài — cổng End (${holds.length} cái gần nhất)\n\nx, z = góc chunk chứa cầu thang khởi đầu (mắt ender bay về đây; ` +
+  "`/locate stronghold`), y = đỉnh cầu thang (dưới đất). Ghi chú: ô giữa lòng cổng 3 × 3 trong phòng cổng.\n\n" +
+  `| x | y | z | Cách (block) | Hướng | Ghi chú |\n|---|---|---|---|---|---|\n${holds.map(fmt).join("\n")}\n`;
 forts.sort((a, b) => Math.hypot(a.x - NX, a.z - NZ) - Math.hypot(b.x - NX, b.z - NZ));
 md += `\n## Pháo đài Vực Lửa (${forts.length})\n\nTọa độ trong Vực Lửa (đi qua cổng: tọa độ thế giới chính ÷ 8). Cột "thế giới chính" = × 8 — xây cổng ở đó ` +
   `rồi đi qua thì ra gần pháo đài. Trong game: \`/locate fortress\`. Pháo đài nằm trong ô lưới ${FORTRESS.SPACING} × ${FORTRESS.SPACING} chunk ` +
@@ -88,6 +99,28 @@ md += `\n## Tàn tích pháo đài lợn (${bastions.length})\n\nTọa độ V�
   "Cùng lưới ô với pháo đài (3/5 số ô, không ở đồng bằng bazan).\n\n" +
   "| x (Vực Lửa) | y | z (Vực Lửa) | x thế giới chính | z thế giới chính | Ghi chú |\n|---|---|---|---|---|---|\n" +
   bastions.map((r) => `| ${r.x} | ${r.y} | ${r.z} | ${r.x * 8} | ${r.z * 8} | ${r.note} |`).join("\n") + "\n";
+md += "\n## Cổng dịch chuyển ở Cõi Hư Không\n\nMỗi lần hạ rồng mở thêm một cổng theo thứ tự dưới đây. Cổng đôi được tạo khi đi qua lần đầu.\n\n| Lần hạ rồng | X | Y | Z |\n|---|---|---|---|\n";
+gatewayRing(seed).forEach((p, i) => { md += `| ${i + 1} | ${p.x} | ${p.y} | ${p.z} |\n`; });
+md += `\n### Cổng về tự nhiên trong ±${R} block quanh tâm Cõi Hư Không\n\n`;
+const end = new EndTerrain(seed), returns: string[] = [];
+for (let cx = (-R >> 4); cx <= (R >> 4); cx++) for (let cz = (-R >> 4); cz <= (R >> 4); cz++) {
+  const p = naturalGateway(end, cx, cz);
+  if (p && Math.abs(p.x) <= R && Math.abs(p.z) <= R) returns.push(`| ${p.x} | ${p.y} | ${p.z} |`);
+}
+md += returns.length ? "| X | Y | Z |\n|---|---|---|\n" + returns.join("\n") + "\n" : "Không có trong vùng này.\n";
+const cities = new EndCities(end).near(-R, -R, R, R).filter(p => Math.abs(p.x) <= R && Math.abs(p.z) <= R);
+cities.sort((a, b) => Math.hypot(a.entry[0], a.entry[2]) - Math.hypot(b.entry[0], b.entry[2]));
+md += `\n## Thành phố End trong ±${R} block quanh tâm Cõi Hư Không\n\nDùng \`/locate end_city\` trong Cõi Hư Không. Bản đồ \`M\` đánh dấu thành phố, tàu và cổng dịch chuyển.\n\n| X | Y | Z | Boong tàu (X, Y, Z) |\n|---|---|---|---|\n`;
+for (const city of cities) md += `| ${city.entry.join(" | ")} | ${city.shipEntry?.join(", ") ?? (city.hasShip ? "Có" : "—")} |\n`;
+const dark = locateDeepDark(s, SX, SZ, R);
+md += "\n## Vùng Tối Sâu\n\nDùng `/locate deep_dark` để tìm nền hang gần chỗ đang đứng.\n\n" +
+  (dark ? `Gần điểm hồi sinh: **(${dark.x}, ${dark.y}, ${dark.z})**, cách ${dist(dark)} block.\n` : `Không tìm thấy trong bán kính ${R} block.\n`);
+const ancient = ancientCitiesOf(s).near(SX - R, SZ - R, SX + R, SZ + R).map(p => p.entry).filter(p => dist(p) <= R).sort((a, b) => dist(a) - dist(b));
+const nearestCity = ancient[0] ?? ancientCitiesOf(s).nearest(SX, SZ);
+md += "\n## Thành phố cổ\n\nDùng `/locate ancient_city`. Bản đồ `M` đánh dấu điểm đứng dưới đất.\n\n";
+if (ancient.length) md += "| X | Y | Z | Khoảng cách |\n|---|---|---|---|\n" + ancient.map(p => `| ${p.x} | ${p.y} | ${p.z} | ${dist(p)} |`).join("\n") + "\n";
+else if (nearestCity) md += `Thành phố gần nhất ở **(${nearestCity.x}, ${nearestCity.y}, ${nearestCity.z})**, cách ${dist(nearestCity)} block.\n`;
+else md += "Chưa tìm thấy thành phố trong phạm vi dò.\n";
 writeFileSync(join(root, "docs", "DIA-DIEM.md"), md);
-console.log(`[list-places] seed "${seedText}", bán kính ${R}: ${sections.map(([t, r]) => `${t.split(" (")[0]} ${r.length}`).join(", ")}, pháo đài ${forts.length}, tàn tích ${bastions.length} ` +
+console.log(`[list-places] seed "${seedText}", bán kính ${R}: ${sections.map(([t, r]) => `${t.split(" (")[0]} ${r.length}`).join(", ")}, pháo đài End ${holds.length}, pháo đài Vực Lửa ${forts.length}, tàn tích ${bastions.length} ` +
   `(${Math.round(performance.now() - t0)} ms) → docs/DIA-DIEM.md`);

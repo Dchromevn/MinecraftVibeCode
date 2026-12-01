@@ -1,19 +1,22 @@
-// Cung tên phía server (Giai đoạn 6b): server đo thời gian kéo cung, tạo mũi tên, mô phỏng từng tick (stepArrow dùng
-// chung với client), xét trúng người chơi trên đoạn bay giữa hai tick (hộp nới 0.3), cắm vào block thì nằm lại 60
-// giây và nhặt lại được, gửi mũi tên cho người chơi ở gần (đang bay: mỗi tick; đã cắm: một lần).
-// 7a: tên trúng cả sinh vật; bộ xương bắn tên (không nhặt lại được); trứng ném (vỡ khi chạm, có thể nở gà con).
-// 7b: tên bộ xương băng gây chậm; ngọc hư không, bình của phù thủy (vỡ khi chạm: onLand); kẻ hư không né tên (dịch chuyển).
+// Server dùng stepArrow chung với client. Mỗi tick xét vật cản, người và sinh vật theo thứ tự trúng trên đoạn bay.
 import {
-  ANIMALS, ARCHERY, BLAZE, CROSSBOW, GHAST, PILLAGER, SNOWBALL, SPECTRAL, firstArrow, crossbowCharge, applyEffect, ARROW_KEY, BOW_KEY, COMBAT, ARROW_TICK, arrowDamage, bowPower, hasArrow, mobBox, playerHitBox, randInt, rayBox, stack,
-  stepArrow, takeArrow, type ArrowState, type EffectKey, type NetArrow, type Rng,
+  ANIMALS, ARCHERY, BLAZE, CROSSBOW, GHAST, PILLAGER, SNOWBALL, SPECTRAL, firstArrow, crossbowCharge, applyEffect, ARROW_KEY, BOW_KEY, COMBAT, ARROW_TICK, arrowDamage, bowPower, hasArrow, playerHitBox, randInt, rayBox, stack,
+  stepArrow, takeArrow, type ArrowState, type EffectKey, type Rng,
+ B, SHELL, WINGS, parsePotionItem, ENDER_EYE, eyeLaunch, eyeStep, type EyeFlight, DRAGON, DRAGON_EXTRA, mobRay,
 } from "../../shared/src/index.js";
+import { syncProjectiles } from "./sync.js";
+import { breakShellBolt, stepRocket } from "./endProjectiles.js";
 import type { Combat } from "./combat.js";
 import type { Mob } from "./mobs/mob.js";
 import type { Mobs } from "./mobs/mobs.js";
 import type { ServerPlayer } from "./player.js";
 import type { ServerWorld } from "./serverWorld.js";
 
-interface Arrow extends ArrowState {
+export interface Arrow extends ArrowState {
+  stuckButton?: readonly [number, number, number];
+  targetId?: number;
+  origin?: { x: number; y: number; z: number };
+  rocketLife?: number;
   id: number;
   owner: number;
   shooter: string;
@@ -27,20 +30,21 @@ interface Arrow extends ArrowState {
   potion?: string; // (7b) loại bình của phù thủy
   ench?: { mult: number; punch: number; flame: boolean; pierce: number; hit?: number[] }; // (8b2) phù phép cung / nỏ
   spectral?: boolean; // (10d1) mũi tên quang phổ: trúng thì Phát sáng 10 giây
+  eye?: EyeFlight; // (11a) mắt ender: bay về pháo đài, xuyên block
 }
 
 /** Đạn: tên; trứng, ngọc hư không, bình (vỡ khi chạm — xử lý ở onLand). */
 export type Projectile = "arrow" | "egg" | "pearl" | "potion" | "fireball" // (10b) cầu lửa ma bay
-  | "small_fireball" | "snowball"; // (10c) cầu lửa nhỏ của quỷ lửa, bóng tuyết
-const KIND_FLAG: Record<Projectile, number> = { arrow: 0, egg: 4, pearl: 8, potion: 16, fireball: 32, small_fireball: 64, snowball: 128 };
+  | "small_fireball" | "snowball" // (10c) cầu lửa nhỏ của quỷ lửa, bóng tuyết
+  | "eye" | "dragon_fireball" | "shell_bolt" | "rocket"; // (11a) mắt ender; (11c1) cầu lửa rồng
 const THROW_SPEED: Record<Projectile, number> = {
-  arrow: 0, egg: ANIMALS.EGG_SPEED, pearl: ANIMALS.EGG_SPEED, potion: 10, fireball: GHAST.FIREBALL_SPEED, small_fireball: BLAZE.FIREBALL_SPEED, snowball: SNOWBALL.SPEED,
+  arrow: 0, egg: ANIMALS.EGG_SPEED, pearl: ANIMALS.EGG_SPEED, potion: 10, fireball: GHAST.FIREBALL_SPEED, small_fireball: BLAZE.FIREBALL_SPEED, snowball: SNOWBALL.SPEED, eye: 0,
+  dragon_fireball: DRAGON.FIREBALL_SPEED, shell_bolt: SHELL.SPEED, rocket: WINGS.BOOST,
 };
-const LIFE_S: Partial<Record<Projectile, number>> = { fireball: GHAST.FIREBALL_LIFE_S, small_fireball: BLAZE.FIREBALL_LIFE_S };
+const LIFE_S: Partial<Record<Projectile, number>> = { fireball: GHAST.FIREBALL_LIFE_S, small_fireball: BLAZE.FIREBALL_LIFE_S, dragon_fireball: DRAGON.FIREBALL_LIFE_S };
 
 /** Đạn ném vỡ / chạm ở (x, y, z) (trúng người / sinh vật nếu có). */
 export type LandHandler = (a: Arrow, x: number, y: number, z: number, p: ServerPlayer | null, m: Mob | null) => void;
-export type { Arrow };
 
 const SKELETON_ARROW_SPEED = 32; // block/giây (1.6 block/tick như Minecraft)
 const SKELETON_INACCURACY = 6; // mức Thường
@@ -55,6 +59,12 @@ export class Archery {
   /** (7a) sinh vật để xét trúng; đạn ném vỡ (Game gắn). */
   mobs: Mobs | null = null;
   onLand: LandHandler = () => undefined;
+  onLaunch: (a: Omit<Arrow, "id" | "age" | "stuck">) => void = () => undefined;
+  onImpact: (a: Arrow, at: { x: number; y: number; z: number }) => void = () => undefined;
+  steerShell?: (a: Arrow, p: ServerPlayer) => void;
+  onGateway?: (p: ServerPlayer, hit: { x: number; y: number; z: number }) => void;
+  /** (11a) Pháo đài gần nhất cho mắt ender (chỉ thế giới chính; null = mắt không bay). */
+  eyeTarget: ((x: number, z: number) => { x: number; z: number } | null) | null = null;
 
   constructor(
     private readonly w: ServerWorld, private readonly online: () => ServerPlayer[], private readonly combat: Combat,
@@ -107,20 +117,24 @@ export class Archery {
     if (p.dead) return;
     const eye = p.eye(), d = p.lookDir(), dir = [d.x, d.y, d.z];
     for (const a of this.list) {
-      if (a.kind !== "fireball" || a.stuck || Math.hypot(a.x - eye[0], a.y - eye[1], a.z - eye[2]) > GHAST.DEFLECT_RANGE + 1) continue;
+      if ((a.kind !== "fireball" && a.kind !== "shell_bolt") || a.stuck || Math.hypot(a.x - eye[0], a.y - eye[1], a.z - eye[2]) > GHAST.DEFLECT_RANGE + 1) continue;
       const t = rayBox(eye, dir, [a.x - 0.75, a.y - 0.75, a.z - 0.75, a.x + 0.75, a.y + 0.75, a.z + 0.75]);
       if (t === null || t > GHAST.DEFLECT_RANGE) continue;
+      if (a.kind === "shell_bolt") { a.age = SHELL.LIFE + 1; this.onLand(a, a.x, a.y, a.z, null, null); return; }
       Object.assign(a, { vx: d.x * GHAST.FIREBALL_SPEED, vy: d.y * GHAST.FIREBALL_SPEED, vz: d.z * GHAST.FIREBALL_SPEED, owner: p.id, mobOwner: 0,
-        shooter: p.name, age: 0 });
+        shooter: p.name, age: 0, origin: { x: a.x, y: a.y, z: a.z } });
       return;
     }
   }
 
   /** (7a) Người chơi ném trứng / (7b) ngọc hư không đang cầm (ngọc: chờ 1 giây giữa hai lần ném). */
   throwHeld(p: ServerPlayer): void {
-    const item = p.inv.held?.item, kind: Projectile | null = item === "egg" ? "egg" : item === "ender_pearl" ? "pearl" : item === "snowball" ? "snowball"
-      : item === "fire_resistance_splash_potion" ? "potion" : null; // (10d1) thuốc kháng lửa ném
+    const item = p.inv.held?.item, pot = item ? parsePotionItem(item) : null;
+    const kind: Projectile | null = item === "egg" ? "egg" : item === "ender_pearl" ? "pearl" : item === "snowball" ? "snowball"
+      : pot?.form === "splash" ? "potion" : item === "ender_eye" ? "eye" : null; // (11p) mọi thuốc ném; (11a) mắt ender
     if (p.dead || !kind) return;
+    const to = kind === "eye" ? this.eyeTarget?.(p.x, p.z) : null;
+    if (kind === "eye" && !to) return; // không có pháo đài (Vực Lửa): không ném
     if (kind === "pearl") {
       if (this.clock() < p.pearlReadyAt) return;
       p.pearlReadyAt = this.clock() + 1000;
@@ -129,11 +143,12 @@ export class Archery {
     p.invDirty = true;
     const [x, y, z] = p.eye(), d = p.lookDir(), v = THROW_SPEED[kind];
     this.add({ x, y, z, vx: d.x * v, vy: d.y * v, vz: d.z * v, owner: p.id, shooter: p.name, crit: false, mobOwner: 0, dmg: 0, pickup: false, kind,
-      ...(kind === "potion" ? { potion: "fire_resistance" } : {}) });
+      ...(pot ? { potion: pot.def.id } : {}), ...(to ? { y: p.y + 1, noGravity: true, eye: eyeLaunch(p.x, p.y + 1, p.z, to.x, to.z, this.rng() < ENDER_EYE.SURVIVE) } : {}) });
   }
 
-  private add(a: Omit<Arrow, "id" | "age" | "stuck">): void {
-    this.list.push({ ...a, id: this.nextId++, age: 0, stuck: false });
+  add(a: Omit<Arrow, "id" | "age" | "stuck">): void {
+    this.list.push({ ...a, origin: { x: a.x, y: a.y, z: a.z }, id: this.nextId++, age: 0, stuck: false });
+    if (a.kind !== "shell_bolt" && a.kind !== "dragon_fireball") this.onLaunch(a);
     if (this.list.length > ARCHERY.MAX_ARROWS) this.list.shift();
   }
 
@@ -193,7 +208,25 @@ export class Archery {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const a = this.list[i]!;
       a.age += ARROW_TICK;
+      if (a.kind === "rocket") { if (!stepRocket(a, all)) this.list.splice(i, 1); continue; }
+      if (a.kind === "shell_bolt") {
+        const target = all.find(p => p.id === a.targetId && !p.dead);
+        if (!target || a.age > SHELL.LIFE) { this.list.splice(i, 1); continue; }
+        this.steerShell?.(a, target);
+      }
+      if (a.eye) { // (11a) mắt ender: bay theo công thức riêng, hết giờ thì rơi / vỡ (onLand)
+        const done = eyeStep(a, a.eye);
+        Object.assign(a, { vx: a.eye.vx / ARROW_TICK, vy: a.eye.vy / ARROW_TICK, vz: a.eye.vz / ARROW_TICK });
+        if (done) (this.onLand(a, a.x, a.y, a.z, null, null), this.list.splice(i, 1));
+        continue;
+      }
       if (a.stuck) {
+        if (a.stuckButton && (cell(...a.stuckButton) & 0xffff) !== B.OAK_BUTTON) {
+          a.stuckButton = undefined;
+          a.stuck = false;
+          a.vx = a.vz = 0;
+          a.vy = -ARCHERY.GRAVITY * ARROW_TICK;
+        }
         if (a.age > ARCHERY.STUCK_DESPAWN_S || a.kind !== "arrow") {
           if (a.kind !== "arrow") this.onLand(a, a.x, a.y, a.z, null, null); // trứng / ngọc / bình vỡ khi chạm block
           this.list.splice(i, 1);
@@ -208,18 +241,27 @@ export class Archery {
         continue;
       }
       const speed = Math.hypot(a.vx, a.vy, a.vz), vx = a.vx, vz = a.vz;
-      const seg = stepArrow(a, cell);
+      const pearl = a.kind === "pearl" && this.onGateway;
+      const seg = stepArrow(a, pearl ? (x, y, z) => { const c = cell(x, y, z); return c === B.END_GATEWAY ? B.STONE : c; } : cell, a.kind === "arrow");
       // người chơi trên đoạn vừa bay (trước chỗ cắm vào block nếu có)
-      let best: { p: ServerPlayer | null; m: Mob | null; t: number } | null = null;
+      let best: { p: ServerPlayer | null; m: Mob | null; t: number; head?: boolean } | null = null;
       for (const o of all) {
         if (o.dead || o.flying || (o.id === a.owner && !a.mobOwner && a.age < ARCHERY.OWNER_IMMUNE_S)) continue;
-        const t = rayBox(seg.from, seg.dir, playerHitBox(o.x, o.y, o.z, o.sneaking, ARCHERY.HIT_PAD));
+        const t = rayBox(seg.from, seg.dir, playerHitBox(o.x, o.y, o.z, o.sneaking, ARCHERY.HIT_PAD, o.state.gliding));
         if (t !== null && t <= seg.len && (!best || t < best.t)) best = { p: o, m: null, t };
       }
       for (const m of this.mobs?.list ?? []) {
-        if (m.dead || m.id === a.mobOwner || a.ench?.hit?.includes(m.id) || Math.abs(m.x - a.x) > 8 || Math.abs(m.z - a.z) > 8) continue;
-        const t = rayBox(seg.from, seg.dir, mobBox(m.def, m.x, m.y, m.z, m.scale, ARCHERY.HIT_PAD));
-        if (t !== null && t <= seg.len && (!best || t < best.t)) best = { p: null, m, t };
+        if (m.dead || m.id === a.mobOwner || a.ench?.hit?.includes(m.id) || Math.abs(m.x - a.x) > 8 + m.width / 2 || Math.abs(m.z - a.z) > 8 + m.width / 2) continue;
+        const r = mobRay(m.def, m.x, m.y, m.z, m.scale, m.yaw, m.spec & DRAGON_EXTRA.SITTING ? -1 : 0, ARCHERY.HIT_PAD, seg.from, seg.dir, m.extra());
+        if (r && r.t <= seg.len && (!best || r.t < best.t)) best = { p: null, m, t: r.t, head: r.head };
+      }
+      const shellBolt = a.kind === "arrow" && breakShellBolt(this.list, seg, best?.t ?? seg.len);
+      if (shellBolt) { this.onLand(shellBolt, shellBolt.x, shellBolt.y, shellBolt.z, null, null); this.list.splice(i, 1); continue; }
+      if (a.kind === "arrow" && best?.m && ((best.m.def.key === "ender_dragon" && (best.m.spec & DRAGON_EXTRA.SITTING)) ||
+        (best.m.def.key === "shulker" && !best.m.spec))) { // (11c1) rồng đang đậu: tên bật ra
+        Object.assign(a, { vx: -vx * 0.1, vy: -a.vy * 0.1, vz: -vz * 0.1 });
+        if (best.m.def.key === "ender_dragon") a.ench = { ...(a.ench ?? { mult: 1, punch: 0, pierce: 0 }), flame: true };
+        continue;
       }
       if (best?.m?.def.key === "enderman" && a.kind !== "potion") {
         this.mobs!.teleport(best.m); // kẻ hư không né đạn: dịch chuyển đi, đạn bay tiếp
@@ -227,11 +269,12 @@ export class Archery {
       }
       if (best) {
         const hx = seg.from[0]! + seg.dir[0]! * best.t, hz = seg.from[2]! + seg.dir[2]! * best.t;
+        if (a.kind !== "shell_bolt" && a.kind !== "dragon_fireball") this.onImpact(a, { x: hx, y: seg.from[1]! + seg.dir[1]! * best.t, z: hz });
         const owner = all.find((o) => o.id === a.owner) ?? null, dmg = (a.dmg || arrowDamage(speed, a.crit)) * (a.ench?.mult ?? 1);
         if (a.kind !== "arrow") this.onLand(a, hx, seg.from[1]! + seg.dir[1]! * best.t, hz, best.p, best.m);
         else if (best.m) {
-          this.mobs!.hurt(best.m, dmg, "arrow", { by: owner, from: { x: hx - vx, z: hz - vz }, kb: 1 + (a.ench?.punch ?? 0), crit: a.crit });
-          if (a.ench?.flame) best.m.burnS = Math.max(best.m.burnS, 5); // Lửa: cháy 5 giây
+          this.mobs!.hurt(best.m, dmg, "arrow", { by: owner, from: { x: hx - vx, z: hz - vz }, kb: 1 + (a.ench?.punch ?? 0), crit: a.crit, head: best.head });
+          if (a.ench?.flame && !best.m.warden) best.m.burnS = Math.max(best.m.burnS, 5); // Lửa: cháy 5 giây
           if (a.spectral) best.m.glowS = Math.max(best.m.glowS, SPECTRAL.GLOW_S); // (10d1) Phát sáng
           if (a.ench && a.ench.pierce > (a.ench.hit?.length ?? 0)) { // Xuyên: bay tiếp qua sinh vật
             (a.ench.hit ??= []).push(best.m.id);
@@ -250,27 +293,21 @@ export class Archery {
           if (a.spectral) (applyEffect(best.p!.state, "glowing", SPECTRAL.GLOW_S), (best.p!.stateDirty = true)); // (10d1)
         }
         this.list.splice(i, 1);
+      } else if (pearl && seg.hit && cell(seg.hit.x, seg.hit.y, seg.hit.z) === B.END_GATEWAY) {
+        const owner = all.find(o => o.id === a.owner);
+        if (owner) pearl(owner, seg.hit);
+        this.list.splice(i, 1);
       } else if (a.y < -10 || a.age > (LIFE_S[a.kind] ?? ARCHERY.FLY_DESPAWN_S)) this.list.splice(i, 1);
+      if (!best && seg.hit && a.kind !== "shell_bolt" && a.kind !== "dragon_fireball") {
+        const { x, y, z } = seg.hit;
+        if (a.kind === "arrow" && (cell(x, y, z) & 0xffff) === B.OAK_BUTTON) a.stuckButton = [x, y, z];
+        this.onImpact(a, a);
+      }
     }
   }
 
   /** Gửi mũi tên trong tầm nhìn cho p: đang bay thì mỗi tick, đã cắm thì một lần; mất thì báo. */
   sync(p: ServerPlayer): void {
-    const up: NetArrow[] = [], seen = new Set<number>();
-    for (const a of this.list) {
-      if (Math.hypot(a.x - p.x, a.z - p.z) > ARCHERY.VIEW) continue;
-      seen.add(a.id);
-      const sig = a.stuck ? "s" : "f";
-      if (a.stuck && p.knownArrows.get(a.id) === sig) continue;
-      p.knownArrows.set(a.id, sig);
-      up.push([a.id, a.x, a.y, a.z, a.vx, a.vy, a.vz, (a.stuck ? 1 : 0) | (a.crit ? 2 : 0) | KIND_FLAG[a.kind]]);
-    }
-    const gone: number[] = [];
-    for (const id of p.knownArrows.keys())
-      if (!seen.has(id)) {
-        gone.push(id);
-        p.knownArrows.delete(id);
-      }
-    if (up.length || gone.length) p.send({ t: "arrows", up, gone });
+    syncProjectiles(this.list, p);
   }
 }

@@ -6,6 +6,7 @@ import type { MeshArrays } from "../mesh/geomBuilder.js";
 import { SECTIONS, type SectionMesh } from "../mesh/mesher.js";
 import { applyChunkShader, type ChunkUniforms } from "./chunkShader.js";
 import { SectionCuller, sectionKey } from "./sectionCuller.js";
+import { PistonMask } from "./pistonMask.js";
 
 /** Thông số hiển thị nước (chỉ là hình ảnh, không ảnh hưởng lối chơi). */
 const WATER = { OPACITY: 0.8, DRIFT_U: 0.04, DRIFT_V: 0.025 } as const;
@@ -17,7 +18,7 @@ interface SectionEntry {
   conn: Uint8Array;
 }
 
-function toGeometry(m: MeshArrays): THREE.BufferGeometry {
+export function toGeometry(m: MeshArrays): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
   g.setAttribute("color", new THREE.BufferAttribute(m.colors, 3));
@@ -36,7 +37,8 @@ export class ChunkMeshes {
   /** Kính màu, tấm kính màu (Giai đoạn 4f): atlas thường, bán trong suốt có pha trộn. */
   private readonly glassMat: THREE.MeshBasicMaterial;
   private readonly culler = new SectionCuller();
-  readonly uniforms: ChunkUniforms = { uTime: { value: 0 }, uDaylight: { value: 1 }, uMinLight: { value: 0 } };
+  readonly pistonMask = new PistonMask();
+  readonly uniforms: ChunkUniforms = { uTime: { value: 0 }, uDaylight: { value: 1 }, uMinLight: { value: 0 }, uSkyTint: { value: new THREE.Color(1, 1, 1) }, pistonMask: this.pistonMask };
   culling = true;
   drawnSections = 0;
 

@@ -8,6 +8,14 @@ import { netherBlocks } from "./blockTable10.js";
 import { netherBiomeBlocks, netherWoodShapes } from "./blockTable10b.js";
 import { fortressBlocks, fortressShapes } from "./blockTable10c.js";
 import { bastionBlocks } from "./blockTable10d.js";
+import { potionBlocks } from "./blockTable11p.js";
+import { cityBlocks } from "./blockTable11d.js";
+import { ancientCityBlocks, deepDarkBlocks } from "./blockTable8h.js";
+import { redstoneBlocks } from "./blockTable12a.js";
+import { diodeBlocks } from "./blockTable12b.js";
+import { pistonBlocks } from "./blockTable12c.js";
+import { machineBlocks } from "./blockTable12d.js";
+import { strongholdBlocks } from "./blockTable11a.js"; import { endBlocks } from "./blockTable11b.js";
 
 const same = (t: string): BlockTextures => ({ top: t, bottom: t, side: t }), drop = (item: string, chance = 1): BlockDrop => ({ item, chance });
 const BASE: Omit<BlockDef, "id" | "key" | "hardness" | "tool" | "drops" | "tex"> = {
@@ -288,9 +296,13 @@ TABLE.push(...woodDefs(162, "dark_oak")); TABLE.push(...darkOakShapes(TABLE, sha
 TABLE.push(...netherBlocks(def, drop)); // Giai đoạn 10a: Vực Lửa
 TABLE.push(...netherBiomeBlocks(TABLE, def, drop)); TABLE.push(...netherWoodShapes(TABLE, shapedDef, drop)); // 10b: 4 biome Vực Lửa
 TABLE.push(...fortressBlocks(TABLE, def, drop)); TABLE.push(...fortressShapes(def, shapedDef, drop)); // 10c: pháo đài (bậc / tấm / tường cần gạch đã vào bảng)
-TABLE.push(...bastionBlocks(def, shapedDef, drop)); // 10d2: đá đen, xích, phế tích cổ, netherite, đá nam châm, mỏ neo hồi sinh
-// giường 16 màu: rơi ra giường đúng màu (bit 3–6 dữ liệu phụ)
-TABLE[33] = { ...TABLE[33]!, drops: [], colorItem: "{c}_bed" };
+TABLE.push(...bastionBlocks(def, shapedDef, drop), ...potionBlocks(def, drop), ...strongholdBlocks(def, drop), ...endBlocks(def, drop), ...cityBlocks(def, drop), ...deepDarkBlocks(def, drop));
+TABLE.push(...ancientCityBlocks(def, drop));
+TABLE.push(...redstoneBlocks(def, drop));
+TABLE.push(...diodeBlocks(def, drop));
+TABLE.push(...pistonBlocks(def, drop));
+TABLE.push(...machineBlocks(def, drop)); // (12d) phễu, máy phân phát, máy thả
+TABLE[33] = { ...TABLE[33]!, drops: [], colorItem: "{c}_bed" }; // giường 16 màu: rơi ra giường đúng màu (bit 3–6 dữ liệu phụ)
 
 TABLE.forEach((b, i) => {
   if (b.id !== i) throw new Error(`blockTable: id ${b.id} ở vị trí ${i}`);

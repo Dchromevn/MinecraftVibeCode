@@ -67,26 +67,26 @@ export interface ArrowState {
  * Một tick bay. Trả về đoạn đã đi (from → to; dir đơn vị, len) để server xét trúng người chơi trên đoạn đó;
  * chạm block có va chạm thì dừng ngay trước chỗ chạm và cắm vào (stuck).
  */
-export function stepArrow(a: ArrowState, cell: (x: number, y: number, z: number) => number): { from: number[]; dir: number[]; len: number } {
+export function stepArrow(a: ArrowState, cell: (x: number, y: number, z: number) => number, hitWoodButton = false): { from: number[]; dir: number[]; len: number; hit?: { x: number; y: number; z: number } } {
   const from = [a.x, a.y, a.z];
   const dx = a.vx * ARROW_TICK, dy = a.vy * ARROW_TICK, dz = a.vz * ARROW_TICK;
   const len = Math.hypot(dx, dy, dz);
   if (a.stuck || len === 0) return { from, dir: [0, 0, 0], len: 0 };
   const dir = [dx / len, dy / len, dz / len];
-  const hit = firstSolidHit(cell, from, dir, len);
+  const hit = firstSolidHit(cell, from, dir, len, hitWoodButton ? c => (c & 0xffff) === B.OAK_BUTTON : undefined);
   if (hit) {
     const t = Math.max(0, hit.dist - 0.05); // dừng sát mặt block, đầu tên cắm vào
     a.x += dir[0]! * t;
     a.y += dir[1]! * t;
     a.z += dir[2]! * t;
     a.stuck = true;
-    return { from, dir, len: hit.dist };
+    return { from, dir, len: hit.dist, hit: hit.hit };
   }
   a.x += dx;
   a.y += dy;
   a.z += dz;
   if (a.noGravity) return { from, dir, len };
-  const inWater = (cell(Math.floor(a.x), Math.floor(a.y), Math.floor(a.z)) & 255) === B.WATER;
+  const inWater = (cell(Math.floor(a.x), Math.floor(a.y), Math.floor(a.z)) & 0xffff) === B.WATER;
   const drag = inWater ? ARCHERY.WATER_DRAG : ARCHERY.DRAG;
   a.vx *= drag;
   a.vy = a.vy * drag - ARCHERY.GRAVITY * ARROW_TICK;

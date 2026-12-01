@@ -7,7 +7,7 @@ import type { ServerPlayer } from "../player.js";
 import { face, hdist, sees, toward, type Brain, type BrainCtx } from "./brain.js";
 import type { Mob } from "./mob.js";
 
-export type PotionKind = "harm" | "poison" | "slowness" | "weakness" | "fire_resistance"; // (10d1) thuốc kháng lửa ném của người chơi
+export type PotionKind = "harming" | "poison" | "slowness" | "weakness"; // (11p) id thuốc ném của phù thủy (potions.ts)
 
 export interface SpecialCtx {
   cell: CellReader;
@@ -126,15 +126,15 @@ export class SpecialBrains {
       if (rng() >= ctx.dt / 1) return; // khoảng 1 lần thử mỗi giây
       const x = Math.floor(m.x + rng() * 4 - 2), y = Math.floor(m.y + rng() * 3), z = Math.floor(m.z + rng() * 4 - 2);
       const c = ctx.cell(x, y, z);
-      if (c <= 0 || !holdable(c & 255) || !ctx.canGrief(x, z)) return;
-      m.carry = c & 255;
+      if (c <= 0 || !holdable(c & 0xffff) || !ctx.canGrief(x, z)) return;
+      m.carry = c & 0xffff;
       ctx.setBlock(x, y, z, B.AIR);
       return;
     }
     if (rng() >= ctx.dt / 100) return; // đặt xuống: hiếm
     const x = Math.floor(m.x + rng() * 2 - 1), y = Math.floor(m.y + rng() * 2), z = Math.floor(m.z + rng() * 2 - 1);
     const below = ctx.cell(x, y - 1, z);
-    if (ctx.cell(x, y, z) !== B.AIR || below <= 0 || (below & 255) === B.WATER || !ctx.canGrief(x, z)) return;
+    if (ctx.cell(x, y, z) !== B.AIR || below <= 0 || (below & 0xffff) === B.WATER || !ctx.canGrief(x, z)) return;
     ctx.setBlock(x, y, z, m.carry);
     m.carry = 0;
   }
@@ -215,7 +215,7 @@ export class SpecialBrains {
     m.attackCdS = m.def.attackS;
     const s = t.state;
     const kind: PotionKind = t.sprinting && s.fxSlowS <= 0 ? "slowness" : t.health >= 8 && s.fxPoisonS <= 0 ? "poison"
-      : d <= 3 && s.fxWeakS <= 0 ? "weakness" : "harm";
+      : d <= 3 && s.fxWeakS <= 0 ? "weakness" : "harming";
     ctx.potion(m, t, kind);
   }
 }

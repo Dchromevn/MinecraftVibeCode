@@ -3,6 +3,7 @@
 // nhiên, ở đây cố định theo chỉ số), phóng to 4 lần cho khớp hộp 4 × 4 × 4.
 import type { ModelDef, PartDef } from "./mobModelDefs.js";
 import { gen, layer } from "./mobGen.js";
+import { MODELS_11C } from "./mobModels11c.js";
 
 const TENTACLE_LEN = [9, 12, 8, 13, 10, 14, 11, 8, 12];
 const ghastParts: PartDef[] = [
@@ -22,4 +23,5 @@ export const MODELS_10B: Record<string, ModelDef> = {
   blaze: gen("blaze", { glow: "blaze" }), // (10c) quỷ lửa: luôn sáng (vẽ thêm một lớp không bị tối theo ánh sáng)
   // (10d1) người lợn, vệ binh: cùng hình người lợn xác sống (PiglinModel); lợn rừng xác sống: hình lợn rừng lửa
   piglin: gen("zombified_piglin"), piglin_brute: gen("zombified_piglin"), zoglin: gen("hoglin"),
+  ...MODELS_11C, // (11c1) rồng hư không, tinh thể ender
 };

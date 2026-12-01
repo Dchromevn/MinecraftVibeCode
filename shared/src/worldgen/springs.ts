@@ -11,7 +11,7 @@ const DIRS: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1],
 
 export function placeSprings(
   sampler: TerrainSampler,
-  data: Uint8Array,
+  data: Uint16Array,
   cx: number,
   cz: number,
   cols: Column[],

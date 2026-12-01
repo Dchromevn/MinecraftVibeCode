@@ -24,7 +24,7 @@ function jobsOf(v: VillagePlan): [number, number, number, Profession][] {
     if (p.terrain) continue;
     const c = p.t.cells;
     for (let i = 0; i < c.length; i += 4) {
-      const job = JOB_BLOCKS[p.t.pal[c[i + 3]!]! & 255];
+      const job = JOB_BLOCKS[p.t.pal[c[i + 3]!]! & 0xffff];
       if (job) out.push([...worldOf(p, c[i]!, c[i + 1]!, c[i + 2]!), job]);
     }
   }

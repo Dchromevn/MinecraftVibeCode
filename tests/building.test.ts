@@ -31,14 +31,14 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
 { // 1. bậc: hướng theo hướng nhìn, lật ngược khi bấm nửa trên mặt bên / mặt dưới
   const { cell, place } = mkWorld();
   place(B.COBBLE_STAIRS, floor(0, 0), YAW_N);
-  const m = cell(0, 10, 0) >> 8;
-  check("bậc đặt trên sàn: phía cao theo hướng nhìn (Bắc), không lật", (cell(0, 10, 0) & 255) === B.COBBLE_STAIRS && stairsDir(m) === 2 && !stairsUpside(m));
+  const m = cell(0, 10, 0) >> 16;
+  check("bậc đặt trên sàn: phía cao theo hướng nhìn (Bắc), không lật", (cell(0, 10, 0) & 0xffff) === B.COBBLE_STAIRS && stairsDir(m) === 2 && !stairsUpside(m));
   // tường đá ở (3, 10, 0); bấm mặt −X của nó ở nửa trên → bậc lật ngược ở (2, 10, 0)
   const { w: w2, cell: c2, place: p2 } = mkWorld();
   w2.setCell(3, 10, 0, B.STONE, 0);
   p2(B.COBBLE_STAIRS, { x: 3, y: 10, z: 0, nx: -1, ny: 0, nz: 0, fy: 0.8 }, YAW_W);
   p2(B.COBBLE_STAIRS, { x: 3, y: 10, z: 0, nx: 0, ny: 0, nz: 1, fy: 0.2 }, YAW_W); // nửa dưới: không lật
-  check("bấm nửa trên mặt bên → bậc lật ngược; nửa dưới → bậc thường", stairsUpside(c2(2, 10, 0) >> 8) && !stairsUpside(c2(3, 10, 1) >> 8));
+  check("bấm nửa trên mặt bên → bậc lật ngược; nửa dưới → bậc thường", stairsUpside(c2(2, 10, 0) >> 16) && !stairsUpside(c2(3, 10, 1) >> 16));
 }
 
 { // 2. góc tự nối: bậc hướng Bắc có bậc hướng Tây ở phía cao → góc ngoài trái; ở phía thấp → góc trong trái
@@ -52,26 +52,26 @@ const floor = (x: number, z: number): PlaceHit => ({ x, y: 9, z, nx: 0, ny: 1, n
   c.place(B.STONE_STAIRS, floor(0, 0), YAW_N); // đặt trước, rồi đặt bậc kề: dạng tự tính lại
   c.place(B.STONE_STAIRS, floor(0, -1), YAW_W);
   check("góc ngoài trái / góc trong trái; đặt bậc kề sau vẫn tự nối",
-    stairsShape(a.cell(0, 10, 0) >> 8) === "outer_left" && stairsShape(b.cell(0, 10, 0) >> 8) === "inner_left"
-    && stairsShape(c.cell(0, 10, 0) >> 8) === "outer_left",
-    `${stairsShape(a.cell(0, 10, 0) >> 8)}, ${stairsShape(b.cell(0, 10, 0) >> 8)}, ${stairsShape(c.cell(0, 10, 0) >> 8)}`);
+    stairsShape(a.cell(0, 10, 0) >> 16) === "outer_left" && stairsShape(b.cell(0, 10, 0) >> 16) === "inner_left"
+    && stairsShape(c.cell(0, 10, 0) >> 16) === "outer_left",
+    `${stairsShape(a.cell(0, 10, 0) >> 16)}, ${stairsShape(b.cell(0, 10, 0) >> 16)}, ${stairsShape(c.cell(0, 10, 0) >> 16)}`);
   breakAt(c.w, 0, 10, -1, () => undefined);
-  check("phá bậc kề: bậc còn lại thẳng lại", stairsShape(c.cell(0, 10, 0) >> 8) === "straight");
+  check("phá bậc kề: bậc còn lại thẳng lại", stairsShape(c.cell(0, 10, 0) >> 16) === "straight");
 }
 
 { // 3. tấm: nửa dưới / trên, ghép tấm đôi (bấm mặt trong, hoặc đặt vào ô có tấm), rơi 2 tấm
   const { w, cell, place } = mkWorld();
   place(B.STONE_SLAB, floor(0, 0));
-  const bottom = cell(0, 10, 0) >> 8 === SLAB_BOTTOM;
+  const bottom = cell(0, 10, 0) >> 16 === SLAB_BOTTOM;
   place(B.STONE_SLAB, { x: 0, y: 10, z: 0, nx: 0, ny: 1, nz: 0, fy: 0.5 });
-  const dbl = cell(0, 10, 0) >> 8 === SLAB_DOUBLE && cell(0, 11, 0) === 0;
+  const dbl = cell(0, 10, 0) >> 16 === SLAB_DOUBLE && cell(0, 11, 0) === 0;
   w.setCell(3, 10, 0, B.STONE, 0);
   place(B.STONE_SLAB, { x: 3, y: 10, z: 0, nx: -1, ny: 0, nz: 0, fy: 0.9 }); // nửa trên ở (2, 10, 0)
-  const top = cell(2, 10, 0) >> 8 === SLAB_TOP;
+  const top = cell(2, 10, 0) >> 16 === SLAB_TOP;
   place(B.STONE_SLAB, { x: 3, y: 10, z: 0, nx: -1, ny: 0, nz: 0, fy: 0.1 }); // ô đã có tấm trên → thành tấm đôi
-  const dbl2 = cell(2, 10, 0) >> 8 === SLAB_DOUBLE;
+  const dbl2 = cell(2, 10, 0) >> 16 === SLAB_DOUBLE;
   place(B.COBBLE_SLAB, floor(4, 4));
-  const other = !place(B.STONE_SLAB, { x: 4, y: 10, z: 4, nx: 0, ny: 1, nz: 0, fy: 0.5 }) || (cell(4, 10, 4) & 255) === B.COBBLE_SLAB;
+  const other = !place(B.STONE_SLAB, { x: 4, y: 10, z: 4, nx: 0, ny: 1, nz: 0, fy: 0.5 }) || (cell(4, 10, 4) & 0xffff) === B.COBBLE_SLAB;
   const drops = blockDrops(B.STONE_SLAB, SLAB_DOUBLE, { kind: "pickaxe", tier: "wood" }, mulberry32(1));
   check("tấm: nửa dưới, ghép đôi khi bấm mặt trên; nửa trên khi bấm cao; đặt vào ô có tấm → đôi",
     bottom && dbl && top && dbl2, `${bottom} ${dbl} ${top} ${dbl2}`);
@@ -99,7 +99,7 @@ const walkInput = { forward: 1, strafe: 0, jump: false, sneak: false, sprint: fa
 { // 5. tường: nối nhau, cột giữa chỉ khi không thẳng; cao 1.5 không nhảy qua
   const { w, cell, place } = mkWorld();
   for (let x = -3; x <= 3; x++) place(B.COBBLE_WALL, floor(x, -2));
-  const idAt = (x: number, y: number, z: number) => cell(x, y, z) & 255;
+  const idAt = (x: number, y: number, z: number) => cell(x, y, z) & 0xffff;
   const mid = wallBoxes(0, 10, -2, idAt, 1.5, 1.5), end = wallBoxes(3, 10, -2, idAt, 1.5, 1.5);
   check("tường thẳng: 2 tay nối, không cột; đầu tường: có cột", mid.length === 2 && end.length === 2 && end[0]![3] - end[0]![0] === 0.5);
   const s = createPlayer(0.5, 10, 0.5);
@@ -112,7 +112,7 @@ const walkInput = { forward: 1, strafe: 0, jump: false, sneak: false, sprint: fa
 { // 6. cửa theo loài: đặt 2 ô, phá nửa trên mất cả cửa, rơi đúng loài
   const { cell, place, w } = mkWorld();
   const ok = place(B.BIRCH_DOOR, floor(0, 0), YAW_N);
-  const two = (cell(0, 10, 0) & 255) === B.BIRCH_DOOR && (cell(0, 11, 0) & 255) === B.BIRCH_DOOR;
+  const two = (cell(0, 10, 0) & 0xffff) === B.BIRCH_DOOR && (cell(0, 11, 0) & 0xffff) === B.BIRCH_DOOR;
   const drops = breakAt(w, 0, 11, 0, () => undefined);
   check("cửa bạch dương: 2 ô, phá nửa trên mất cả cửa, rơi 1 cửa bạch dương",
     ok && two && cell(0, 10, 0) === 0 && drops.filter((d) => d.id === B.BIRCH_DOOR).length >= 1
@@ -141,8 +141,8 @@ const walkInput = { forward: 1, strafe: 0, jump: false, sneak: false, sprint: fa
     const { w, cell, place } = mkWorld();
     place(B.IRON_DOOR, floor(first, 0), YAW_N);
     place(B.DOOR, floor(second, 0), YAW_N);
-    for (const x of [0, 1]) for (const y of [10, 11]) w.setCell(x, y, 0, cell(x, y, 0) & 255, (cell(x, y, 0) >> 8) | 4); // mở cả hai
-    return [0, 1].flatMap((x) => [10, 11].map((y) => doorSide(cell(x, y, 0) >> 8)));
+    for (const x of [0, 1]) for (const y of [10, 11]) w.setCell(x, y, 0, cell(x, y, 0) & 0xffff, (cell(x, y, 0) >> 16) | 4); // mở cả hai
+    return [0, 1].flatMap((x) => [10, 11].map((y) => doorSide(cell(x, y, 0) >> 16)));
   };
   // nhìn về Bắc (hướng 2): cánh trái (x = 0) mở về Tây (1), cánh phải (x = 1) mở về Đông (3)
   const a = sides(0, 1), b = sides(1, 0);

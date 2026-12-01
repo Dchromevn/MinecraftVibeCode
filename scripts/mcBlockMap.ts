@@ -1,4 +1,4 @@
-// Đổi block của mẫu công trình Minecraft (tên + thuộc tính) sang ô của game (id | dữ liệu phụ << 8) — Giai đoạn 7e.
+// Đổi block của mẫu công trình Minecraft (tên + thuộc tính) sang ô của game (id | dữ liệu phụ << 16) — Giai đoạn 7e.
 // Block game chưa có thì thay bằng block gần giống (ghi lại để báo). null = bỏ qua ô này (giữ nguyên địa hình: khoảng trống
 // của mẫu, khối ghép jigsaw, khối cấu trúc).
 import { B, COLORS } from "../shared/src/index.js";
@@ -6,7 +6,7 @@ import { B, COLORS } from "../shared/src/index.js";
 type Props = Record<string, string>;
 const DIR: Record<string, number> = { south: 0, west: 1, north: 2, east: 3 };
 const opp = (d: number): number => (d + 2) & 3;
-const cell = (id: number, meta = 0): number => id | (meta << 8);
+const cell = (id: number, meta = 0): number => id | (meta << 16);
 const colorOf = (name: string): number => Math.max(0, COLORS.findIndex((c) => name.startsWith(c + "_")));
 
 /** Tên block đã phải thay (để công cụ nhập in ra). */
@@ -43,13 +43,14 @@ const SIMPLE: Record<string, number> = {
   oak_sapling: B.SAPLING, spruce_sapling: B.SPRUCE_SAPLING, birch_sapling: B.BIRCH_SAPLING, acacia_sapling: B.ACACIA_SAPLING,
   // 8c: dinh thự rừng
   dark_oak_sapling: B.DARK_OAK_SAPLING, rail: B.RAIL, diamond_block: B.DIAMOND_BLOCK, lapis_block: B.LAPIS_BLOCK,
-  spawner: B.SPAWNER | (3 << 8), // lồng sinh quái duy nhất trong mẫu (dinh thự) là lồng nhện: SPAWNER_MOBS[3]; (10d2) tàn tích: import-structures đọc loài
+  spawner: B.SPAWNER | (3 << 16), // lồng sinh quái duy nhất trong mẫu (dinh thự) là lồng nhện: SPAWNER_MOBS[3]; (10d2) tàn tích: import-structures đọc loài
   // 10d2: tàn tích pháo đài lợn
   blackstone: B.BLACKSTONE, polished_blackstone: B.POLISHED_BLACKSTONE, polished_blackstone_bricks: B.POLISHED_BLACKSTONE_BRICKS,
   cracked_polished_blackstone_bricks: B.CRACKED_POLISHED_BLACKSTONE_BRICKS, chiseled_polished_blackstone: B.CHISELED_POLISHED_BLACKSTONE,
   gilded_blackstone: B.GILDED_BLACKSTONE, basalt: B.BASALT, polished_basalt: B.POLISHED_BASALT, soul_sand: B.SOUL_SAND, soul_soil: B.SOUL_SOIL,
   glowstone: B.GLOWSTONE, quartz_block: B.QUARTZ_BLOCK, chain: B.CHAIN, iron_chain: B.CHAIN, fire: B.FIRE, ancient_debris: B.ANCIENT_DEBRIS,
   lodestone: B.LODESTONE, netherite_block: B.NETHERITE_BLOCK, respawn_anchor: B.RESPAWN_ANCHOR,
+  infested_stone_bricks: B.INFESTED_STONE_BRICKS, // (11a) khối thật (trước đây thay bằng gạch đá thường)
 };
 /** (8a) Block có hướng mặt trước (facing) của làng. */
 const FACING: Record<string, number> = {
@@ -59,7 +60,7 @@ const FACING: Record<string, number> = {
 /** Thay gần giống: tên → ô. */
 const NEAR: Record<string, number> = {
   smooth_stone: B.STONE, polished_andesite: B.STONE, andesite: B.STONE, diorite: B.STONE, granite: B.STONE,
-  infested_stone_bricks: B.STONE_BRICKS, infested_mossy_stone_bricks: B.MOSSY_STONE_BRICKS,
+  infested_mossy_stone_bricks: B.MOSSY_STONE_BRICKS,
   infested_chiseled_stone_bricks: B.CHISELED_STONE_BRICKS, infested_cracked_stone_bricks: B.CRACKED_STONE_BRICKS,
   red_sandstone: B.SANDSTONE, red_sand: B.SAND, suspicious_sand: B.SAND, suspicious_gravel: B.GRAVEL, clay: B.DIRT,
   coarse_dirt: B.DIRT, rooted_dirt: B.DIRT, podzol: B.DIRT, mycelium: B.GRASS, pale_moss_block: B.GRASS, moss_block: B.GRASS,
@@ -83,9 +84,38 @@ const DROP = new Set([
 const DOUBLE_PLANTS: Record<string, number> = { rose_bush: B.POPPY, peony: B.POPPY, lilac: B.CORNFLOWER, tall_grass: B.TALLGRASS, large_fern: B.TALLGRASS };
 
 /** Ô của game cho block Minecraft (null = bỏ qua). */
-export function mapBlock(name: string, p: Props): number | null {
+export function mapBlock(name: string, p: Props, city = false): number | null {
+  const cityId = CITY_SOLIDS[name];
+  if (cityId !== undefined) return cityId;
+  const cityShape = /^(cobbled_deepslate|polished_deepslate|deepslate_brick|deepslate_tile)_(stairs|slab|wall)$/.exec(name);
+  if (cityShape) {
+    const base = cityShape[1]!, shape = cityShape[2]!, idOfShape = id(name.toUpperCase());
+    return shape === "stairs" ? cell(idOfShape, stairsMeta(p)) : shape === "slab" && p.type === "double" ? CITY_SOLIDS[base] ?? CITY_SOLIDS[`${base}s`]! :
+      cell(idOfShape, shape === "slab" ? slabMeta(p) : 0);
+  }
+  if (name === "soul_lantern") return cell(B.SOUL_LANTERN, p.hanging === "true" ? 1 : 0);
+  if (name === "skeleton_skull" || name === "skeleton_wall_skull") {
+    const rotation = p.rotation !== undefined ? Math.round(Number(p.rotation) / 4) & 3 : DIR[p.facing ?? "south"] ?? 0;
+    return cell(B.SKELETON_SKULL, rotation);
+  }
+  if (name === "iron_trapdoor") return cell(B.IRON_TRAPDOOR, opp(DIR[p.facing ?? "north"] ?? 2) | (p.open === "true" ? 4 : 0) | (p.half === "top" ? 8 : 0));
+  if (city && (name === "candle" || name.endsWith("_candle"))) return sub(name, B.SOUL_TORCH);
+  if (name === "soul_torch" || name === "soul_wall_torch") return cell(B.SOUL_TORCH, p.facing ? opp(DIR[p.facing] ?? 2) + 1 : 0);
+  if (name === "sculk_shrieker") return cell(B.SCULK_SHRIEKER, p.can_summon === "true" ? 1 : 0);
+  if (city && ["sticky_piston", "piston", "piston_head"].includes(name)) return sub(name, B.DEEPSLATE_TILES);
+  if (city && ["comparator", "repeater", "redstone_torch", "redstone_wall_torch"].includes(name)) return sub(name, B.AIR);
+  if (city && ["redstone_block", "redstone_lamp", "note_block", "target"].includes(name)) return sub(name, B.POLISHED_DEEPSLATE);
   if (DROP.has(name)) return name === "jigsaw" || name === "structure_void" || name === "structure_block" ? null : sub(name, 0);
   if (name in SIMPLE) return SIMPLE[name]!;
+  if (name === "end_stone_bricks") return B.END_STONE_BRICKS;
+  if (name === "purpur_block") return B.PURPUR;
+  if (name === "purpur_pillar") return B.PURPUR_PILLAR;
+  if (name === "purpur_stairs") return cell(B.PURPUR_STAIRS, stairsMeta(p));
+  if (name === "purpur_slab") return p.type === "double" ? B.PURPUR : cell(B.PURPUR_SLAB, slabMeta(p));
+  if (name === "end_rod") return cell(B.END_ROD, p.facing === "down" ? 5 : p.facing === "up" ? 0 : 1 + (DIR[p.facing ?? "south"] ?? 0));
+  if (name === "dragon_wall_head") return cell(B.DRAGON_MASK, DIR[p.facing ?? "south"] ?? 0);
+  if (name === "brewing_stand") return B.BREWING_STAND;
+  if (name === "ender_chest") return B.ENDER_CHEST;
   if (name.endsWith("_banner") || name.startsWith("potted_") || name === "redstone_wire") return sub(name, 0); // (8b) chưa có cờ, (8c) chậu hoa, dây đỏ: bỏ
   if (name === "attached_melon_stem" || name === "attached_pumpkin_stem") // (8c) thân đã ra quả, quả ở hướng facing
     return cell(name === "attached_melon_stem" ? B.MELON_STEM : B.PUMPKIN_STEM, 8 + (DIR[p.facing ?? "south"] ?? 0));
@@ -149,7 +179,7 @@ export function mapBlock(name: string, p: Props): number | null {
   if (name.endsWith("_slab")) {
     const base = name.slice(0, -"_slab".length), w = woodOf(name);
     const key = w ? `${WOOD[w]}_SLAB` : base === "stone_brick" || base === "mossy_stone_brick" ? "STONE_BRICK_SLAB"
-      : base === "sandstone" || base === "cut_sandstone" ? "SANDSTONE_SLAB" : base === "stone" || base === "smooth_stone" ? "STONE_SLAB"
+      : base === "sandstone" || base === "cut_sandstone" ? "SANDSTONE_SLAB" : base === "smooth_stone" ? "SMOOTH_STONE_SLAB" : base === "stone" ? "STONE_SLAB" // (11a) tấm đá nhẵn thật
       : base === "cobblestone" ? "COBBLE_SLAB" : base === "mossy_cobblestone" ? "MOSSY_COBBLE_SLAB"
       : base === "smooth_sandstone" ? "SANDSTONE_SLAB" : ["diorite", "granite", "andesite", "polished_andesite"].includes(base) ? "STONE_SLAB"
       : BLACKSTONE_SHAPES[base] ? `${BLACKSTONE_SHAPES[base]}_SLAB` : null; // (10d2)
@@ -171,3 +201,12 @@ export function mapBlock(name: string, p: Props): number | null {
   if (name === "farmland") return cell(B.FARMLAND, 1);
   return sub(name, B.STONE); // chưa biết: đá
 }
+
+const CITY_SOLIDS: Readonly<Record<string, number>> = {
+  deepslate: B.DEEPSLATE, cobbled_deepslate: B.COBBLED_DEEPSLATE, polished_deepslate: B.POLISHED_DEEPSLATE,
+  deepslate_bricks: B.DEEPSLATE_BRICKS, deepslate_tiles: B.DEEPSLATE_TILES, chiseled_deepslate: B.CHISELED_DEEPSLATE,
+  cracked_deepslate_bricks: B.CRACKED_DEEPSLATE_BRICKS, cracked_deepslate_tiles: B.CRACKED_DEEPSLATE_TILES,
+  reinforced_deepslate: B.REINFORCED_DEEPSLATE, polished_basalt: B.POLISHED_BASALT, smooth_basalt: B.SMOOTH_BASALT,
+  packed_ice: B.PACKED_ICE, blue_ice: B.BLUE_ICE, sculk: B.SCULK, sculk_sensor: B.SCULK_SENSOR, sculk_catalyst: B.SCULK_CATALYST,
+  soul_fire: B.SOUL_FIRE,
+};

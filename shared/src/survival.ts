@@ -4,9 +4,10 @@ import { COMBAT, PLAYER } from "./constants.js";
 import { ARMOR_FORMULA, EFFECTS, HUNGER, type EffectKey, type FoodDef } from "./survivalConstants.js";
 import { TOTEM } from "./illagerConstants.js";
 import { WITHER_FX } from "./fortressConstants.js";
+import { CLEARED_FX, createPotionFx, decayFx, listFx, setTimedFx, type PotionFxState } from "./effects.js";
 
 /** Phần trạng thái sinh tồn của người chơi (gộp vào PlayerState). */
-export interface SurvivalState {
+export interface SurvivalState extends PotionFxState {
   health: number;
   hunger: number;
   saturation: number;
@@ -42,6 +43,7 @@ export interface SurvivalState {
   totem: number; totemPop: number; fxFireResS: number;
   fxWitherS: number; fxWitherLvl: number; fxWitherT: number; // (10c) Héo: mất 1 máu mỗi 2 giây (cấp II: 1 giây), có thể chết
   fxGlowS: number; encSoul: number; // (10d1) Phát sáng (mũi tên quang phổ); cấp Tốc độ linh hồn của ủng
+  encSneak: number;
 }
 
 export function createSurvival(): SurvivalState {
@@ -51,14 +53,15 @@ export function createSurvival(): SurvivalState {
     armorPoints: 0, armorToughness: 0, armorHits: 0, hurtSrc: 0, hungerFxS: 0,
     fxPoisonS: 0, fxPoisonLvl: 0, fxPoisonT: 0, fxSlowS: 0, fxSlowLvl: 0, fxWeakS: 0, fxWeakLvl: 0, fxNauseaS: 0, fxGraceS: 0, dead: false,
     xp: 0, encPrt: 0, encFire: 0, encBlast: 0, encProj: 0, encFall: 0, encThorns: 0, encResp: 0, encDepth: 0,
-    totem: 0, totemPop: 0, fxFireResS: 0, fxWitherS: 0, fxWitherLvl: 0, fxWitherT: 0, fxGlowS: 0, encSoul: 0,
+    totem: 0, totemPop: 0, fxFireResS: 0, fxWitherS: 0, fxWitherLvl: 0, fxWitherT: 0, fxGlowS: 0, encSoul: 0, encSneak: 0,
+    ...createPotionFx(), // (11p) thuốc
   };
 }
 
 /** Nguồn sát thương: giáp không giảm rơi, chết đuối, đói, dung nham (lửa vẫn giảm). */
-export const DAMAGE_SOURCES = ["other", "fall", "drown", "starve", "lava", "fire", "cactus", "player", "arrow", "mob", "explosion", "poison", "magic", "wither"] as const;
+export const DAMAGE_SOURCES = ["other", "fall", "drown", "starve", "lava", "fire", "cactus", "player", "arrow", "mob", "explosion", "poison", "magic", "wither", "void", "glide", "sonic"] as const;
 export type DamageSource = (typeof DAMAGE_SOURCES)[number];
-const ARMOR_IGNORED: ReadonlySet<DamageSource> = new Set(["fall", "drown", "starve", "lava", "poison", "magic", "wither"]);
+const ARMOR_IGNORED: ReadonlySet<DamageSource> = new Set(["fall", "drown", "starve", "lava", "poison", "magic", "wither", "void", "sonic"]);
 
 /** Sát thương còn lại sau giáp (công thức có độ cứng giáp, DESIGN.md 2.3). */
 export function armorReduce(damage: number, armor: number, toughness: number): number {
@@ -74,7 +77,7 @@ export function hurt(s: SurvivalState, amount: number, source: DamageSource = "o
     s.armorHits += Math.max(1, Math.floor(amount / ARMOR_FORMULA.WEAR_DIVISOR)); // giáp mòn theo sức mạnh đòn
     amount = armorReduce(amount, s.armorPoints, s.armorToughness);
   }
-  if (source !== "starve") { // (8b2) phù phép bảo vệ: mỗi điểm EPF giảm 4%, tối đa 20 điểm (80%)
+  if (source !== "starve" && source !== "sonic") { // (8b2) phù phép bảo vệ: mỗi điểm EPF giảm 4%, tối đa 20 điểm (80%)
     const epf = s.encPrt + (source === "fire" || source === "lava" ? 2 * s.encFire : 0) + (source === "explosion" ? 2 * s.encBlast : 0) +
       (source === "arrow" ? 2 * s.encProj : 0) + (source === "fall" ? 3 * s.encFall : 0);
     amount *= 1 - Math.min(20, epf) * 0.04;
@@ -100,47 +103,31 @@ export function hurt(s: SurvivalState, amount: number, source: DamageSource = "o
 
 /** (8c) Vật tổ bất tử: sống lại 1 máu, mất mọi hiệu ứng, Hồi phục II 45 giây, Hấp thụ II 5 giây, Kháng lửa 40 giây. */
 function useTotem(s: SurvivalState): void {
-  Object.assign(s, CLEARED, {
+  Object.assign(s, CLEARED_FX, {
     health: 1, totem: 0, totemPop: s.totemPop + 1, healLeft: TOTEM.REGEN_S * TOTEM.REGEN_RATE, healRate: TOTEM.REGEN_RATE,
     absorb: TOTEM.ABSORB, absorbS: TOTEM.ABSORB_S, fxFireResS: TOTEM.FIRE_RES_S,
   });
 }
-/** Mọi hiệu ứng tắt (xô sữa, vật tổ). */
-const CLEARED = { hungerFxS: 0, fxPoisonS: 0, fxSlowS: 0, fxWeakS: 0, fxNauseaS: 0, fxGraceS: 0, absorb: 0, absorbS: 0, fxFireResS: 0, fxWitherS: 0, fxGlowS: 0 } as const;
-
-/** (7b) Thêm hiệu ứng: cấp cao hơn thì thay; cùng cấp thì lấy thời gian dài hơn. */
+/** (7b; 11p) Thêm hiệu ứng: cấp cao hơn thì thay; cùng cấp thì lấy thời gian dài hơn. Hồi máu / Sát thương tức thì: tác dụng ngay. */
 export function applyEffect(s: SurvivalState, fx: EffectKey, seconds: number, lvl = 1): void {
-  const set = (sk: "fxPoisonS" | "fxSlowS" | "fxWeakS" | "fxWitherS", lk: "fxPoisonLvl" | "fxSlowLvl" | "fxWeakLvl" | "fxWitherLvl"): void => {
-    if (s[sk] <= 0 || lvl > s[lk]) Object.assign(s, { [sk]: seconds, [lk]: lvl });
-    else if (lvl === s[lk]) s[sk] = Math.max(s[sk], seconds);
-  };
-  if (fx === "poison") set("fxPoisonS", "fxPoisonLvl");
-  else if (fx === "slowness") set("fxSlowS", "fxSlowLvl");
-  else if (fx === "weakness") set("fxWeakS", "fxWeakLvl");
-  else if (fx === "wither") set("fxWitherS", "fxWitherLvl"); // (10c)
-  else if (fx === "hunger") s.hungerFxS = Math.max(s.hungerFxS, seconds);
-  else if (fx === "grace") s.fxGraceS = Math.max(s.fxGraceS, seconds);
-  else if (fx === "fire_resistance") s.fxFireResS = Math.max(s.fxFireResS, seconds); // (10d1) thuốc kháng lửa
-  else if (fx === "glowing") s.fxGlowS = Math.max(s.fxGlowS, seconds); // (10d1) mũi tên quang phổ
-  else if (fx === "absorption" || fx === "regeneration") return; // chỉ từ táo vàng (eat) / vật tổ (8c)
-  else s.fxNauseaS = Math.max(s.fxNauseaS, seconds);
+  if (fx === "instant_health") {
+    if (!s.dead) s.health = Math.min(PLAYER.MAX_HEALTH, s.health + EFFECTS.INSTANT_HEAL * 2 ** (lvl - 1));
+    return;
+  }
+  if (fx === "instant_damage") {
+    const inv = s.invulnS;
+    s.invulnS = 0; // tác dụng tức thì không bị thời gian miễn sát thương chặn
+    hurt(s, EFFECTS.INSTANT_DAMAGE * 2 ** (lvl - 1), "magic");
+    if (!s.dead) s.invulnS = Math.max(inv, s.invulnS);
+    return;
+  }
+  if (fx === "absorption") return; // chỉ từ táo vàng (eat) / vật tổ (8c)
+  setTimedFx(s, fx, seconds, lvl);
 }
 
 /** Hiệu ứng đang có (HUD): khóa, cấp, giây còn lại. */
 export function activeEffects(s: SurvivalState): { fx: EffectKey; lvl: number; s: number }[] {
-  const out: { fx: EffectKey; lvl: number; s: number }[] = [];
-  if (s.fxPoisonS > 0) out.push({ fx: "poison", lvl: s.fxPoisonLvl, s: s.fxPoisonS });
-  if (s.fxSlowS > 0) out.push({ fx: "slowness", lvl: s.fxSlowLvl, s: s.fxSlowS });
-  if (s.fxWeakS > 0) out.push({ fx: "weakness", lvl: s.fxWeakLvl, s: s.fxWeakS });
-  if (s.hungerFxS > 0) out.push({ fx: "hunger", lvl: 1, s: s.hungerFxS });
-  if (s.fxNauseaS > 0) out.push({ fx: "nausea", lvl: 1, s: s.fxNauseaS });
-  if (s.fxGraceS > 0) out.push({ fx: "grace", lvl: 1, s: s.fxGraceS });
-  if (s.absorbS > 0) out.push({ fx: "absorption", lvl: 1, s: s.absorbS });
-  if (s.healLeft > 0 && s.healRate > 0) out.push({ fx: "regeneration", lvl: 2, s: s.healLeft / s.healRate });
-  if (s.fxFireResS > 0) out.push({ fx: "fire_resistance", lvl: 1, s: s.fxFireResS }); // 8c
-  if (s.fxWitherS > 0) out.push({ fx: "wither", lvl: s.fxWitherLvl, s: s.fxWitherS }); // 10c
-  if (s.fxGlowS > 0) out.push({ fx: "glowing", lvl: 1, s: s.fxGlowS }); // 10d1
-  return out;
+  return listFx(s);
 }
 
 /** Hệ số tốc độ đi do hiệu ứng chậm. */
@@ -160,7 +147,7 @@ export function canEat(s: SurvivalState, food: FoodDef): boolean {
 export function eat(s: SurvivalState, food: FoodDef): void {
   s.hunger = Math.min(HUNGER.MAX, s.hunger + food.hunger);
   s.saturation = Math.min(s.hunger, s.saturation + food.saturation);
-  if (food.cures) Object.assign(s, CLEARED); // xô sữa: hết mọi hiệu ứng
+  if (food.cures) Object.assign(s, CLEARED_FX); // xô sữa: hết mọi hiệu ứng
   if (food.absorb && food.absorbS) Object.assign(s, { absorb: Math.max(s.absorb, food.absorb), absorbS: food.absorbS }); // táo vàng: tim vàng
   if (food.heal && food.healTimeS) {
     s.healLeft = food.heal;
@@ -205,12 +192,17 @@ export function tickSurvival(s: SurvivalState, dt: number): void {
       }
     }
   } else s.fxPoisonT = 0;
-  s.fxSlowS = Math.max(0, s.fxSlowS - dt);
-  s.fxWeakS = Math.max(0, s.fxWeakS - dt);
-  s.fxNauseaS = Math.max(0, s.fxNauseaS - dt);
-  s.fxGraceS = Math.max(0, s.fxGraceS - dt);
-  s.fxFireResS = Math.max(0, s.fxFireResS - dt);
-  s.fxGlowS = Math.max(0, s.fxGlowS - dt);
+  // (11p) hồi phục (thuốc): +1 máu mỗi 2.5 giây (cấp II: 1.25)
+  if (s.fxRegenS > 0) {
+    s.fxRegenS = Math.max(0, s.fxRegenS - dt);
+    s.fxRegenT += dt;
+    const every = EFFECTS.REGEN_INTERVAL_S[Math.min(1, s.fxRegenLvl - 1)] ?? 2.5;
+    if (s.fxRegenT >= every) {
+      s.fxRegenT -= every;
+      s.health = Math.min(PLAYER.MAX_HEALTH, s.health + 1);
+    }
+  } else s.fxRegenT = 0;
+  decayFx(s, dt); // các hiệu ứng còn lại chỉ đếm lùi
   while (s.exhaustion >= HUNGER.EXHAUSTION_MAX) {
     s.exhaustion -= HUNGER.EXHAUSTION_MAX;
     if (s.saturation > 0) s.saturation = Math.max(0, s.saturation - 1);

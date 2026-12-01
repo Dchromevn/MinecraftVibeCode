@@ -19,7 +19,10 @@ export function brainContext(mobs: Mobs, host: MobHost, paths: PathFinder, dt: n
       Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z) <= 8) ?? null,
     breed: (a, b) => mobs.breed(a, b),
     layEgg: (m) => host.items.pop(stack("egg"), ...at(m)),
-    eatGrass: (m) => mobs.eatGrass(m),
+    eatGrass: (m) => { // cừu đã tỉa ăn cỏ dưới chân: cỏ thành đất, lông mọc lại
+      const [x, y, z] = [Math.floor(m.x), Math.floor(m.y - 0.01), Math.floor(m.z)];
+      if ((host.w.getCell(x, y, z) & 0xffff) === B.GRASS) (host.w.setCell(x, y, z, B.DIRT, 0), (m.sheared = false));
+    },
     explode: (m) => host.explode(m),
     teleport: (m, near, r) => mobs.teleport(m, near, r),
     potion: (m, p, k) => host.potion(m, p, k),
@@ -34,7 +37,7 @@ export function brainContext(mobs: Mobs, host: MobHost, paths: PathFinder, dt: n
     ram: (m, p) => host.hitPlayer(m, p, 2, 3),
     effect: (p, fx, s) => host.effect(p, fx, s),
     leashPull: (m) => host.leashPull(m), // (7d)
-    isWater: (x, y, z) => (cell(x, y, z) & 255) === B.WATER,
+    isWater: (x, y, z) => (cell(x, y, z) & 0xffff) === B.WATER,
     isDay: () => sunBurnsAt(host.time()),
     pickItem: (m) => {
       const list = host.items.list;

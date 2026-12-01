@@ -26,7 +26,7 @@ export type FallResult =
 export function stepFalling(f: FallingBlock, dt: number, acc: BlockAccess): FallResult {
   const idAt = (y: number): number => {
     const c = acc.getCell(f.x, y, f.z);
-    return c < 0 ? -1 : c & 255;
+    return c < 0 ? -1 : c & 0xffff;
   };
   f.vy = Math.max(f.vy - PLAYER.GRAVITY * dt, -PLAYER.TERMINAL_VELOCITY);
   const target = f.y + f.vy * dt;

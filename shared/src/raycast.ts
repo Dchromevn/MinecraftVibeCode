@@ -17,7 +17,7 @@ export interface RayHit {
   dist: number;
   /** Độ cao điểm chạm tính trong ô (0 = đáy ô, 1 = đỉnh): chọn nửa trên / dưới khi đặt bậc, tấm. */
   fy: number;
-  /** id | dữ liệu phụ << 8 của ô bị trúng. */
+  /** id | dữ liệu phụ << 16 của ô bị trúng. */
   cell: number;
 }
 
@@ -51,7 +51,7 @@ function hitBox(
   return { t: Math.max(0, tmin), axis, sign };
 }
 
-/** getCell: id | dữ liệu phụ << 8 (âm = chưa tải, coi như không khí). sources: trúng cả nguồn chất lỏng (múc xô). */
+/** getCell: id | dữ liệu phụ << 16 (âm = chưa tải, coi như không khí). sources: trúng cả nguồn chất lỏng (múc xô). */
 export function raycast(
   getCell: (x: number, y: number, z: number) => number,
   ox: number, oy: number, oz: number,
@@ -78,7 +78,7 @@ export function raycast(
     const cell = getCell(x, y, z);
     if (cell > 0) {
       let best: { t: number; axis: number; sign: number } | null = null;
-      const src = sources && isLiquidId(cell & 255) && ((cell >> 8) & 15) === 0;
+      const src = sources && isLiquidId(cell & 0xffff) && ((cell >> 16) & 15) === 0;
       for (const b of src ? [FULL] : selectionBoxes(cell, x, y, z, idAt)) {
         const h = hitBox(b, x, y, z, ox, oy, oz, dx, dy, dz);
         if (h && (!best || h.t < best.t)) best = h;

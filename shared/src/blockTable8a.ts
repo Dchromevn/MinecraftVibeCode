@@ -19,7 +19,7 @@ export function villageBlocks(def: Def, drop: (item: string) => BlockDrop): Bloc
     }),
     self(139, "hay_block", 0.5, "none", tb("hay_block_top", "hay_block_top", "hay_block_side")),
     def(140, "bookshelf", 1.5, "axe", [drop("book"), drop("book"), drop("book")], tb("planks", "planks", "bookshelf")), // (8b2) phá ra 3 sách
-    self(141, "composter", 0.6, "axe", tb("composter_top", "composter_bottom", "composter_side")),
+    self(141, "composter", 0.6, "axe", tb("composter_rim", "composter_bottom", "composter_side"), { render: "composter", meta: "compost", opaque: false, lightOpacity: 0 }),
     self(142, "barrel", 2.5, "axe", tb("barrel_top", "barrel_bottom", "barrel_side")),
     self(143, "loom", 2.5, "axe", tb("loom_top", "loom_bottom", "loom_side", "loom_front"), { meta: "facing" }),
     self(144, "smoker", 3.5, "pickaxe", tb("smoker_top", "smoker_bottom", "smoker_side", "smoker_front"), { ...PICK, meta: "facing" }),
@@ -32,7 +32,7 @@ export function villageBlocks(def: Def, drop: (item: string) => BlockDrop): Bloc
       ...PICK, transparent: true, opaque: false, lightOpacity: 0, box: [0, 0, 0, 1, 9 / 16, 1], render: "farmland",
     }),
     self(151, "grindstone", 2, "pickaxe", tb("grindstone_round", "grindstone_round", "grindstone_side"), PICK),
-    self(152, "cauldron", 2, "pickaxe", tb("cauldron_top", "cauldron_bottom", "cauldron_side"), PICK),
+    self(152, "cauldron", 2, "pickaxe", tb("cauldron_top", "cauldron_bottom", "cauldron_side"), { ...PICK, render: "cauldron", meta: "level", opaque: false, transparent: true, lightOpacity: 0 }), // (11p) mức nước = dữ liệu phụ
     self(153, "brewing_stand", 0.5, "pickaxe", same("brewing_stand"), { transparent: true, solid: false, opaque: false, lightOpacity: 0, render: "cross", lightEmit: 1 }),
     // 8b2: mía (bên cạnh nước, cao tới 3), quặng lưu ly (cuốc đá trở lên: 4–9 viên), bàn phù phép (cao 12/16, sáng 7)
     def(154, "sugar_cane", 0, "none", [drop("sugar_cane")], same("sugar_cane"), { transparent: true, solid: false, opaque: false, lightOpacity: 0, render: "cross", meta: "cactus" }),

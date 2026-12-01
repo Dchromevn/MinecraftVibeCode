@@ -57,7 +57,7 @@ function procOf(name: string | undefined, seed: number, y0: number): Piece["proc
   return (cell, x, y, z) => {
     for (let i = 0; i < rules.length; i++) {
       const [inC, prob, out, linear] = rules[i]!;
-      if (inC !== -1 && (cell & 255) !== inC) continue;
+      if (inC !== -1 && (cell & 0xffff) !== inC) continue;
       const chance = linear ? BASTION.LINEAR_MAX * Math.min(1, Math.max(0, (y - y0) / 100)) : prob; // vị trí: 0 → 5% theo độ cao trong mảnh
       if (hashInts(seed, x, y, z, 0xb7 + i) / 4294967296 < chance) return out;
     }
@@ -71,8 +71,30 @@ export function planBastion(seed: number, x: number, z: number, rng: Rng): Basti
   const startName = shuffled(data?.pools["bastion/starts"], rng)[0], st = startName ? data!.templates[startName] : undefined;
   if (!data || !st) return null;
   const start: Piece = { t: st, rot: randInt(rng, 0, 3), x, y: BASTION.START_Y, z, air: true, proc: procOf(st.proc, seed, BASTION.START_Y) };
-  const R = BASTION.MAX_DIST, sb = boxOf(start);
-  const global: Space = { bound: { x0: x - R, y0: 1, z0: z - R, x1: x + R, y1: CHUNK_HEIGHT - 2, z1: z + R }, taken: [sb] };
+  const R = BASTION.MAX_DIST;
+  const { pieces, boxes } = assembleRigid(start, rng, { x0: x - R, y0: 1, z0: z - R, x1: x + R, y1: CHUNK_HEIGHT - 2, z1: z + R },
+    BASTION.MAX_DEPTH, { processor: (t, y) => procOf(t.proc, seed, y) });
+  const box = unionBoxes(boxes);
+  const chests: Bastion["chests"] = [], mobs: Bastion["mobs"] = [];
+  for (const p of pieces) {
+    for (const [lx, ly, lz, lt] of p.t.loot) chests.push([...worldOf(p, lx, ly, lz), lt]);
+    for (const [lx, ly, lz, k] of p.t.mobs ?? []) mobs.push([...worldOf(p, lx, ly, lz), k]);
+  }
+  return { x, z, pieces, box, chests, mobs };
+}
+
+export const unionBoxes = (boxes: readonly Box[]): Box => boxes.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), z0: Math.min(a.z0, b.z0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1), z1: Math.max(a.z1, b.z1) }));
+
+interface RigidRules {
+  processor(t: StructTemplate, y: number): Piece["proc"];
+  allowed?(box: Box): boolean;
+  feature?(name: string, x: number, y: number, z: number): boolean;
+}
+
+/** Ghép mẫu cứng trong hộp giới hạn. Các hồ ghép và hướng khớp lấy từ dữ liệu NBT. */
+export function assembleRigid(start: Piece, rng: Rng, bound: Box, maxDepth: number, rules: RigidRules): { pieces: Piece[]; boxes: Box[] } {
+  const data = structureData()!, sb = boxOf(start);
+  const global: Space = { bound, taken: [sb] };
   const pieces: Piece[] = [start], boxes: Box[] = [sb], space: Space[] = [global], inner: (Space | undefined)[] = [];
   const queue: { i: number; depth: number; skip: number }[] = [{ i: 0, depth: 0, skip: -1 }];
   while (queue.length) {
@@ -84,9 +106,10 @@ export function planBastion(seed: number, x: number, z: number, rng: Rng): Basti
       const tx = wx + (fd < 4 ? DX[fd]! : 0), ty = wy + (fd === 4 ? 1 : fd === 5 ? -1 : 0), tz = wz + (fd < 4 ? DZ[fd]! : 0);
       const inP = tx >= pb.x0 && tx <= pb.x1 && ty >= pb.y0 && ty <= pb.y1 && tz >= pb.z0 && tz <= pb.z1;
       const fb = data.fallback?.[j[6]];
-      const names = [...(depth < BASTION.MAX_DEPTH ? shuffled(data.pools[j[6]], rng) : []), ...(fb ? shuffled(data.pools[fb], rng) : [])];
+      const names = [...(depth < maxDepth ? shuffled(data.pools[j[6]], rng) : []), ...(fb ? shuffled(data.pools[fb], rng) : [])];
       for (const name of names) {
         if (name === "empty") break;
+        if (name.startsWith("feat:") && rules.feature?.(name.slice(5), tx, ty, tz)) break;
         const list = name.startsWith("list:") ? name.slice(5).split("|") : [name], t = data.templates[list[0]!];
         if (!t) continue;
         const sp = inP ? (inner[i] ??= { bound: pb, taken: [] }) : space[i]!;
@@ -100,19 +123,13 @@ export function planBastion(seed: number, x: number, z: number, rng: Rng): Basti
         queue.push({ i: pieces.length - 1, depth: depth + 1, skip: c.skip });
         for (const extra of list.slice(1)) { // nhiều mẫu chồng cùng chỗ
           const et = data.templates[extra];
-          if (et) pieces.push({ ...c.p, t: et, proc: procOf(et.proc, seed, c.p.y) }), boxes.push(b), space.push(sp);
+          if (et) pieces.push({ ...c.p, t: et, proc: rules.processor(et, c.p.y) }), boxes.push(b), space.push(sp);
         }
         break;
       }
     }
   }
-  const box = boxes.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), z0: Math.min(a.z0, b.z0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1), z1: Math.max(a.z1, b.z1) }));
-  const chests: Bastion["chests"] = [], mobs: Bastion["mobs"] = [];
-  for (const p of pieces) {
-    for (const [lx, ly, lz, lt] of p.t.loot) chests.push([...worldOf(p, lx, ly, lz), lt]);
-    for (const [lx, ly, lz, k] of p.t.mobs ?? []) mobs.push([...worldOf(p, lx, ly, lz), k]);
-  }
-  return { x, z, pieces, box, chests, mobs };
+  return { pieces, boxes };
 
   /** Thử đặt mẫu t nối vào khối ghép j (hướng fd) của mảnh p, ô đích (tx, ty, tz), trong vùng trống sp. */
   function fit(t: StructTemplate, j: Jig, fd: number, p: Piece, tx: number, ty: number, tz: number, sp: Space): { p: Piece; skip: number } | null {
@@ -124,8 +141,9 @@ export function planBastion(seed: number, x: number, z: number, rng: Rng): Basti
         const c: Piece = { t, rot, x: 0, y: 0, z: 0, air: true };
         const [ox, oy, oz] = worldOf(c, cj[0], cj[1], cj[2]);
         Object.assign(c, { x: tx - ox, y: ty - oy, z: tz - oz });
-        if (!fits(boxOf(c), sp)) continue;
-        c.proc = procOf(t.proc, seed, c.y);
+        const b = boxOf(c);
+        if (!fits(b, sp) || rules.allowed?.(b) === false) continue;
+        c.proc = rules.processor(t, c.y);
         return { p: c, skip: ci };
       }
     return null;
@@ -186,7 +204,7 @@ export class BastionLocator {
 }
 
 /** Vẽ các tàn tích chạm chunk (cx, cz) (theo thứ tự đặt mảnh: mảnh sau đè mảnh trước). */
-export function paintBastions(data: Uint8Array, meta: Uint8Array, cx: number, cz: number, list: readonly Bastion[]): void {
+export function paintBastions(data: Uint16Array, meta: Uint8Array, cx: number, cz: number, list: readonly Bastion[]): void {
   const X0 = cx * 16, Z0 = cz * 16;
   for (const b of list) for (const p of b.pieces) {
     const pb = boxOf(p);

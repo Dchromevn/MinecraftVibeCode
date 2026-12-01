@@ -4,7 +4,7 @@ export const STR_MORE = {
   ench: {
     protection: "Bảo vệ", fire_protection: "Chống lửa", feather_falling: "Rơi nhẹ", blast_protection: "Chống nổ",
     projectile_protection: "Chống đạn", respiration: "Hô hấp", aqua_affinity: "Thích nghi nước", thorns: "Gai",
-    depth_strider: "Sải chân dưới nước", frost_walker: "Đi trên băng", soul_speed: "Tốc độ linh hồn", sharpness: "Sắc bén", smite: "Phán xét",
+    depth_strider: "Sải chân dưới nước", frost_walker: "Đi trên băng", soul_speed: "Tốc độ linh hồn", swift_sneak: "Lẻn nhanh", sharpness: "Sắc bén", smite: "Phán xét",
     bane_of_arthropods: "Khắc tinh chân đốt", knockback: "Đẩy lùi", fire_aspect: "Lưỡi lửa", looting: "Cướp bóc", sweeping_edge: "Quét",
     efficiency: "Hiệu suất", silk_touch: "Cảm ứng tơ", unbreaking: "Không phá vỡ", fortune: "May mắn", power: "Sức mạnh",
     punch: "Đấm", flame: "Mũi tên lửa", infinity: "Vô hạn", multishot: "Bắn ba", quick_charge: "Nạp nhanh", piercing: "Xuyên", mending: "Vá",

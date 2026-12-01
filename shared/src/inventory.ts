@@ -14,6 +14,7 @@ export interface ItemStack {
   damage: number; // độ bền đã dùng
   ench?: Record<string, number>; // (8b2) phù phép: khóa → cấp
   name?: string; work?: number; // (8b3) tên đặt ở đe, số lần đã qua đe
+  contents?: Slot[];
   lode?: [number, number, number, number]; // (10d2) la bàn đá nam châm: x, y, z, cõi của đá nam châm
 }
 
@@ -136,6 +137,7 @@ export class Inventory {
     const t = slots[i];
     const max = t ? maxDurability(t.item) : 0;
     if (!t || max === 0) return false;
+    if (t.item === "elytra" && area === "armor") return false;
     t.damage += unbreakingWear(amount, t.ench?.unbreaking ?? 0, area === "armor"); // (8b2) Không phá vỡ
     if (t.damage < max) return false;
     slots[i] = null;
@@ -144,10 +146,15 @@ export class Inventory {
 
   /** Ô giáp nhận vật phẩm này không. */
   static fitsArmor(i: number, s: ItemStack): boolean {
-    return itemDef(s.item)?.armor?.piece === ARMOR_PIECES[i];
+    const d = itemDef(s.item);
+    return (d?.equipment ?? d?.armor?.piece) === ARMOR_PIECES[i];
   }
 
   /** Ô (area, i) có nhận chồng s đặt vào không. */
+  canRemove(area: SlotArea, i: number): boolean {
+    return area !== "armor" || !this.armor[i]?.ench?.binding_curse;
+  }
+
   accepts(area: SlotArea, i: number, s: ItemStack): boolean {
     if (area === "armor") return Inventory.fitsArmor(i, s);
     if (area === "ext" && this.extRules) return this.extRules.accepts(i, s);
@@ -156,6 +163,7 @@ export class Inventory {
 
   /** Bấm chuột lên một ô (giao diện túi đồ). */
   click(area: SlotArea, i: number, button: "left" | "right", shift: boolean): void {
+    if (!this.canRemove(area, i)) return;
     const slots = this.slots(area);
     if (shift) return this.quickMove(area, i);
     const s = slots[i] ?? null;
@@ -234,7 +242,7 @@ export class Inventory {
       }
     }
     if (area === "main") {
-      const piece = ARMOR_PIECES.indexOf(itemDef(s.item)?.armor?.piece ?? ("" as never));
+      const piece = ARMOR_PIECES.indexOf(itemDef(s.item)?.equipment ?? itemDef(s.item)?.armor?.piece ?? ("" as never));
       const to = piece >= 0 && !this.armor[piece] ? this.armor : s.item === SHIELD_KEY && !this.offhand[0] ? this.offhand : null;
       if (to) {
         to[to === this.armor ? piece : 0] = s; // giáp → ô giáp, khiên → tay trái
@@ -276,10 +284,11 @@ export class Inventory {
     const out: ItemStack[] = [];
     for (const slots of [this.main, this.armor, this.craft, this.offhand])
       for (let i = 0; i < slots.length; i++) {
-        if (slots[i]) out.push(slots[i]!);
+        const st = slots[i];
+        if (st && !st.ench?.vanishing_curse) out.push(st);
         slots[i] = null;
       }
-    if (this.cursor) out.push(this.cursor);
+    if (this.cursor && !this.cursor.ench?.vanishing_curse) out.push(this.cursor);
     this.cursor = null;
     return out;
   }

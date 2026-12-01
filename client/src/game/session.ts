@@ -3,7 +3,7 @@
 // Đến 5c máu, đói, giáp đỡ đòn, chết do client tính và báo server (server rải đồ khi chết).
 import * as THREE from "three";
 import {
-  ANVIL_RULES, B, CROPS, ENCHANT_RULES, FURNACE_RULES, GRIND_RULES, SMITH_RULES, Inventory, armorEnchState, chestRules, type FurnaceEntity, type ServerMsg, type World,
+  ANVIL_RULES, B, BLOCKS, isShellBox, isShellBoxItem, BREWING_RULES, ENCHANT_RULES, FURNACE_RULES, GRIND_RULES, SMITH_RULES, Inventory, armorEnchState, chestRules, type FurnaceEntity, type ServerMsg, type World,
 } from "../../../shared/src/index.js";
 import { STR } from "../strings.js";
 import type { Atlas } from "../atlas.js";
@@ -17,6 +17,7 @@ import { SurvivalHud } from "../ui/survivalHud.js";
 import { TradeScreen } from "../ui/tradeScreen.js";
 import { enchantView, type EnchantInfo } from "../ui/enchantView.js";
 import { stationView } from "../ui/stationViews.js";
+import { brewingView } from "../ui/brewingView.js";
 import { compassState } from "../ui/itemIcons.js";
 
 type OpenMsg = Extract<ServerMsg, { t: "open" }>;
@@ -30,6 +31,7 @@ export class Session {
   readonly trade: TradeScreen; // (8a) đổi đồ với dân làng
   /** Bản sao trạng thái lò đang mở (server gửi) để vẽ lửa / tiến độ. */
   private readonly furnace: FurnaceEntity = { kind: "furnace", x: 0, y: 0, z: 0, slots: [], burnLeft: 0, burnMax: 0, cook: 0 };
+  private readonly brew = { fuel: 0, brew: 0 }; // (11p) giá ủ
   private deathShown = false;
   /** (8b2) Bàn phù phép đang mở: hạt giống lựa chọn + số giá sách (server gửi). */
   enchantInfo: EnchantInfo = { seed: 0, shelves: 0 };
@@ -70,14 +72,20 @@ export class Session {
     if (this.player.state.dead) return;
     if (m.kind === "workbench") return this.openScreen("workbench");
     this.inv.ext = new Array(m.size).fill(null);
-    this.inv.extRules = m.kind === "furnace" ? FURNACE_RULES : m.kind === "enchant" ? ENCHANT_RULES : m.kind === "anvil" ? ANVIL_RULES
+    this.inv.extRules = m.kind === "furnace" ? FURNACE_RULES : m.kind === "brewing" ? BREWING_RULES : m.kind === "enchant" ? ENCHANT_RULES : m.kind === "anvil" ? ANVIL_RULES
       : m.kind === "grindstone" ? GRIND_RULES : m.kind === "smithing" ? SMITH_RULES : chestRules(m.size);
     this.furnace.slots = this.inv.ext;
     document.exitPointerLock();
-    const title = m.kind === "furnace" ? STR.blocks.furnace : m.size > 27 ? STR.chestLarge : STR.blocks.chest;
+    if (m.block && isShellBox(m.block)) {
+      const rules = chestRules(m.size);
+      this.inv.extRules = { accepts: (i, st) => !isShellBoxItem(st.item) && rules.accepts(i, st), quickTargets: st => isShellBoxItem(st.item) ? [] : rules.quickTargets(st) };
+    }
+    const title = m.block === B.CHEST ? (m.size > 27 ? STR.chestLarge : STR.blocks.trapped_chest) // (12d) rương bẫy
+      : m.block ? STR.blocks[BLOCKS[m.block]?.key ?? ""] ?? STR.blocks.chest : m.kind === "furnace" ? STR.blocks.furnace : m.kind === "brewing" ? STR.blocks.brewing_stand : m.size > 27 ? STR.chestLarge : STR.blocks.chest;
     this.screen.showContainer(m.kind, {
       title: title ?? "", size: m.size, furnace: m.kind === "furnace" ? this.furnace : undefined,
-      view: m.kind === "enchant" ? (slot) => enchantView(this.inv, () => this.enchantInfo, () => this.player.state.xp, slot, (i) => this.conn.send({ t: "enchant", i }))
+      view: m.kind === "brewing" ? (slot) => brewingView(title ?? "", this.brew, slot) // (11p) giá ủ
+        : m.kind === "enchant" ? (slot) => enchantView(this.inv, () => this.enchantInfo, () => this.player.state.xp, slot, (i) => this.conn.send({ t: "enchant", i }))
         : m.kind === "anvil" || m.kind === "grindstone" || m.kind === "smithing" ? (slot) => stationView(m.kind as "anvil", this.inv, () => this.player.state.xp,
           () => this.player.flying && this.player.canFly, slot,
           (name) => this.conn.send(m.kind === "anvil" ? { t: "anvilTake", name } : m.kind === "smithing" ? { t: "smithTake" } : { t: "grindTake" }))
@@ -91,6 +99,11 @@ export class Session {
 
   furnaceProgress(m: Extract<ServerMsg, { t: "furnace" }>): void {
     Object.assign(this.furnace, { burnLeft: m.burnLeft, burnMax: m.burnMax, cook: m.cook });
+  }
+
+  /** (11p) Tiến độ giá ủ: số mẻ còn đốt, giây đã ủ. */
+  brewProgress(m: Extract<ServerMsg, { t: "brewing" }>): void {
+    Object.assign(this.brew, { fuel: m.fuel, brew: m.brew });
   }
 
   /** (8a) Server gửi bảng đổi đồ. */

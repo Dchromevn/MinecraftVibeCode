@@ -24,7 +24,7 @@ export function captureStructure(cell: CellReader, a: [number, number, number], 
         let i = idx.get(c);
         if (i === undefined) idx.set(c, (i = pal.push(c) - 1));
         cells.push(x, y, z, i);
-        if (DOORS.has(c & 255) && !((c >> 8) & 8)) doors.push([x, y, z]); // nửa dưới cửa
+        if (DOORS.has(c & 0xffff) && !((c >> 16) & 8)) doors.push([x, y, z]); // nửa dưới cửa
       }
   // mép: 0 bắc (z = 0), 1 nam (z = sz - 1), 2 tây (x = 0), 3 đông (x = sx - 1) — khoảng cách tới mép
   const edgeDist = (x: number, z: number): number[] => [z, sz - 1 - z, x, sx - 1 - x];

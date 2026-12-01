@@ -130,28 +130,28 @@ const lastState = (f: ReturnType<typeof fakeConn>) => {
 {
   const X = Math.floor(sp.x) + COMBAT.SAFE_ZONE_RADIUS + 4;
   let y = 120;
-  while (!isFullSolid(game.w.getCell(X, y, Z) & 255) && y > 0) y--;
+  while (!isFullSolid(game.w.getCell(X, y, Z) & 0xffff) && y > 0) y--;
   standAt(lp, X + 0.5, y + 1, Z + 0.5);
   lp.state.onGround = true; // đứng trên đất (trên không: đào chậm gấp 5)
   lp.state.headInWater = false;
   lp.inv.selected = 8;
   lp.inv.main[8] = null; // tay không
-  const id0 = game.w.getCell(X, y, Z) & 255;
+  const id0 = game.w.getCell(X, y, Z) & 0xffff;
   const realNow = Date.now;
   let fake = realNow();
   Date.now = () => fake;
   try {
     lan.msgs.length = 0;
     send(lan, { t: "dig", x: X, y, z: Z });
-    const noStart = (game.w.getCell(X, y, Z) & 255) === id0 && lan.msgs.some((m) => m.t === "blocks");
+    const noStart = (game.w.getCell(X, y, Z) & 0xffff) === id0 && lan.msgs.some((m) => m.t === "blocks");
     send(lan, { t: "digStart", x: X, y, z: Z });
     fake += 50;
     send(lan, { t: "dig", x: X, y, z: Z });
-    const tooFast = (game.w.getCell(X, y, Z) & 255) === id0;
+    const tooFast = (game.w.getCell(X, y, Z) & 0xffff) === id0;
     send(lan, { t: "digStart", x: X, y, z: Z });
     fake += 20000;
     send(lan, { t: "dig", x: X, y, z: Z });
-    const ok = (game.w.getCell(X, y, Z) & 255) === B.AIR;
+    const ok = (game.w.getCell(X, y, Z) & 0xffff) === B.AIR;
     check("đào không báo bắt đầu: bị từ chối, server gửi lại block", noStart);
     check("đào quá nhanh (50 ms): bị từ chối", tooFast);
     check("đào đủ thời gian: phá được", ok, `block ${id0}`);

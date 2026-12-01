@@ -1,9 +1,12 @@
 // Một sinh vật trên server (Giai đoạn 7a): thân vật lý, máu, trạng thái AI, dữ liệu lưu (động vật).
 import {
-  HORSE_ARMOR, HORSE_ARMOR_KEYS, MAGMA, MOB_EXTRA, MOB_FLAG, createMobBody, mobDef, mobIndex, mobScale, type ItemStack, type MobBody, type MobDef, type MobKey, type Slot,
+  HORSE_ARMOR, HORSE_ARMOR_KEYS, MAGMA, MOB_EXTRA, MOB_FLAG, WARDEN, createMobBody, mobDef, mobIndex, mobScale, wardenLow,
+  type ItemStack, type MobBody, type MobDef, type MobKey, type Slot,
 } from "../../../shared/src/index.js";
 import type { ServerPlayer } from "../player.js";
 import type { VillagerData } from "./villagers.js";
+import type { MobFx } from "./mobEffects.js";
+import { WardenMind } from "./wardenAnger.js";
 
 export interface PathNode { x: number; y: number; z: number }
 /** (7d) Đầu kia của dây dắt: người chơi, sinh vật khác (đoàn lạc đà), cọc hàng rào. */
@@ -116,6 +119,9 @@ export class Mob {
   scanS = 0; // dò quanh (lửa linh hồn, xác sống, con mồi)
   zombifyS = 0; // đã ở thế giới chính bao lâu
   glowS = 0; // Phát sáng (mũi tên quang phổ): thấy xuyên tường
+  spec = 0; // (11c) byte riêng rồng / tinh thể gửi qua mạng (DRAGON_EXTRA / CRYSTAL_EXTRA) — server/src/dragon đặt
+  fx: MobFx = new Map(); // (11p) hiệu ứng thuốc (mobEffects.ts)
+  readonly warden: WardenMind | null;
   /** Vị trí 1 giây gần nhất (bù trễ khi người chơi đánh). */
   readonly hist: { t: number; x: number; y: number; z: number }[] = [];
 
@@ -124,7 +130,8 @@ export class Mob {
     this.kind = mobIndex(key);
     this.body = createMobBody(x, y, z);
     this.health = this.maxHealth = this.def.health;
-    this.persistent = !this.def.hostile && !this.def.ambient;
+    this.warden = key === "warden" ? new WardenMind() : null;
+    this.persistent = !!this.warden || (!this.def.hostile && !this.def.ambient);
   }
 
   get x(): number { return this.body.x; }
@@ -135,8 +142,8 @@ export class Mob {
   /** Hệ số cỡ: con non 0.5, khối nhầy theo cỡ. */
   get scale(): number { return mobScale(this.def, this.baby, this.variant); }
   get width(): number { return this.def.width * this.scale; }
-  get height(): number { return this.def.height * this.scale; }
-  get eyeY(): number { return this.y + this.def.eye * this.scale; }
+  get height(): number { return this.warden && wardenLow(this.warden.pose) ? WARDEN.LOW_HEIGHT : this.def.height * this.scale; }
+  get eyeY(): number { return this.y + (this.warden && wardenLow(this.warden.pose) ? WARDEN.LOW_HEIGHT : this.def.eye * this.scale); }
 
   flags(): number {
     return (this.baby ? MOB_FLAG.BABY : 0) | (this.sheared ? MOB_FLAG.SHEARED : 0) | (this.burnS > 0 ? MOB_FLAG.BURNING : 0) |
@@ -164,6 +171,8 @@ export class Mob {
       case "horse": case "donkey": case "mule": case "llama": case "camel": // (7d)
         return (this.owner ? MOB_EXTRA.TAMED : 0) | (this.saddled ? MOB_EXTRA.SADDLED : 0) | (this.chest ? MOB_EXTRA.CHEST : 0) |
           ((this.horseArmor & 3) << MOB_EXTRA.HORSE_ARMOR_SHIFT); // (10c) giáp ngựa
+      case "shulker": case "ender_dragon": case "end_crystal": return this.spec; // (11c)
+      case "warden": return this.warden!.pose;
       default: return 0;
     }
   }
@@ -174,7 +183,19 @@ export class Mob {
     return own + (this.horseArmor ? HORSE_ARMOR[HORSE_ARMOR_KEYS[this.horseArmor]!] ?? 0 : 0);
   }
 
-  /** Dữ liệu lưu (chỉ động vật). */
+  restore(s: MobSave): void {
+    Object.assign(this, { yaw: s.yaw, health: s.health, growS: s.growS, sheared: s.sheared, breedCdS: s.breedCdS, eggS: s.eggS,
+      maxHealth: s.maxHealth ?? this.maxHealth, owner: s.owner ?? null, sitting: !!s.sitting, collar: s.collar ?? 14, armorDur: s.armorDur ?? 0,
+      held: s.held ?? null, persistent: this.persistent || !!s.kept });
+    if (s.rideSpeed) Object.assign(this, { temper: s.temper ?? 0, saddled: !!s.saddled, chest: s.chest ?? null, rideSpeed: s.rideSpeed,
+      jumpH: s.jumpH ?? 0, strength: s.strength ?? 0, horseArmor: s.horseArmor ?? 0 });
+    if (s.leashAt) this.leash = { x: s.leashAt[0], y: s.leashAt[1], z: s.leashAt[2] };
+    if (s.vill) Object.assign(this, { vill: s.vill, cureS: s.cureS ?? 0, lifeS: s.lifeS ?? 0 });
+    if (s.home) this.home = s.home;
+    if (s.bag) this.bag = s.bag;
+  }
+
+  /** Dữ liệu lưu của sinh vật được giữ lại. */
   toSave(): MobSave {
     return {
       key: this.def.key, x: this.x, y: this.y, z: this.z, yaw: this.yaw, health: this.health, growS: this.growS,

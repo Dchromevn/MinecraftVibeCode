@@ -35,6 +35,7 @@ export class PlayerController {
   blockInput: () => boolean = () => false;
   /** Đang kéo cung (6b): đi chậm, gửi kèm từng bước vật lý. */
   drawInput: () => boolean = () => false;
+  canGlide: () => boolean = () => false;
   private sprintLatch = false; // đang chạy nhanh do nhấn đúp W
   private readonly cell: CellReader;
   readonly prediction: Prediction;
@@ -56,7 +57,7 @@ export class PlayerController {
     this.state = createPlayer(p.x, p.y - PLAYER.EYE_HEIGHT, p.z);
     this.prev = { x: this.state.x, y: this.state.y, z: this.state.z };
     document.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !e.repeat && (this.fly.locked || this.debugInput) && this.canFly) {
+      if (e.code === "Space" && !e.repeat && (this.state.onGround || this.flying || !this.canGlide()) && (this.fly.locked || this.debugInput) && this.canFly) {
         const now = performance.now() / 1000;
         if (now - this.lastSpace <= PLAYER.FLY_DOUBLE_TAP_S) {
           this.toggleFly();
@@ -100,9 +101,9 @@ export class PlayerController {
   }
 
   /** Trạng thái thật từ server sau bước seq: lệch thì nhận và chạy lại các bước chưa xác nhận. */
-  onServerState(seq: number, server: PlayerState): void {
+  onServerState(seq: number, server: PlayerState, external = false): void {
     if (this.flying) return void this.prediction.clear();
-    const next = this.prediction.reconcile(seq, server);
+    const next = this.prediction.reconcile(seq, server, external);
     if (!next) return;
     const old = this.state;
     const dx = old.x - next.x, dy = old.y - next.y, dz = old.z - next.z;
@@ -120,6 +121,12 @@ export class PlayerController {
     this.prediction.clear();
     this.smooth = { x: 0, y: 0, z: 0 };
     if (this.flying) this.camera.position.set(x, y + PLAYER.EYE_HEIGHT, z);
+  }
+
+  /** (11b) Quay mặt theo hướng yaw, nhìn ngang. */
+  face(yaw: number): void {
+    this.fly.yaw = yaw;
+    this.fly.pitch = 0;
   }
 
   /** Đánh lúc chạy nhanh (đẩy lùi mạnh): mất trạng thái chạy nhanh do nhấn đúp W. */
@@ -160,6 +167,8 @@ export class PlayerController {
       sneak: key("ShiftLeft") || key("ShiftRight"),
       sprint: on && this.sprintLatch,
       yaw: this.fly.yaw,
+      pitch: this.fly.pitch,
+      canGlide: this.canGlide(),
       block: this.blockInput(),
       draw: this.drawInput(),
     };

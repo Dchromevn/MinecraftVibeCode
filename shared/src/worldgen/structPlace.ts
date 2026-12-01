@@ -11,7 +11,7 @@ import type { TerrainSampler } from "./terrainSampler.js";
 import { planTree, trunkLength } from "./treeShapes.js";
 
 /** Vẽ phần công trình (và cây của trại) nằm trong chunk (cx, cz). */
-export function placeStructures(sampler: TerrainSampler, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function placeStructures(sampler: TerrainSampler, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const X0 = cx * 16, Z0 = cz * 16;
   const idx = (x: number, y: number, z: number): number =>
     x >= X0 && z >= Z0 && x < X0 + 16 && z < Z0 + 16 && y >= 1 && y < CHUNK_HEIGHT ? blockIndex(x - X0, y, z - Z0) : -1;

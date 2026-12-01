@@ -5,7 +5,7 @@
 // 7a: sinh vật (gói nhị phân MOBS, trúng đòn), giờ trong ngày, nằm / rời giường, điểm hồi sinh mới.
 import * as THREE from "three";
 import {
-  BIN, NET, PLAYER, binType, decodeMobs, decodePlayers, decodeState, encodeInput, type PlayerView, type ServerMsg, type World, type CustomStructure,
+  B, BIN, NET, PLAYER, binType, chunkKey, circuitId, decodeMobs, decodePlayers, decodeState, encodeInput, isDiode, type PlayerView, type ServerMsg, type World, type CustomStructure,
 } from "../../../shared/src/index.js";
 import type { Atlas } from "../atlas.js";
 import type { Session } from "../game/session.js";
@@ -13,6 +13,9 @@ import type { InteractNet, Interaction } from "../interact/interaction.js";
 import type { PlayerController } from "../player/playerController.js";
 import { showDisconnected } from "../ui/pauseMenu.js";
 import type { ChunkManager } from "../world/chunkManager.js";
+import type { WireMeshes } from "../world/wireMeshes.js";
+import type { PistonMeshes } from "../world/pistonMeshes.js";
+import { FrameItems } from "../world/frameItems.js";
 import type { Connection } from "./connection.js";
 import { RemotePlayers } from "./remotePlayers.js";
 import type { ClientMobs, MobView } from "../mobs/clientMobs.js";
@@ -21,6 +24,8 @@ import { WorldSync } from "./worldSync.js";
 export interface NetDeps {
   world: World;
   chunks: ChunkManager;
+  wires?: WireMeshes;
+  pistons?: PistonMeshes;
   scene: THREE.Scene;
   atlas: Atlas;
   camera: THREE.Camera;
@@ -40,6 +45,7 @@ export interface NetInfo {
 export class NetClient {
   readonly sync: WorldSync;
   readonly remote: RemotePlayers;
+  private readonly frames: FrameItems;
   readonly info: NetInfo = { ping: 0, serverChunks: 0, serverTickMs: 0 };
   /** Tăng mỗi lần vung tay (người khác thấy hoạt ảnh). */
   swings = 0;
@@ -54,9 +60,13 @@ export class NetClient {
   /** (6b) mũi tên, hiệu ứng. */
   onArrows: (m: Extract<ServerMsg, { t: "arrows" }>) => void = () => undefined;
   onFx: (m: Extract<ServerMsg, { t: "fx" }>) => void = () => undefined;
+  onSculkFx: (m: Extract<ServerMsg, { t: "sculkFx" }>) => void = () => undefined;
+  onSculkWarning: (level: number) => void = () => undefined;
+  onWardenFx: (m: Extract<ServerMsg, { t: "wardenFx" }>) => void = () => undefined;
   onFangs: (m: Extract<ServerMsg, { t: "fangs" }>) => void = () => undefined; // (8c) nanh pháp sư
   /** (10a) Đã sang cõi khác (sau khi bỏ chunk / sinh vật / vật phẩm / người khác): worker, mũi tên, bầu trời. */
   onDim: (dim: number) => void = () => undefined;
+  onLastDeath: (m: Extract<ServerMsg, { t: "lastDeath" }>["location"]) => void = () => undefined;
   /** (7a) sinh vật mới / đổi / mất; trúng đòn; giờ; nằm / dậy; điểm hồi sinh mới. */
   /** Sinh vật phía client (gói MOBS, mobHurt, dây dắt). */
   mobs: ClientMobs | null = null;
@@ -65,6 +75,9 @@ export class NetClient {
   onTime: (time: number) => void = () => undefined;
   /** (9a) Chế độ quản trị của mình đổi. */
   onAdmin: (on: boolean) => void = () => undefined;
+  onMapPlayers: (m: Extract<ServerMsg, { t: "mapPlayers" }>) => void = () => undefined;
+  onGatewayBeam: (m: Extract<ServerMsg, { t: "gatewayBeam" }>) => void = () => undefined;
+  onClouds: (list: number[]) => void = () => undefined; // (11c1) đám hơi tím của rồng
   onSleep: (on: boolean) => void = () => undefined;
   onRespawnAt: (p: { x: number; y: number; z: number }) => void = () => undefined;
   /** (7b) TNT bắt đầu cháy ngòi. */
@@ -73,11 +86,24 @@ export class NetClient {
   private readonly looks = new Map<number, { held: string | null; off: string | null; armor: (string | null)[] }>();
 
   constructor(readonly conn: Connection, private readonly d: NetDeps) {
+    this.frames = new FrameItems(d.scene, d.world);
     // thay đổi do server (nước chảy, cây lớn, người khác): việc nền, không chen trước việc tải chunk mới
-    this.sync = new WorldSync(d.world, conn, (x, _y, z, light) => d.chunks.onBlockChanged(x, z, { urgent: false, light }));
+    this.sync = new WorldSync(d.world, conn, (x, y, z, light, before, after) => {
+      d.wires?.changed(x, y, z, before, after);
+      const ids = [circuitId(before), circuitId(after)];
+      if (ids.some(id => id === B.ITEM_FRAME || id === B.WING_DISPLAY)) this.frames.changed(x, y, z);
+      const moving = d.pistons?.has(x, y, z) ?? false;
+      if (!moving && d.wires && (ids.every(id => id === B.REDSTONE_WIRE || id === B.AIR || isDiode(id)) ||
+        ids.every(id => id === B.OBSERVER))) return;
+      d.chunks.onBlockChanged(x, z, { urgent: moving, light });
+    }, c => d.wires?.scan(c), (x, y, z) => this.frames.changed(x, y, z));
     d.chunks.onGenStart = (cx, cz) => this.sync.genStart(cx, cz);
-    d.chunks.onAdded = (c) => this.sync.added(c);
-    d.chunks.onRemoved = (cx, cz) => this.sync.removed(cx, cz);
+    d.chunks.onAdded = (c) => { this.sync.added(c); d.wires?.scan(c); this.frames.added(c.cx, c.cz); };
+    d.chunks.onRemoved = (cx, cz) => { this.sync.removed(cx, cz); d.wires?.remove(cx, cz); this.frames.remove(cx, cz); };
+    d.chunks.onMeshed = (cx, cz, latest) => {
+      d.wires?.changedLight(cx, cz);
+      if (latest) d.pistons?.meshed(cx, cz);
+    };
     d.chunks.isReady = (k) => this.sync.ready(k);
     this.remote = new RemotePlayers(d.scene, d.atlas);
     conn.onClose = showDisconnected; // (9a) bảng báo + nút về menu chính
@@ -150,7 +176,7 @@ export class NetClient {
     const t = binType(buf);
     if (t === BIN.STATE) {
       const st = decodeState(buf);
-      if (st) this.d.player.onServerState(st.seq, st.state);
+      if (st) this.d.player.onServerState(st.seq, st.state, st.external);
     } else if (t === BIN.PLAYERS) {
       const views: PlayerView[] = decodePlayers(buf).map((p) => {
         const l = this.looks.get(p.id);
@@ -167,9 +193,14 @@ export class NetClient {
     const s = this.session!;
     switch (m.t) {
       case "chunk":
-        return this.sync.chunk(m.cx, m.cz, m.cells);
+        this.sync.chunk(m.cx, m.cz, m.cells);
+        if (this.sync.ready(chunkKey(m.cx, m.cz))) for (const f of m.frames ?? []) this.frames.apply(f);
+        return;
       case "blocks":
-        return this.sync.blocks(m.list);
+        if (m.pistons) this.d.pistons?.begin(m.pistons);
+        this.sync.blocks(m.list);
+        for (const f of m.frames ?? []) if (this.sync.ready(chunkKey(f[0] >> 4, f[2] >> 4))) this.frames.apply(f);
+        return;
       case "join":
         return this.remote.join(m.id, m.name);
       case "leave":
@@ -188,10 +219,12 @@ export class NetClient {
         return s.screen.close();
       case "furnace":
         return s.furnaceProgress(m);
+      case "brewing":
+        return s.brewProgress(m); // (11p)
       case "items":
         return s.items.apply(m.up, m.gone);
       case "fall":
-        return this.interact!.falling.start(m.x, m.y, m.z, m.cell & 255, m.cell >> 8);
+        return this.interact!.falling.start(m.x, m.y, m.z, m.cell & 0xffff, m.cell >> 16);
       case "chat":
         return this.onChat(m);
       case "admin": // (9a) /admin bật / tắt chế độ quản trị
@@ -206,17 +239,29 @@ export class NetClient {
         return this.onArrows(m);
       case "fx":
         return this.onFx(m);
+      case "sculkFx":
+        return this.onSculkFx(m);
+      case "sculkWarning":
+        return this.onSculkWarning(m.level);
+      case "wardenFx":
+        return this.onWardenFx(m);
       case "fangs":
         return this.onFangs(m);
       case "dim": // (10a) qua cổng / hồi sinh từ Vực Lửa: dựng lại thế giới của cõi mới
         this.sync.reset(m.dim);
         this.d.chunks.reset();
+        this.d.pistons?.clear();
+        this.frames.clear();
         this.remote.clear();
         this.looks.clear();
         this.mobs?.clear();
+        this.onClouds([]);
         s.items.clear();
         this.onDim(m.dim);
+        if (m.yaw !== undefined) this.d.player.face(m.yaw); // (11b) tới Cõi Hư Không: quay về đảo chính
         return this.d.player.teleport(m.x, m.y, m.z);
+      case "lastDeath":
+        return this.onLastDeath(m.location);
       case "mobHurt":
         return this.mobs?.hurt(m.id, m.crit);
       case "leashes": // (7d)
@@ -233,6 +278,11 @@ export class NetClient {
         return this.onTime(m.time);
       case "sleep":
         return this.onSleep(m.on);
+      case "mapPlayers":
+        return this.onMapPlayers(m);
+      case "gatewayBeam": return this.onGatewayBeam(m);
+      case "clouds":
+        return this.onClouds(m.list);
       case "respawnAt":
         return this.onRespawnAt(m);
       case "tnt":

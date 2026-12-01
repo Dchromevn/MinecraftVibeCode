@@ -9,6 +9,7 @@ import { itemDef } from "./items.js";
 import { liquidFlow } from "./liquids.js";
 import { LIQUIDS } from "./tickConstants.js";
 import { B } from "./blocks.js";
+import { END } from "./endConstants.js";
 import type { Rng } from "./rng.js";
 
 export interface ItemEntity {
@@ -48,7 +49,7 @@ export function distToPlayer(e: ItemEntity, p: { x: number; y: number; z: number
 /** Tiến dt giây. player: chân người chơi (null = không hút); trả về false khi hết hạn. */
 export function stepItem(e: ItemEntity, dt: number, cell: CellReader, player: { x: number; y: number; z: number } | null): boolean {
   e.age += dt;
-  if (e.age >= DROPPED.LIFETIME_S) return false;
+  if (e.age >= DROPPED.LIFETIME_S || e.y < END.VOID_Y) return false; // (11b) rơi khỏi đáy thế giới: mất
   e.pickupDelay = Math.max(0, e.pickupDelay - dt);
   if (cell(Math.floor(e.x), Math.max(0, Math.floor(e.y)), Math.floor(e.z)) < 0) return true; // chunk chưa tải: đứng yên
   if (player && e.pickupDelay === 0 && distToPlayer(e, player) < DROPPED.PICKUP_RADIUS) {
@@ -63,7 +64,7 @@ export function stepItem(e: ItemEntity, dt: number, cell: CellReader, player: { 
   }
   // trong chất lỏng: bị dòng chảy đẩy ngang; trong nước thì nổi dần lên
   const bx = Math.floor(e.x), by = Math.floor(e.y + DROPPED.SIZE / 2), bz = Math.floor(e.z);
-  const here = cell(bx, by, bz) & 255;
+  const here = cell(bx, by, bz) & 0xffff;
   if (here === B.LAVA && !itemDef(e.stack.item)?.fireproof) return false; // rơi vào dung nham: cháy mất ((10d2) đồ netherite thì nổi)
   const inWater = here === B.WATER || here === B.LAVA;
   if (here === B.WATER) {

@@ -2,13 +2,15 @@
 // 16 block. Chỉ vẽ mặt lộ; AO + ánh sáng mượt theo đỉnh; nước hạ 1/8, tối dần theo độ sâu.
 // Đỉnh theo tọa độ trong chunk (0..16) để giữ chính xác ở xa gốc tọa độ.
 import {
-  BED_PARTS, B, BLOCKS, CHUNK_HEIGHT, COLORS, chestHalf, facingDir, furnaceLit, liquidFalling, liquidLevel, withColor,
+  BED_PARTS, B, BLOCKS, CHUNK_HEIGHT, COLORS, chestHalf, chestTrapped, facingDir, furnaceLit, liquidFalling, liquidLevel, withColor,
 } from "../../../shared/src/index.js";
 import type { TileUV } from "../atlas.js";
-import { regionIndex, type Region } from "../../../shared/src/index.js";
+import { BLOCK_ID_LIMIT, regionIndex, type Region } from "../../../shared/src/index.js";
 import { GeomBuilder, type MeshArrays } from "./geomBuilder.js";
 import { addSpecial, type SpecialUv } from "./specialBlocks.js";
 import { sectionConnectivity } from "./connectivity.js";
+import { SCULK_TEX } from "./sculkMesh.js";
+import { REDSTONE_MODEL_TEXTURES } from "./nativeRedstoneModels.js";
 
 export const SECTION_H = 16;
 export const SECTIONS = CHUNK_HEIGHT / SECTION_H;
@@ -35,8 +37,8 @@ const WATER_TINT = [0.55, 0.75, 1.0] as const;
 const NO_TINT = [1, 1, 1] as const;
 const UNDERWATER_FALLOFF = 0.35; // càng lớn đáy sâu càng tối nhanh
 
-const OPAQUE = new Uint8Array(256);
-const CUBE_SOLID = new Uint8Array(256); // khối đầy đủ, che mặt kề
+const OPAQUE = new Uint8Array(BLOCK_ID_LIMIT);
+const CUBE_SOLID = new Uint8Array(BLOCK_ID_LIMIT); // khối đầy đủ, che mặt kề
 for (const b of BLOCKS) {
   OPAQUE[b.id] = b.opaque ? 1 : 0;
   CUBE_SOLID[b.id] = b.render === "cube" && !b.transparent ? 1 : 0;
@@ -59,14 +61,20 @@ export const STEM_ATTACHED_TEX: Readonly<Record<number, string>> = {
 /** (10d2) Ảnh mỏ neo hồi sinh: mặt trên tắt / sáng, mặt bên nạp 0..4. */
 export const ANCHOR_TEX = ["respawn_anchor_top_off", "respawn_anchor_top", ...[0, 1, 2, 3, 4].map((i) => `respawn_anchor_side${i}`)];
 
+/** (12d) Rương bẫy (trên, dưới, bên, trước, trước nửa B, trước nửa A) và mặt trước đứng của máy phân phát / thả. */
+export const MACHINE_TEX = ["trapped_chest_top", "trapped_chest_side", "trapped_chest_front", "trapped_chest_front_b", "trapped_chest_front_a",
+  "dispenser_front_vertical", "dropper_front_vertical"];
+
 export interface UvTable extends SpecialUv {
   snowSide: TileUV;
   furnaceOn: TileUV;
   chestFront: [TileUV, TileUV]; // mặt trước rương đôi theo nửa A, nửa B (khóa ở giữa)
+  trapped: TileUV[]; // (12d) rương bẫy: [trên, dưới, bên, trước, trước nửa A, trước nửa B] theo chỉ số ô như blocks
+  verticalFront: Partial<Record<number, TileUV>>; // (12d) máy phân phát / thả quay lên / xuống
   anchor: TileUV[]; // (10d2) mỏ neo hồi sinh: mặt trên tắt / sáng, mặt bên theo số lần nạp 0..4
 }
 
-export function buildUvTable(uv: (name: string) => TileUV): UvTable {
+export function buildUvTable(uv: (name: string) => TileUV, dragonHead?: TileUV): UvTable {
   return {
     blocks: BLOCKS.map((b) => [uv(b.tex.top), uv(b.tex.bottom), uv(b.tex.side), uv(b.tex.front ?? b.tex.side)]),
     snowSide: uv("snow_side"),
@@ -78,8 +86,14 @@ export function buildUvTable(uv: (name: string) => TileUV): UvTable {
     bedFootEnd: uv("bed_foot_end"),
     furnaceOn: uv("furnace_front_on"),
     chestFront: [uv("chest_front_b"), uv("chest_front_a")], // nửa A nằm bên phải khi nhìn mặt trước
+    trapped: ["trapped_chest_top", "trapped_chest_top", "trapped_chest_side", "trapped_chest_front", "trapped_chest_front_b", "trapped_chest_front_a"].map(uv),
+    verticalFront: { [B.DISPENSER]: uv("dispenser_front_vertical"), [B.DROPPER]: uv("dropper_front_vertical") },
     anchor: ANCHOR_TEX.map(uv),
     farmlandWet: uv("farmland_wet"),
+    cauldronWater: uv("water_cauldron"), // (11p)
+    dragonHead,
+    sculk: Object.fromEntries(SCULK_TEX.map(name => [name, uv(name)])),
+    redstone: Object.fromEntries(REDSTONE_MODEL_TEXTURES.map(name => [name, uv(name)])),
     crops: BLOCKS.map((b) => CROP_TEX[b.id]?.map(uv)),
     // block có màu (Giai đoạn 4f): [id][màu][trên, dưới, bên, trước]
     colored: BLOCKS.map((b) => b.colorTex && COLORS.map((_, c) => {
@@ -156,7 +170,7 @@ export function meshRegion(region: Region, light: Uint8Array, uvt: UvTable): Sec
       for (let z = 0; z < 16; z++) {
         for (let x = 0; x < 16; x++) {
           const id = at(x, y, z);
-          if (id === B.AIR) continue;
+          if (id === B.AIR || id === B.REDSTONE_WIRE) continue;
           const def = BLOCKS[id]!;
           if (def.render === "none") continue;
           const cellLight = [sky(x, y, z) / 15, blk(x, y, z) / 15];
@@ -169,7 +183,10 @@ export function meshRegion(region: Region, light: Uint8Array, uvt: UvTable): Sec
           const builder = isWater ? water : def.translucent ? glass : solid;
           const top = isLiquid ? (at(x, y + 1, z) === id ? 1 : liquidTop(meta)) : isLayer ? LAYER_TOP : 1;
           // block có hướng (lò, rương): mặt trước quay theo dữ liệu phụ
-          const frontFace: number = def.meta === "facing" || def.meta === "chest" ? FACE_OF_DIR[facingDir(meta)]! : -1;
+          const machine = def.meta === "dispenser" ? meta & 7 : -1; // (12d) mặt trước 6 hướng; quay lên / xuống dùng mặt trước đứng
+          const frontFace: number = def.meta === "facing" || def.meta === "chest" ? FACE_OF_DIR[facingDir(meta)]!
+            : machine >= 0 ? (machine < 4 ? FACE_OF_DIR[machine]! : machine === 4 ? 2 : 3) : -1;
+          const trapped = id === B.CHEST && chestTrapped(meta);
           const snowAbove = id === B.GRASS && at(x, y + 1, z) === B.SNOW_LAYER;
 
           for (let fi = 0; fi < 6; fi++) {
@@ -188,7 +205,9 @@ export function meshRegion(region: Region, light: Uint8Array, uvt: UvTable): Sec
             const slot = frontFace < 0 || f.n[1] !== 0 ? f.slot : fi === frontFace ? 3 : 2;
             let uv = def.colorTex ? uvt.colored[id]![meta & 15]![slot]! : uvt.blocks[id]![slot]!;
             if (fi === frontFace && id === B.FURNACE && furnaceLit(meta)) uv = uvt.furnaceOn;
-            if (fi === frontFace && id === B.CHEST && chestHalf(meta) > 0) uv = uvt.chestFront[chestHalf(meta) - 1]!;
+            if (trapped) uv = uvt.trapped[slot]!;
+            if (fi === frontFace && id === B.CHEST && chestHalf(meta) > 0) uv = trapped ? uvt.trapped[3 + chestHalf(meta)]! : uvt.chestFront[chestHalf(meta) - 1]!;
+            if (machine >= 4) uv = fi === frontFace ? uvt.verticalFront[id]! : uvt.blocks[id]![0]!;
             if (id === B.RESPAWN_ANCHOR && f.n[1] >= 0) uv = uvt.anchor[f.n[1] === 1 ? (meta & 7 ? 1 : 0) : 2 + Math.min(4, meta & 7)]!; // (10d2)
             if (snowAbove && f.n[1] === 0) uv = uvt.snowSide;
             const vTop = f.n[1] === 0 ? uv.v0 + (uv.v1 - uv.v0) * top : uv.v1;

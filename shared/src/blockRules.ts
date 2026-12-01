@@ -4,11 +4,16 @@ import { B, BLOCKS } from "./blocks.js";
 import { HDX, HDZ, cellId, cellMeta, doorUpper, torchWall } from "./blockMeta.js";
 import { collisionBoxes } from "./blockShapes.js";
 import { chestPartner, linkedCell, pairDoors, updateRailsAround, type PlacedCell } from "./placement.js";
+import { isShellBox } from "./endCityItems.js";
 import { chestMeta, facingDir } from "./blockMeta.js";
 import { isFarmPlant, stemDetach } from "./crops.js";
 import { isFlower, isLeaves, isSapling } from "./woods.js";
 import { SLAB_DOUBLE, isDoor, isFence, isSlab, isStairs, isWall, updateStairsAround } from "./building.js";
-import { isPlate, isPowerSource, isSwitch, lanternHanging, refreshIronDoors, switchAnchor } from "./decor.js";
+import { isPlate, isSwitch, lanternHanging, switchAnchor } from "./decor.js";
+import { dustSupport, isDiode } from "./redstone/power.js";
+import { PISTON, attachedPiston, isPiston, pistonFront } from "./redstone/piston.js";
+import { chorusFlowerSurvives, chorusPlantSurvives } from "./chorus.js";
+import { SCULK_FACES } from "./deepDarkConstants.js";
 
 /**
  * Chuột phải vào block này (không ngồi) thì dùng block thay vì đặt / ăn: bàn chế tạo, rương, lò, cửa gỗ mọi loài (cửa sắt
@@ -17,12 +22,18 @@ import { isPlate, isPowerSource, isSwitch, lanternHanging, refreshIronDoors, swi
 /** (8b3) Đe (cả bản sứt). */
 export const isAnvil = (id: number): boolean => id === B.ANVIL || id === B.CHIPPED_ANVIL || id === B.DAMAGED_ANVIL;
 
+export const frameInteraction = (cell: number, sneaking: boolean, held: boolean): boolean => {
+  const id = cellId(cell);
+  return (id === B.WING_DISPLAY || id === B.ITEM_FRAME) && (!sneaking || !held || !!(cellMeta(cell) & 32));
+};
+
 export function isUsableBlock(id: number): boolean {
-  return id === B.WORKBENCH || id === B.CHEST || id === B.FURNACE || id === B.BED || id === B.ENCHANTING_TABLE || isAnvil(id) || id === B.GRINDSTONE || id === B.SMITHING_TABLE || id === B.RESPAWN_ANCHOR || (isDoor(id) && id !== B.IRON_DOOR) || isSwitch(id);
+  if (isDiode(id) || id === B.COMPOSTER || id === B.HOPPER || id === B.DISPENSER || id === B.DROPPER) return true; // (12d)
+  return isShellBox(id) || id === B.WING_DISPLAY || id === B.ITEM_FRAME || id === B.ENDER_CHEST || id === B.WORKBENCH || id === B.CHEST || id === B.FURNACE || id === B.BED || id === B.ENCHANTING_TABLE || isAnvil(id) || id === B.GRINDSTONE || id === B.SMITHING_TABLE || id === B.RESPAWN_ANCHOR || id === B.BREWING_STAND || id === B.CAULDRON || (isDoor(id) && id !== B.IRON_DOOR) || isSwitch(id) || id === B.OAK_TRAPDOOR || id === B.OAK_FENCE_GATE || id === B.REDSTONE_WIRE;
 }
 
 export interface BlockAccess {
-  /** id | dữ liệu phụ << 8; âm = chunk chưa tải. */
+  /** id | dữ liệu phụ << 16; âm = chunk chưa tải. */
   getCell(x: number, y: number, z: number): number;
   /** Ghi block (và báo cho mesh/ánh sáng). */
   setCell(x: number, y: number, z: number, id: number, meta: number): void;
@@ -67,7 +78,7 @@ export function cactusSidesFree(idAt: IdAt, x: number, y: number, z: number): bo
 }
 
 /** Block ở ô có còn chỗ bám không. */
-export function hasSupport(cell: number, x: number, y: number, z: number, idAt: IdAt): boolean {
+export function hasSupport(cell: number, x: number, y: number, z: number, idAt: IdAt, cellAt: IdAt = idAt): boolean {
   const id = cellId(cell), m = cellMeta(cell);
   const below = idAt(x, y - 1, z);
   if (isSapling(id) || isFlower(id)) return below === B.GRASS || below === B.DIRT || below === B.FARMLAND;
@@ -78,6 +89,17 @@ export function hasSupport(cell: number, x: number, y: number, z: number, idAt: 
     return isFullSolid(below) && idAt(x, y + 1, z) === id;
   }
   switch (id) {
+    case B.PISTON_HEAD:
+      return !!attachedPiston(cellAt, [x, y, z], m);
+    case B.REDSTONE_WIRE: case B.REPEATER: case B.COMPARATOR:
+      return dustSupport(cellAt(x, y - 1, z));
+    case B.ITEM_FRAME: case B.WING_DISPLAY:
+      return isFullSolid(idAt(x - HDX[m & 3]!, y, z - HDZ[m & 3]!));
+    case B.SCULK_VEIN:
+      return SCULK_FACES.some(([dx, dy, dz], i) => (m & (1 << i)) !== 0 && isFullSolid(idAt(x + dx, y + dy, z + dz)));
+    case B.SCULK_SENSOR:
+    case B.SCULK_SHRIEKER:
+      return isFullSolid(below) || BLOCKS[below]?.render === "slab";
     case B.FIRE:
       return isFullSolid(below);
     case B.SOUL_FIRE: // (10b) chỉ cháy trên cát / đất linh hồn
@@ -86,6 +108,8 @@ export function hasSupport(cell: number, x: number, y: number, z: number, idAt: 
       return FUNGUS_SOIL.has(below);
     case B.NETHER_WART:
       return below === B.SOUL_SAND;
+    case B.BROWN_MUSHROOM: case B.RED_MUSHROOM: // (11p) nấm: trên khối đặc
+      return isFullSolid(below);
     case B.WEEPING_VINES: { // rủ dưới khối đặc / dây khác; xoắn: mọc trên khối đặc / dây khác
       const up = idAt(x, y + 1, z);
       return up === B.WEEPING_VINES || isFullSolid(up);
@@ -94,13 +118,18 @@ export function hasSupport(cell: number, x: number, y: number, z: number, idAt: 
       return below === B.TWISTING_VINES || isFullSolid(below);
     case B.CARPET:
       return below !== B.AIR && !BLOCKS[below]!.liquid;
+    case B.SOUL_LANTERN:
     case B.LANTERN: {
       const n = lanternHanging(m) ? idAt(x, y + 1, z) : below;
       return isFullSolid(n) || isFence(n) || isWall(n);
     }
     case B.CACTUS:
       return (below === B.SAND || below === B.CACTUS) && cactusSidesFree(idAt, x, y, z);
-    case B.TORCH: case B.SOUL_TORCH: {
+    case B.CHORUS_PLANT: // (11b) phá khúc dưới thì cả cây đổ (settle lan dần lên trên)
+      return chorusPlantSurvives(idAt, x, y, z);
+    case B.CHORUS_FLOWER:
+      return chorusFlowerSurvives(idAt, x, y, z);
+    case B.TORCH: case B.SOUL_TORCH: case B.REDSTONE_TORCH: case B.REDSTONE_TORCH_OFF: {
       const wall = torchWall(m);
       // đuốc trên sàn: khối đầy, hoặc đầu cột rào (như đuốc trong hầm mỏ)
       if (wall === null) return isFullSolid(below) || isFence(below) || isWall(below);
@@ -148,15 +177,16 @@ export function hasSupport(cell: number, x: number, y: number, z: number, idAt: 
  * và hộp va chạm của block mới không chồng lên hộp người chơi (nếu có).
  */
 export function canPlace(cells: readonly PlacedCell[], getCell: (x: number, y: number, z: number) => number, player: number[] | null): boolean {
-  const planned = new Map(cells.map((c) => [`${c.x},${c.y},${c.z}`, c.id | (c.meta << 8)]));
+  const planned = new Map(cells.map((c) => [`${c.x},${c.y},${c.z}`, c.id | (c.meta << 16)]));
   const cellAt = (x: number, y: number, z: number): number => planned.get(`${x},${y},${z}`) ?? getCell(x, y, z);
-  const idAt: IdAt = (x, y, z) => Math.max(0, cellAt(x, y, z)) & 255;
+  const idAt: IdAt = (x, y, z) => Math.max(0, cellAt(x, y, z)) & 0xffff;
   for (const c of cells) {
     const cur = getCell(c.x, c.y, c.z);
-    const slabMerge = isSlab(c.id) && c.meta === SLAB_DOUBLE && (cur & 255) === c.id && cur >> 8 !== SLAB_DOUBLE;
-    if (cur < 0 || c.y < 1 || c.y > 127 || (!isReplaceable(cur & 255) && !slabMerge)) return false;
-    const cell = c.id | (c.meta << 8);
-    if (!hasSupport(cell, c.x, c.y, c.z, idAt)) return false;
+    const slabMerge = isSlab(c.id) && c.meta === SLAB_DOUBLE && (cur & 0xffff) === c.id && cur >> 16 !== SLAB_DOUBLE;
+    if (cur < 0 || c.y < 1 || c.y > 127 || (!isReplaceable(cur & 0xffff) && !slabMerge)) return false;
+    const cell = c.id | (c.meta << 16);
+    if (!hasSupport(cell, c.x, c.y, c.z, idAt, cellAt) ||
+      (c.id === B.REDSTONE_WIRE || isDiode(c.id)) && BLOCKS[cur & 0xffff]?.liquid) return false;
     if (!player) continue;
     for (const b of collisionBoxes(cell, c.x, c.y, c.z, idAt)) {
       if (c.x + b[0] < player[3]! && c.x + b[3] > player[0]! && c.y + b[1] < player[4]! && c.y + b[4] > player[1]!
@@ -184,7 +214,7 @@ export function settle(
   startFalling: (x: number, y: number, z: number, id: number, meta: number) => void,
 ): Dropped[] {
   const drops: Dropped[] = [];
-  const idAt: IdAt = (x, y, z) => Math.max(0, acc.getCell(x, y, z)) & 255;
+  const idAt: IdAt = (x, y, z) => Math.max(0, acc.getCell(x, y, z)) & 0xffff;
   const queue: [number, number, number][] = [];
   const push = (x: number, y: number, z: number): void => {
     queue.push([x, y, z]);
@@ -196,22 +226,22 @@ export function settle(
     if (y < 1 || y > 127) continue;
     const cell = acc.getCell(x, y, z);
     if (cell <= 0) continue;
-    const id = cell & 255;
-    if (!hasSupport(cell, x, y, z, idAt)) {
+    const id = cell & 0xffff;
+    if (!hasSupport(cell, x, y, z, idAt, (a, b, c) => acc.getCell(a, b, c))) {
       const other = linkedCell(cell, x, y, z);
       acc.setCell(x, y, z, B.AIR, 0);
       if (other && idAt(other.x, other.y, other.z) === id) {
         acc.setCell(other.x, other.y, other.z, B.AIR, 0);
         push(other.x, other.y, other.z);
       }
-      drops.push({ id, meta: cell >> 8, forced: true, x, y, z });
+      drops.push({ id, meta: cell >> 16, forced: true, x, y, z });
       if (id === B.RAIL) updateRailsAround(x, y, z, idAt, (px, py, pz, m) => acc.setCell(px, py, pz, B.RAIL, m));
       push(x, y, z);
-    } else if (stemDetach(id, cell >> 8, x, y, z, idAt) !== null) {
-      acc.setCell(x, y, z, id, stemDetach(id, cell >> 8, x, y, z, idAt)!); // quả bị phá: thân về tuổi 7
+    } else if (stemDetach(id, cell >> 16, x, y, z, idAt) !== null) {
+      acc.setCell(x, y, z, id, stemDetach(id, cell >> 16, x, y, z, idAt)!); // quả bị phá: thân về tuổi 7
     } else if (BLOCKS[id]!.falls && canFallInto(idAt(x, y - 1, z))) {
       acc.setCell(x, y, z, B.AIR, 0);
-      startFalling(x, y, z, id, cell >> 8);
+      startFalling(x, y, z, id, cell >> 16);
       push(x, y, z);
     }
   }
@@ -225,22 +255,33 @@ export function breakAt(
 ): Dropped[] {
   const cell = acc.getCell(x, y, z);
   if (cell <= 0) return [];
-  const id = cell & 255;
+  const id = cell & 0xffff;
+  if (id === B.PISTON_HEAD) {
+    const base = attachedPiston((a, b, c) => acc.getCell(a, b, c), [x, y, z], cellMeta(cell));
+    if (base) return breakAt(acc, ...base, startFalling);
+  }
   const changed = [{ x, y, z }];
   const other = linkedCell(cell, x, y, z);
+  if (isPiston(id) && (cellMeta(cell) & PISTON.EXTENDED)) {
+    const head = pistonFront([x, y, z], cellMeta(cell)), h = acc.getCell(...head);
+    if (cellId(h) === B.PISTON_HEAD && attachedPiston((a, b, c) => acc.getCell(a, b, c), head, cellMeta(h))) {
+      acc.setCell(...head, B.AIR, 0);
+      changed.push({ x: head[0], y: head[1], z: head[2] });
+    }
+  }
   acc.setCell(x, y, z, B.AIR, 0);
-  if (other && (Math.max(0, acc.getCell(other.x, other.y, other.z)) & 255) === id) {
+  if (other && (Math.max(0, acc.getCell(other.x, other.y, other.z)) & 0xffff) === id) {
     acc.setCell(other.x, other.y, other.z, B.AIR, 0);
     changed.push(other);
   }
-  const idAt: IdAt = (a, b, c) => Math.max(0, acc.getCell(a, b, c)) & 255;
+  const idAt: IdAt = (a, b, c) => Math.max(0, acc.getCell(a, b, c)) & 0xffff;
   if (id === B.RAIL) updateRailsAround(x, y, z, idAt, (px, py, pz, m) => acc.setCell(px, py, pz, B.RAIL, m));
   updateStairsAround(x, y, z, (a, b, c) => acc.getCell(a, b, c), (a, b, c, i, m) => acc.setCell(a, b, c, i, m));
-  if (isPowerSource(id) || id === B.IRON_DOOR) refreshIronDoors((a, b, c) => acc.getCell(a, b, c), (a, b, c, i, m) => acc.setCell(a, b, c, i, m), x, y, z);
   // phá một nửa rương đôi: nửa kia trở lại rương đơn (giữ đồ của nó)
   const p = chestPartner(cell, x, y, z);
-  if (p && idAt(p.x, p.y, p.z) === B.CHEST) acc.setCell(p.x, p.y, p.z, B.CHEST, chestMeta(facingDir(cell >> 8), 0));
-  return [{ id, meta: cell >> 8, forced: false, x, y, z }, ...settle(acc, changed, startFalling)];
+  if (p && idAt(p.x, p.y, p.z) === B.CHEST) // giữ bit rương bẫy (12d) và số người đang mở của nửa còn lại
+    acc.setCell(p.x, p.y, p.z, B.CHEST, chestMeta(facingDir(cell >> 16), 0) | ((acc.getCell(p.x, p.y, p.z) >> 16) & ~15));
+  return [{ id, meta: cell >> 16, forced: false, x, y, z }, ...settle(acc, changed, startFalling)];
 }
 
 /** Đặt các ô (đã kiểm canPlace), cập nhật ray, xử lý dây chuyền (cát đặt lơ lửng thì rơi). */
@@ -249,12 +290,10 @@ export function placeCells(
   startFalling: (x: number, y: number, z: number, id: number, meta: number) => void,
 ): Dropped[] {
   for (const c of cells) acc.setCell(c.x, c.y, c.z, c.id, c.meta);
-  const idAt: IdAt = (a, b, c) => Math.max(0, acc.getCell(a, b, c)) & 255;
+  const idAt: IdAt = (a, b, c) => Math.max(0, acc.getCell(a, b, c)) & 0xffff;
   for (const c of cells) if (c.id === B.RAIL) updateRailsAround(c.x, c.y, c.z, idAt, (px, py, pz, m) => acc.setCell(px, py, pz, B.RAIL, m));
   for (const c of cells)
     if (isDoor(c.id)) pairDoors(c.x, c.y, c.z, (a, b, d) => acc.getCell(a, b, d), (a, b, d, i, m) => acc.setCell(a, b, d, i, m));
-  for (const c of cells)
-    if (isPowerSource(c.id) || c.id === B.IRON_DOOR) refreshIronDoors((a, b, d) => acc.getCell(a, b, d), (a, b, d, i, m) => acc.setCell(a, b, d, i, m), c.x, c.y, c.z);
   for (const c of cells)
     if (isStairs(c.id)) updateStairsAround(c.x, c.y, c.z, (a, b, d) => acc.getCell(a, b, d), (a, b, d, i, m) => acc.setCell(a, b, d, i, m));
   return settle(acc, cells, startFalling);

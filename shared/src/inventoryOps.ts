@@ -64,7 +64,7 @@ export function collectToCursor(inv: Inventory): void {
 
 /** Trỏ vào ô rồi bấm phím số: đổi chỗ với ô hotbar `hot` (ô giáp chỉ nhận đúng món). */
 export function swapWithHotbar(inv: Inventory, r: SlotRef, hot: number): void {
-  if (r.area === "main" && r.i === hot) return;
+  if (!inv.canRemove(r.area, r.i) || (r.area === "main" && r.i === hot)) return;
   const slots = inv.slots(r.area);
   const a = slots[r.i] ?? null, b = inv.main[hot] ?? null;
   if (b && !inv.accepts(r.area, r.i, b)) return;
@@ -76,7 +76,7 @@ export function swapWithHotbar(inv: Inventory, r: SlotRef, hot: number): void {
 export function takeFromSlot(inv: Inventory, r: SlotRef, all: boolean): ItemStack | null {
   const slots = inv.slots(r.area);
   const s = slots[r.i];
-  if (!s) return null;
+  if (!s || !inv.canRemove(r.area, r.i)) return null;
   const n = all ? s.count : 1;
   s.count -= n;
   if (s.count === 0) slots[r.i] = null;

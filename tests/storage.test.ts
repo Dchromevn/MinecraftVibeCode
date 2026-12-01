@@ -63,7 +63,7 @@ try {
     return -1;
   };
   check("khởi động lại: dùng seed đã lưu, giữ điểm hồi sinh", g2.seed === g1.seed && g2.spawn.x === g1.spawn.x && g2.spawn.z === g1.spawn.z);
-  check("khởi động lại: block đã sửa còn (cột đá cuội, rương)", [95, 96, 97].every((y) => cell(X + 2, y, Z + 2) === B.COBBLE) && (cell(X + 3, 95, Z + 2) & 255) === B.CHEST);
+  check("khởi động lại: block đã sửa còn (cột đá cuội, rương)", [95, 96, 97].every((y) => cell(X + 2, y, Z + 2) === B.COBBLE) && (cell(X + 3, 95, Z + 2) & 0xffff) === B.CHEST);
   check("khởi động lại: đồ trong rương, vật phẩm rơi còn",
     g2.entities.obtain(X + 3, 95, Z + 2, B.CHEST)!.slots[4]?.item === "emerald" && g2.items.list.some((e) => e.stack.item === "apple" && e.stack.count === 3));
   const inv = back.msgs.find((m) => m.t === "inv") as Extract<ServerMsg, { t: "inv" }> | undefined;

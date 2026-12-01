@@ -2,10 +2,17 @@
 // scripts/list-items.ts (tạo ITEMS.md) dùng chung được.
 import { allItems, itemDef } from "../../../shared/src/index.js";
 import { STR } from "../strings.js";
+import { potionName } from "../stringsPotions.js";
+import "../stringsCity.js";
+import "../stringsAncientCity.js";
+import "../stringsRedstone.js";
+import "../stringsEnd.js"; // (11a) tên mắt ender, khung cổng End... (tự gộp vào STR)
 
 /** Tên tiếng Việt của vật phẩm. */
 export function itemName(key: string): string {
   const d = itemDef(key);
+  const pot = potionName(key); // (11p) thuốc: tên ghép theo loại / cấp / thời gian
+  if (pot) return pot;
   if (STR.items[key]) return STR.items[key]!; // tên riêng (kéo...) trước tên ghép theo công cụ
   if (d?.tool) return `${STR.toolKinds[d.tool.kind] ?? d.tool.kind} ${STR.tiers[d.tool.tier] ?? d.tool.tier}`;
   if (d?.armor) return `${STR.armorPieces[d.armor.piece] ?? d.armor.piece} ${STR.tiers[d.armor.tier] ?? d.armor.tier}`;

@@ -29,7 +29,7 @@ check("mỗi làng nhiều nhà (≥ 3 nhà) và nằm trong 80 block từ tâm"
 
 // sinh các chunk của một làng
 const v = all.find((x) => x.type === "plains") ?? all[0]!;
-const chunks = new Map<string, { data: Uint8Array; meta: Uint8Array }>();
+const chunks = new Map<string, { data: Uint16Array; meta: Uint8Array }>();
 const chunk = (cx: number, cz: number) => {
   const k = `${cx},${cz}`;
   let c = chunks.get(k);
@@ -55,7 +55,7 @@ let path = 0, onGround = 0;
 for (const p of v.pieces.filter((q) => q.terrain)) {
   const c = p.t.cells;
   for (let i = 0; i < c.length; i += 4 * 7) {
-    if ((p.t.pal[c[i + 3]!]! & 255) !== B.DIRT_PATH || c[i + 1] !== 0) continue;
+    if ((p.t.pal[c[i + 3]!]! & 0xffff) !== B.DIRT_PATH || c[i + 1] !== 0) continue;
     const [x, , z] = worldOf(p, c[i]!, 0, c[i + 2]!), col = s.column(x, z);
     if (col.waterTop > col.height) continue;
     path++;
@@ -66,7 +66,7 @@ check("đường làng bám mặt đất (đường đất thay lớp cỏ trên
 let logsOnPath = 0;
 for (const p of v.pieces.filter((q) => q.terrain))
   for (let i = 0; i < p.t.cells.length; i += 4) {
-    if (p.t.cells[i + 1] !== 0 || (p.t.pal[p.t.cells[i + 3]!]! & 255) !== B.DIRT_PATH) continue;
+    if (p.t.cells[i + 1] !== 0 || (p.t.pal[p.t.cells[i + 3]!]! & 0xffff) !== B.DIRT_PATH) continue;
     const [x, , z] = worldOf(p, p.t.cells[i]!, 0, p.t.cells[i + 2]!), h = s.column(x, z).height;
     if (at(x, h + 1, z) === B.LOG || at(x, h + 1, z) === B.SPRUCE_LOG) logsOnPath++;
   }
@@ -85,7 +85,7 @@ check("rương làng có bảng đồ theo nghề (thợ rèn, nhà đồng cỏ
   // nhà 5 × 4 × 5 bằng ván, cửa ở mặt nam (z lớn)
   const house = (x: number, y: number, z: number): number => {
     if (x < 0 || x > 4 || z < 0 || z > 4 || y < 0 || y > 3) return 0;
-    if (x === 2 && z === 4 && (y === 1 || y === 2)) return B.DOOR | ((y === 2 ? 8 : 0) << 8);
+    if (x === 2 && z === 4 && (y === 1 || y === 2)) return B.DOOR | ((y === 2 ? 8 : 0) << 16);
     return x === 0 || x === 4 || z === 0 || z === 4 || y === 0 || y === 3 ? B.PLANKS : 0;
   };
   const t = captureStructure((x, y, z) => house(x - 100, y - 70, z - 100), [100, 70, 100], [104, 73, 104], 102, 71, 110);

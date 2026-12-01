@@ -1,5 +1,5 @@
 // Hotbar 9 ô và các thanh máu / đói / giáp / dưỡng khí phía trên (DOM), màn hình chết.
-import { PLAYER, HUNGER, EFFECTS, activeEffects, maxDurability, roman, xpLevel, type Inventory, type PlayerState, type Slot, RIDE } from "../../../shared/src/index.js";
+import { WINGS, PLAYER, HUNGER, EFFECTS, activeEffects, maxDurability, roman, xpLevel, type Inventory, type PlayerState, type Slot, RIDE } from "../../../shared/src/index.js";
 import { STR } from "../strings.js";
 import { STR_NETHER } from "../stringsNether.js";
 import { compassIcon, iconUrl, itemName } from "./itemIcons.js";
@@ -16,7 +16,7 @@ export function renderSlot(el: HTMLElement, s: Slot): void {
   el.classList.toggle("glint", ench.length > 0 || s?.item === "enchanted_book" || s?.item === "lodestone_compass");
   if (!s) return;
   const img = document.createElement("img");
-  img.src = needle ?? iconUrl(s.item);
+  img.src = s.item === "elytra" && s.damage >= WINGS.DURABILITY - 1 ? "/icons/sky_wings_frayed.png" : needle ?? iconUrl(s.item);
   el.appendChild(img);
   if (s.count > 1) {
     const c = document.createElement("span");

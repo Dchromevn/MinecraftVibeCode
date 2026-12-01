@@ -68,7 +68,7 @@ function treesNear(gen: ChunkGenerator, cx: number, cz: number): Tree[] {
   return out;
 }
 
-export function placeTrees(gen: ChunkGenerator, data: Uint8Array, meta: Uint8Array, cx: number, cz: number): void {
+export function placeTrees(gen: ChunkGenerator, data: Uint16Array, meta: Uint8Array, cx: number, cz: number): void {
   const x0 = cx * 16, z0 = cz * 16;
   const idx = (x: number, y: number, z: number): number =>
     x >= x0 && z >= z0 && x < x0 + 16 && z < z0 + 16 && y >= 0 && y < CHUNK_HEIGHT ? blockIndex(x - x0, y, z - z0) : -1;
@@ -109,7 +109,7 @@ export function placeTrees(gen: ChunkGenerator, data: Uint8Array, meta: Uint8Arr
   }
 }
 
-export function placeTallGrass(gen: ChunkGenerator, data: Uint8Array, cx: number, cz: number, cols: Column[]): void {
+export function placeTallGrass(gen: ChunkGenerator, data: Uint16Array, cx: number, cz: number, cols: Column[]): void {
   for (let lz = 0; lz < 16; lz++) {
     for (let lx = 0; lx < 16; lx++) {
       const col = cols[lz * 16 + lx]!;

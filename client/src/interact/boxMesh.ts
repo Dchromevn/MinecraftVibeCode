@@ -1,6 +1,6 @@
 // Khối hộp Three.js dùng ô texture trong atlas (vết nứt, block đang rơi).
 import * as THREE from "three";
-import { BLOCKS, slabBox, stairBoxes, stairsMeta, type BlockBox } from "../../../shared/src/index.js";
+import { BLOCKS, gateBoxes, slabBox, stairBoxes, stairsMeta, trapdoorBox, type BlockBox } from "../../../shared/src/index.js";
 import type { Atlas, TileUV } from "../atlas.js";
 
 /** Góc uv gốc của mỗi mặt BoxGeometry (4 đỉnh): (0,1) (1,1) (0,0) (1,0). */
@@ -22,6 +22,8 @@ export function shapeBoxes(blockId: number): readonly BlockBox[] {
   const r = BLOCKS[blockId]!.render;
   if (r === "stairs") return stairBoxes(stairsMeta(1, false)); // phía cao ở −X
   if (r === "slab") return [slabBox(0)];
+  if (r === "trapdoor") return [trapdoorBox(0)];
+  if (r === "gate") return gateBoxes(0);
   if (r === "carpet") return [[0, 0, 0, 1, 1 / 16, 1]];
   if (r === "plate") return [[1 / 16, 0, 1 / 16, 15 / 16, 2 / 16, 15 / 16]];
   if (r === "button") return [[3 / 16, 0, 4 / 16, 13 / 16, 4 / 16, 12 / 16]]; // to hơn nút thật cho dễ nhìn

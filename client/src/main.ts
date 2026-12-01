@@ -1,14 +1,12 @@
-// Client (Giai đoạn 5a): vào game bằng tên, thế giới / túi đồ / vật phẩm do server quyết định; client sinh
-// địa hình theo seed của server, ánh sáng / dựng mesh trong Web Worker, vật lý người chơi (tin client đến 5c).
-// Tham số URL: ?name= (vào luôn) ?pos=x,y,z (bắt đầu ở chế độ bay) ?look=yaw,pitch ?walk=1 ?fly=1
-// ?vd=8 ?nomsg=1 ?debug=1 ?nv=1 ?nocull=1
+// Client dựng địa hình từ seed và xử lý ánh sáng / mesh trong Web Worker.
 import * as THREE from "three";
-import { DIM, PLAYER, World, WORLD, allBlockTextureNames, inSafeZone, isRideFood, NetherBiomes, TerrainSampler, netherSeed } from "../../shared/src/index.js";
+import { usableWings, DIM, PLAYER, World, WORLD, nightVisionLight, allBlockTextureNames, inSafeZone, isRideFood, NetherBiomes, TerrainSampler, netherSeed } from "../../shared/src/index.js";
 import { STR } from "./strings.js";
 import { buildAtlas, loadTileTexture } from "./atlas.js";
 import { FlyCamera, lockPointer } from "./flyCamera.js";
 import { CombatClient } from "./game/combat.js";
 import { Particles } from "./fx/particles.js";
+import { SculkEffects } from "./fx/sculkFx.js";
 import { ClientArrows } from "./net/clientArrows.js";
 import { ClientMobs } from "./mobs/clientMobs.js";
 import { DayNight } from "./game/dayNight.js";
@@ -18,9 +16,13 @@ import { ChatBox, formatChat, itemListToChat } from "./ui/chat.js";
 import { createFog, createSky } from "./sky.js";
 import { Hud, FpsCounter } from "./hud.js";
 import { ANCHOR_TEX, CROP_TEX, STEM_ATTACHED_TEX, buildUvTable } from "./mesh/mesher.js";
+import { DRAGON_HEAD_TEXTURE } from "./mesh/dragonHead.js";
+import { SCULK_TEX } from "./mesh/sculkMesh.js";
+import { REDSTONE_MODEL_TEXTURES } from "./mesh/nativeRedstoneModels.js";
 import { WorkerPool } from "./workers/workerPool.js";
 import { ChunkMeshes } from "./world/chunkMeshes.js";
 import { ChunkManager } from "./world/chunkManager.js";
+import { PistonMeshes } from "./world/pistonMeshes.js";
 import { Interaction } from "./interact/interaction.js";
 import { FirstPersonArm } from "./player/arm.js";
 import { PlayerController } from "./player/playerController.js";
@@ -36,12 +38,18 @@ import { injectStyles } from "./ui/styles.js";
 import { debugLines } from "./ui/debugHud.js";
 import { PauseMenu, backToMenu } from "./ui/pauseMenu.js";
 import { MenuShot } from "./ui/menuBackground.js";
+import { WorldMapScreen } from "./ui/worldMap.js";
+import { GatewayBeams } from "./fx/gatewayBeams.js";
+import { DragonHud } from "./ui/dragonHud.js";
 import { ThirdPerson } from "./player/thirdPerson.js";
+import { WireMeshes } from "./world/wireMeshes.js";
+import { DUST_TEXTURES } from "./mesh/dustGeometry.js";
+import { MACHINE_TEX } from "./mesh/mesher.js";
 import { BRIGHTNESS_MAX_LIGHT, onSettingsChange, saveSettings, settings, showFpsLabel } from "./settings.js";
 const EXTRA_TEXTURES = [
   "crack_0", "crack_1", "crack_2", "crack_3", "crack_4", "snow_side", "rail_curved", "rail_t", "rail_cross", "bed_foot_side", "furnace_front_on",
-  "chest_front_a", "chest_front_b", "farmland_wet", "bed_head_end", "bed_foot_end",
-  ...Object.values(CROP_TEX).flat(), ...Object.values(STEM_ATTACHED_TEX), ...ANCHOR_TEX, // (10d2) mỏ neo hồi sinh
+  "chest_front_a", "chest_front_b", ...MACHINE_TEX, "farmland_wet", "bed_head_end", "bed_foot_end", "water_cauldron", // (11p) nước trong vạc
+  ...Object.values(CROP_TEX).flat(), ...Object.values(STEM_ATTACHED_TEX), ...ANCHOR_TEX, ...SCULK_TEX, ...DUST_TEXTURES, ...REDSTONE_MODEL_TEXTURES,
 ];
 const NIGHT_VISION = 0.45; // độ sáng tối thiểu khi bật nhìn đêm (debug)
 
@@ -60,7 +68,7 @@ async function main(): Promise<void> {
   const seed = welcome.seed;
 
   hud.setCenter(STR.loadingTextures);
-  const atlas = await buildAtlas([...allBlockTextureNames(), ...EXTRA_TEXTURES]);
+  const atlas = await buildAtlas([...allBlockTextureNames(), ...EXTRA_TEXTURES], 16, DRAGON_HEAD_TEXTURE);
   await preloadIcons();
 
   const renderer = new THREE.WebGLRenderer({ antialias: false });
@@ -80,9 +88,13 @@ async function main(): Promise<void> {
   const netherBiomes = new NetherBiomes(netherSeed(seed)); // (10b) tên biome, màu sương
   const workers = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
   const structures = await fetch("/structures.json").then((r) => (r.ok ? r.json() : null)).catch(() => null); // (7e) mẫu công trình
-  const pool = new WorkerPool(workers, { type: "init", seed, dim: welcome.dim, uvt: buildUvTable((n) => atlas.uv(n)), structures, customs: welcome.customs });
+  const headUv = atlas.missing.includes(DRAGON_HEAD_TEXTURE.name) ? undefined : atlas.uv(DRAGON_HEAD_TEXTURE.name);
+  const uvt = buildUvTable(n => atlas.uv(n), headUv);
+  const pool = new WorkerPool(workers, { type: "init", seed, dim: welcome.dim, uvt, structures, customs: welcome.customs });
   const meshes = new ChunkMeshes(scene, atlas.texture, await loadTileTexture("water"));
   const chunks = new ChunkManager(world, pool, meshes);
+  const wires = new WireMeshes(scene, world, atlas, meshes.uniforms);
+  const pistons = new PistonMeshes(scene, world, meshes, uvt, atlas);
   const vd = Number(params.get("vd")) || settings.viewDistance; // ?vd= (kiểm tra) hoặc Cài đặt
   chunks.viewDistance = Math.max(WORLD.VIEW_DISTANCE_MIN, Math.min(WORLD.VIEW_DISTANCE_MAX, vd));
   const effects = new ViewEffects(scene, camera, world);
@@ -113,7 +125,7 @@ async function main(): Promise<void> {
   fly.applyRotation();
 
   const arm = new FirstPersonArm(settings.fov, window.innerWidth / window.innerHeight);
-  const net = new NetClient(conn, { world, chunks, scene, atlas, camera, player, yaw: () => fly.yaw, pitch: () => fly.pitch, selfId: welcome.id });
+  const net = new NetClient(conn, { world, chunks, wires, pistons, scene, atlas, camera, player, yaw: () => fly.yaw, pitch: () => fly.pitch, selfId: welcome.id });
   net.onCustoms = (list, cuts) => pool.broadcast({ type: "customs", list, cuts }); // (8a) nhà tự lưu mới
   const session = new Session(scene, atlas, world, player, fly, renderer.domElement, welcome.respawn, conn);
   // 6a: chat, đánh nhau, vùng an toàn
@@ -126,13 +138,24 @@ async function main(): Promise<void> {
   };
   // 7a: sinh vật, ngày đêm, giường
   const particles = new Particles(scene);
+  const sculk = new SculkEffects(scene);
+  net.onSculkFx = m => sculk.apply(m);
+  net.onSculkWarning = n => sculk.showWarning(n);
+  net.onWardenFx = m => sculk.warden(m);
   const mobs = new ClientMobs(scene, world, particles, atlas);
+  const beams = new GatewayBeams(scene);
+  net.onGatewayBeam = m => beams.flash(m, m.ticks);
+  player.canGlide = () => usableWings(session.inv.armor[1]);
+  const dragonHud = new DragonHud(particles); net.onClouds = (l) => dragonHud.clouds(l); // (11c1) thanh máu trùm, đám hơi tím
   const day = new DayNight(scene, sky, welcome.time), nb = (day.netherBiome = (x: number, z: number) => netherBiomes.at(x, z));
   const sleep = new SleepOverlay(() => net.wake(), () => lockPointer(renderer.domElement));
   net.mobs = mobs; // sinh vật, dây dắt (7d), thú đang được cưỡi
   net.onTime = (t) => day.set(t);
   net.onSleep = (on) => sleep.show(on);
   net.onRespawnAt = (p) => session.setRespawn(p);
+  const map = new WorldMapScreen({ seed, structures, customs: welcome.customs, dim: () => day.dim, me: () => ({ x: camera.position.x, z: camera.position.z, yaw: fly.yaw, name: welcome.name }), // bản đồ (M, quản trị viên)
+    spawn: () => welcome.safe ?? welcome.respawn, send: (m) => conn.send(m), chat: (t) => net.chat(t), canOpen: () => admin.on && fly.locked && !session.screen.open, onClose: () => lockPointer(renderer.domElement) });
+  net.onMapPlayers = (m) => map.setLiveMarks(m);
   const tnt = new PrimedTnt(scene, world, atlas); // 7b
   net.onTnt = (m) => tnt.add(m.x, m.y, m.z, m.fuse);
   const combat = new CombatClient({
@@ -158,8 +181,10 @@ async function main(): Promise<void> {
   net.onFx = (m) => particles.fx(m.kind, m.x, m.y, m.z, m.n);
   net.onFangs = (m) => particles.fangs.add(m.x, m.y, m.z, m.yaw, m.delay); // (8c)
   net.onArrows = (m) => arrows.apply(m.up, m.gone);
-  net.onDim = (d) => { pool.broadcast({ type: "dim", dim: d }); arrows.clear(); day.dim = compassState.dim = d; applyViewDistance(); }; // (10a) đổi cõi
+  net.onDim = (d) => { pool.broadcast({ type: "dim", dim: d }); wires.clear(); beams.clear(); arrows.clear(); sculk.clear(); day.dim = compassState.dim = d; applyViewDistance(); }; // (10a) đổi cõi
   net.sync.dim = day.dim = compassState.dim = welcome.dim; compassState.spawn = welcome.safe; // (10d2) la bàn
+  compassState.lastDeath = welcome.lastDeath ?? null;
+  net.onLastDeath = p => { compassState.lastDeath = p; };
   let safeNoticeAt = -1e9;
   const canEdit = (x: number, z: number): boolean => {
     if (admin.on || !inSafeZone(x + 0.5, z + 0.5, welcome.safe)) return true;
@@ -180,7 +205,7 @@ async function main(): Promise<void> {
       attack: () => combat.tryAttack(),
       canEdit, useEntity,
     },
-    (x, _y, z) => chunks.onBlockChanged(x, z),
+    (x, y, z) => { wires.localChanged(x, y, z); chunks.onBlockChanged(x, z); },
   );
   net.start(session, interact, early);
   player.blockInput = () => interact.blocking && !player.flying;
@@ -217,6 +242,7 @@ async function main(): Promise<void> {
   const fps = new FpsCounter();
   net.onAdmin = (on) => {
     admin.on = on;
+    if (on) player.state.fxDarkS = 0;
     if (!on && player.flying) player.toggleFly(); // thôi bay: rơi xuống
     player.canFly = on;
     if (!on) [nv, meshes.culling] = [false, true];
@@ -226,7 +252,7 @@ async function main(): Promise<void> {
   const tp = new ThirdPerson({ eye: camera, player, world, remote: net.remote, inv: session.inv, yaw: () => fly.yaw, pitch: () => fly.pitch, // F5 góc nhìn
     swings: () => net.swings, blocking: () => interact.blocking, drawing: () => interact.bow.drawing, sleeping: () => sleep.open });
   const pause = new PauseMenu(() => lockPointer(renderer.domElement), () => (conn.close(), backToMenu()));
-  const hudDeps = { camera, renderer, fps, sampler, day, netherBiome: nb, world, meshes, chunks, pool, seed, net, myName: welcome.name, mobs, player, netDebug, atlas };
+  const hudDeps = { camera, renderer, fps, sampler, day, netherBiome: nb, world, meshes, chunks, pool, seed, net, myName: welcome.name, mobs, player, netDebug, atlas, interact };
   let prev = performance.now();
   let firstFrame = true;
   const dir = new THREE.Vector3();
@@ -240,17 +266,25 @@ async function main(): Promise<void> {
       camera.position.x += autopilot.vx * dt;
       camera.position.z += autopilot.vz * dt;
     }
-    effects.update(dt, player.sprinting, interact.bow.power, player.state.fxNauseaS > 0);
+    const darkS = admin.on ? 0 : player.state.fxDarkS;
+    effects.update(dt, player.sprinting, interact.bow.power, player.state.fxNauseaS > 0, darkS);
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
     chunks.update(camera.position.x, camera.position.z, dir.x, dir.z);
     interact.update(dt);
     arrows.update(dt);
-    day.update(dt, camera, effects.eyeIn() !== null);
+    day.update(dt, camera, effects.eyeIn() !== null || darkS > 0);
+    sculk.update(dt);
     meshes.uniforms.uDaylight.value = mobs.daylight = day.daylight;
-    mobs.minLight = meshes.uniforms.uMinLight.value = Math.max(nv ? NIGHT_VISION : 0, day.minLight, settings.brightness * BRIGHTNESS_MAX_LIGHT); // (10a) Vực Lửa: ánh sáng nền
+    meshes.uniforms.uSkyTint.value.copy(day.skyTint); // (11b) lóe tím ở Cõi Hư Không
+    mobs.minLight = meshes.uniforms.uMinLight.value = Math.max(nv ? NIGHT_VISION : 0, day.minLight, settings.brightness * BRIGHTNESS_MAX_LIGHT, nightVisionLight(player.state, now / 1000)); // (11p) Nhìn đêm // (10a) Vực Lửa: ánh sáng nền
     mobs.update(dt, camera.position, net.mobView());
+    dragonHud.update(dt, mobs.boss(camera.position));
+    beams.update(now);
     tnt.update(dt);
+    wires.update();
+    pistons.update(now);
+    wires.sparks(now, camera.position, particles);
     particles.update(dt);
     session.update(dt);
     const view = tp.frame(); // camera để vẽ (góc nhìn thứ 3: lùi ra sau / trước mặt); logic vẫn theo camera mắt
@@ -269,7 +303,7 @@ async function main(): Promise<void> {
     arm.update(dt);
     arm.render(renderer);
 
-    pause.setVisible(!fly.locked && !player.debugInput && !hideMsg && !chat.open && !session.screen.open && !session.trade.open && !sleep.open &&
+    pause.setVisible(!fly.locked && !player.debugInput && !hideMsg && !chat.open && !map.open && !session.screen.open && !session.trade.open && !sleep.open &&
       !player.state.dead && !document.getElementById("disconnected"));
     if (fps.tick(now) || firstFrame) {
       firstFrame = false;

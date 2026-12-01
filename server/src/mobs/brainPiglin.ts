@@ -207,7 +207,7 @@ export class PiglinBrains {
     for (let y = by - 2; y <= by + 3; y++)
       for (let z = bz - R; z <= bz + R; z++)
         for (let x = bx - R; x <= bx + R; x++) {
-          if (!PIGLIN_REPELLENTS.has(c(x, y, z) & 255)) continue;
+          if (!PIGLIN_REPELLENTS.has(c(x, y, z) & 0xffff)) continue;
           const d = (x - bx) ** 2 + (z - bz) ** 2;
           if (d < bd) [bd, best] = [d, { x: x + 0.5, z: z + 0.5 }];
         }

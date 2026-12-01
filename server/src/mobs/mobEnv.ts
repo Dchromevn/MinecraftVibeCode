@@ -83,12 +83,10 @@ export function separate(l: readonly Mob[]): void {
     for (let j = i + 1; j < l.length; j++) {
       const a = l[i]!, b = l[j]!;
       const dx = b.x - a.x, dz = b.z - a.z, min = (a.width + b.width) / 2;
-      if (Math.abs(dx) >= min || Math.abs(dz) >= min || Math.abs(a.y - b.y) > 1 || a.dead || b.dead) continue;
+      if (Math.abs(dx) >= min || Math.abs(dz) >= min || Math.abs(a.y - b.y) > 1 || a.dead || b.dead || a.def.special || b.def.special) continue; // (11c) rồng, tinh thể
       const d = Math.hypot(dx, dz) || 0.01, push = (min - d) * 2;
-      a.body.vx -= (dx / d) * push;
-      a.body.vz -= (dz / d) * push;
-      b.body.vx += (dx / d) * push;
-      b.body.vz += (dz / d) * push;
+      if (!a.warden) { a.body.vx -= (dx / d) * push; a.body.vz -= (dz / d) * push; }
+      if (!b.warden) { b.body.vx += (dx / d) * push; b.body.vz += (dz / d) * push; }
     }
 }
 
@@ -105,7 +103,7 @@ export function teleportSpot(paths: PathFinder, cell: CellReader, m: Mob, rng: R
     for (let y = y0; y > y0 - 24 && y > 1; y--) {
       const c = cell(x, y - 1, z);
       if (c < 0) break;
-      if ((c & 255) === B.WATER || (c & 255) === B.LAVA) break;
+      if ((c & 0xffff) === B.WATER || (c & 0xffff) === B.LAVA) break;
       if (paths.standable(x, y, z, cells)) return { x: x + 0.5, y, z: z + 0.5 };
     }
   }

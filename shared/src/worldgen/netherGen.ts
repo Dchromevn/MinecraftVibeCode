@@ -128,7 +128,7 @@ export class NetherGenerator {
   }
 
   /** Bãi cát linh hồn / sỏi: mặt sàn (đá lửa ngục có khoảng trống / dung nham ở trên) quanh mực dung nham, dày 1–2. */
-  private surface(data: Uint8Array, lx: number, lz: number, wx: number, wz: number): void {
+  private surface(data: Uint16Array, lx: number, lz: number, wx: number, wz: number): void {
     const soul = this.patch.noise(wx * 0.05, wz * 0.05) > 0.3, gravel = !soul && this.patch2.noise(wx * 0.07, wz * 0.07) > 0.45;
     if (!soul && !gravel) return;
     for (let y = NETHER.SURFACE_Y[1]; y >= NETHER.SURFACE_Y[0]; y--) {
@@ -141,7 +141,7 @@ export class NetherGenerator {
   }
 
   /** Cụm quặng / magma trong đá lửa ngục (gọn trong chunk). */
-  private veins(data: Uint8Array, rng: Rng, id: BlockId, s: { TRIES: number; SIZE: number; Y: readonly [number, number] }): void {
+  private veins(data: Uint16Array, rng: Rng, id: BlockId, s: { TRIES: number; SIZE: number; Y: readonly [number, number] }): void {
     for (let a = 0; a < s.TRIES; a++) {
       let x = randInt(rng, 1, 14), y = randInt(rng, s.Y[0], s.Y[1]), z = randInt(rng, 1, 14);
       const n = randInt(rng, Math.ceil(s.SIZE / 3), s.SIZE);
@@ -157,7 +157,7 @@ export class NetherGenerator {
   }
 
   /** (10d2) Phế tích cổ: mỗi chunk một cụm to + một cụm nhỏ trong đá lửa ngục / bazan / đá đen, ô nào kề không khí thì bỏ. */
-  private debris(data: Uint8Array, rng: Rng): void {
+  private debris(data: Uint16Array, rng: Rng): void {
     const base = (i: number): boolean => data[i] === B.NETHERRACK || data[i] === B.BASALT || data[i] === B.BLACKSTONE;
     for (const d of NETHER.DEBRIS) {
       const y0 = d.TRIANGLE ? Math.round((randInt(rng, d.Y[0], d.Y[1]) + randInt(rng, d.Y[0], d.Y[1])) / 2) : randInt(rng, d.Y[0], d.Y[1]);
@@ -175,7 +175,7 @@ export class NetherGenerator {
   }
 
   /** Dòng dung nham: ô đá lửa ngục trên vách (trên đặc, bên cạnh trống) thành nguồn dung nham — server cho chảy. */
-  private springs(data: Uint8Array, rng: Rng): void {
+  private springs(data: Uint16Array, rng: Rng): void {
     for (let a = 0; a < NETHER.LAVA_SPRINGS; a++) {
       const x = randInt(rng, 1, 14), y = randInt(rng, NETHER.LAVA_LEVEL + 4, 115), z = randInt(rng, 1, 14);
       if (data[blockIndex(x, y, z)] !== B.NETHERRACK || data[blockIndex(x, y + 1, z)] !== B.NETHERRACK) continue;
@@ -185,7 +185,7 @@ export class NetherGenerator {
   }
 
   /** Chùm đá phát sáng treo dưới trần: mỗi ô lưới GLOWSTONE.CELL có thể có một chùm; chunk nào cũng tính ra như nhau. */
-  private glowstone(data: Uint8Array, cx: number, cz: number): void {
+  private glowstone(data: Uint16Array, cx: number, cz: number): void {
     const G = NETHER.GLOWSTONE, x0 = cx * 16, z0 = cz * 16;
     for (let gx = Math.floor((x0 - G.R) / G.CELL); gx <= Math.floor((x0 + 15 + G.R) / G.CELL); gx++)
       for (let gz = Math.floor((z0 - G.R) / G.CELL); gz <= Math.floor((z0 + 15 + G.R) / G.CELL); gz++) {

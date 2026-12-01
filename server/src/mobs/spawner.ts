@@ -3,19 +3,21 @@
 // người; gỡ quái quá xa hoặc lâu không bị đánh. Động vật sinh theo đàn khi chunk được tạo lần đầu (lưu danh sách chunk
 // đã sinh), biến thể theo nhiệt độ biome, màu len tự nhiên.
 import {
-  ANIMALS, B, BIOME, MOB_KEYS, structuresIn, worldOf, SPAWN_RULES, TERRAIN, TREE_MIX, TerrainSampler, canSleepAt, hash01, hutInside, hutsIn, chunkKey, collisionBoxes, hasTemperatureVariant, mobDef, mobFits, randInt,
+  ANIMALS, B, BIOME, MOB_KEYS, structuresIn, worldOf, SPAWN_RULES, TERRAIN, TREE_MIX, TerrainSampler, canSleepAt, hash01, hutInside, hutsIn, chunkKey, collisionBoxes, mobDef, mobFits, randInt,
   type CellReader, type MobKey, type Rng,
 } from "../../../shared/src/index.js";
 import type { ServerPlayer } from "../player.js";
 import type { Mobs } from "./mobs.js";
 import { pick, populateChunk, spawnAmbient, type WildHost } from "./spawnerWild.js";
 import { spawnVillageMobs } from "./villageSpawn.js";
+import { deepDarkAt } from "../../../shared/src/worldgen/deepDark.js";
+import { ancientCitiesOf } from "../../../shared/src/worldgen/ancientCityPlan.js";
 
 /** Ô (x, y, z) có mặt trên đặc (đặt chân được) không. */
 function solidTop(cell: CellReader, x: number, y: number, z: number): boolean {
   const c = cell(x, y, z);
   if (c <= 0) return false;
-  const idAt = (a: number, b: number, d: number): number => Math.max(0, cell(a, b, d)) & 255;
+  const idAt = (a: number, b: number, d: number): number => Math.max(0, cell(a, b, d)) & 0xffff;
   const boxes = collisionBoxes(c, x, y, z, idAt);
   return boxes.some((b) => b[4]! >= 1 && b[0]! <= 0.01 && b[3]! >= 0.99 && b[2]! <= 0.01 && b[5]! >= 0.99);
 }
@@ -36,6 +38,7 @@ export class Spawner {
     this.sampler = new TerrainSampler(seed);
     this.wild = {
       mobs, cell, rng, rawLight, column: (x, z) => this.sampler.column(x, z), surface: (x, z) => this.surface(x, z),
+      deepDark: (x, y, z) => deepDarkAt(this.sampler, x, y, z) || ancientCitiesOf(this.sampler).contains(x, y, z),
       woolColor: () => this.woolColor(), variantAt: (x, z) => this.variantAt(x, z),
     };
   }
@@ -69,7 +72,7 @@ export class Spawner {
       const c = this.cell(x, y, z);
       if (c < 0) return null;
       if (c === 0) continue;
-      if ((c & 255) === B.SNOW_LAYER) return solidTop(this.cell, x, y - 1, z) ? y + 1 : null;
+      if ((c & 0xffff) === B.SNOW_LAYER) return solidTop(this.cell, x, y - 1, z) ? y + 1 : null;
       return solidTop(this.cell, x, y, z) ? y + 1 : null;
     }
     return null;
@@ -168,7 +171,7 @@ export class Spawner {
     if (top === null && this.cell(x0, 64, z0) < 0) return; // chunk chưa tải
     const y0 = randInt(rng, 1, Math.min(126, (top ?? 120) + 1));
     const w = this.weights(x0, z0), sum = Object.values(w).reduce((s, v) => s + v, 0);
-    const water = (this.cell(x0, y0, z0) & 255) === B.WATER;
+    const water = (this.cell(x0, y0, z0) & 0xffff) === B.WATER;
     let key: MobKey;
     if (water) {
       // dưới nước chỉ có xác đuối (sông / hồ trọng số 100, đại dương 5)
@@ -186,9 +189,10 @@ export class Spawner {
     for (let i = 0, made = 0; i < group * 3 && made < group; i++) {
       const s = SPAWN_RULES.GROUP_SPREAD;
       const x = x0 + (i ? randInt(rng, -s, s) : 0), z = z0 + (i ? randInt(rng, -s, s) : 0), y = y0;
+      if (deepDarkAt(this.sampler, x, y, z) || ancientCitiesOf(this.sampler).contains(x, y, z)) continue;
       if (live.some((o) => Math.hypot(o.x - (x + 0.5), o.y - y, o.z - (z + 0.5)) < SPAWN_RULES.MIN_DIST)) continue;
-      const inWater = (this.cell(x, y, z) & 255) === B.WATER;
-      if (key === "drowned" ? !inWater || (this.cell(x, y + 1, z) & 255) !== B.WATER : !solidTop(this.cell, x, y - 1, z) || inWater) continue;
+      const inWater = (this.cell(x, y, z) & 0xffff) === B.WATER;
+      if (key === "drowned" ? !inWater || (this.cell(x, y + 1, z) & 0xffff) !== B.WATER : !solidTop(this.cell, x, y - 1, z) || inWater) continue;
       const size = key === "slime" ? SPAWN_RULES.SLIME_SIZES[randInt(rng, 0, 2)]! : 1;
       if (key !== "drowned" && !mobFits(this.cell, def.width * size, def.height * size, x + 0.5, y, z + 0.5)) continue;
       if ((key !== "slime" || swampSlime) && !this.dark(x, y, z, darken)) continue;

@@ -49,7 +49,7 @@ export class Prediction {
 
   /** Chạy một bước (sửa s tại chỗ) và ghi lịch sử. */
   step(s: PlayerState, inp: PlayerInput): void {
-    const frame: InputFrame = { ...inp, yaw: Math.fround(inp.yaw), respawn: !!this.pendingRespawn, eat: !!this.pendingEat };
+    const frame: InputFrame = { ...inp, yaw: Math.fround(inp.yaw), pitch: Math.fround(inp.pitch ?? 0), respawn: !!this.pendingRespawn, eat: !!this.pendingEat };
     const e = { frame, respawnAt: this.pendingRespawn, food: this.pendingEat };
     this.pendingRespawn = null;
     this.pendingEat = null;
@@ -68,18 +68,18 @@ export class Prediction {
    * Trạng thái thật của server sau bước seq. Trả về trạng thái mới (đã chạy lại các bước chưa xác nhận) nếu
    * phải sửa; null nếu khớp hoặc gói cũ.
    */
-  reconcile(seq: number, server: PlayerState): PlayerState | null {
-    if (seq <= this.lastAck) return null;
+  reconcile(seq: number, server: PlayerState, external = false): PlayerState | null {
+    if (seq < this.lastAck || (seq === this.lastAck && !external)) return null;
     this.lastAck = seq;
     const i = this.history.findIndex((e) => e.seq === seq);
-    if (i < 0) {
+    if (i < 0 && !external) {
       // không còn lịch sử của bước này: chỉ nhận khi không còn bước nào đang chờ
       if (this.history.some((e) => e.seq > seq)) return null;
       return clone(server);
     }
-    const mine = this.history[i]!.after;
-    this.history = this.history.slice(i + 1);
-    if (!differs(mine, server)) return null;
+    const mine = this.history[i]?.after;
+    this.history = i < 0 ? this.history.filter(e => e.seq > seq) : this.history.slice(i + 1);
+    if (!external && mine && !differs(mine, server)) return null;
     const s = clone(server);
     for (const e of this.history) {
       applyStep(s, e, this.cell);

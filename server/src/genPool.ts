@@ -5,9 +5,9 @@ import type { ChunkData, CustomStructure, Region } from "../../shared/src/index.
 
 export type GenJob =
   | { t: "gen"; id: number; cx: number; cz: number; dim: number } // (10a) cõi: 0 thế giới chính, 1 Vực Lửa
-  | { t: "light"; id: number; blocks: Uint8Array; meta: Uint8Array }
+  | { t: "light"; id: number; blocks: Uint16Array; meta: Uint8Array }
   | { t: "customs"; id: number; list: CustomStructure[]; cuts: number[] }; // (8a) nhà tự lưu + mốc vùng làng
-export interface GenResult { id: number; data?: Uint8Array; meta?: Uint8Array; light?: Uint8Array }
+export interface GenResult { id: number; data?: Uint16Array; meta?: Uint8Array; light?: Uint8Array }
 
 interface Slot { w: Worker; busy: number }
 
